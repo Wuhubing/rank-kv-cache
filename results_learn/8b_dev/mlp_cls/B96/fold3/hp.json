@@ -1,0 +1,30 @@
+{
+ "grid": [
+  {
+   "hp": {
+    "hidden": 256,
+    "depth": 2
+   },
+   "agreement": 0.3956271576524741,
+   "fit": {
+    "rows": 500000,
+    "seconds": 25.0
+   }
+  },
+  {
+   "hp": {
+    "hidden": 512,
+    "depth": 3
+   },
+   "agreement": 0.39447640966628306,
+   "fit": {
+    "rows": 500000,
+    "seconds": 85.8
+   }
+  }
+ ],
+ "chosen": {
+  "hidden": 256,
+  "depth": 2
+ }
+}

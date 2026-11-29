@@ -1,0 +1,212 @@
+{
+ "start": "2026-11-29T07:11:16Z",
+ "held": [
+  0,
+  7
+ ],
+ "val": [
+  1,
+  8
+ ],
+ "train": [
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  8,
+  9,
+  10,
+  11,
+  12,
+  13
+ ],
+ "docs": [
+  "gov_report__0708332f2b27ef8843c261a207213212e80322ad79286259.npz",
+  "gov_report__217e94f10e4c8ed084bf7e22681c4bbd75d5aa35d3480edd.npz",
+  "gov_report__2ffa8e41905ff69637e32b478476fd68758395f1ac7d3dcd.npz",
+  "gov_report__37467ea4bcf78ffd3bd34e630bc61477f73142fa0dce8cd5.npz",
+  "gov_report__41203c9bcb9e82d6bfa289c0641ca1ef08073d52ceeec7f5.npz",
+  "gov_report__5ff322b828f3adf54570798244cb178e360f53f0d6bbaf80.npz",
+  "gov_report__6d5ca6fc8b8c5d3fedeec78b574fa9f418e57fec837cff3a.npz",
+  "gov_report__8ea6dbec3f301d7d0fc538441e0a776832f777a928c44666.npz",
+  "gov_report__cbdd4b937972c65f6d9de2ef403bbacbc169a5155ecef22a.npz",
+  "gov_report__f205ea85a60f0353bd98268ae9f5f6ae702788629c9061be.npz",
+  "qmsum__4629a555e4748fcf19fce224d09b3c75040d4c1fa89c0bfb.npz",
+  "qmsum__975d4e997974135de214468ed968e79573563f68e352716a.npz",
+  "qmsum__cb5b1672ca426597251b6def8cbab8ec5249c9662a0c9888.npz",
+  "qmsum__fb7891826fb3f47e3750d45365e8c0c97e23613752335cc0.npz"
+ ],
+ "sample": 0.1,
+ "groups": [
+  "g0",
+  "g1",
+  "g2",
+  "g3",
+  "g4"
+ ],
+ "h": 64,
+ "rounds": [
+  {
+   "round": 0,
+   "train_rows": 960442,
+   "fit": [
+    {
+     "epoch": 0,
+     "loss": 3.6115450697339493,
+     "seconds": 28.6
+    },
+    {
+     "epoch": 1,
+     "loss": 3.4142387297576176,
+     "seconds": 60.3
+    },
+    {
+     "epoch": 2,
+     "loss": 3.362535677577702,
+     "seconds": 91.4
+    },
+    {
+     "epoch": 3,
+     "loss": 3.3205463056223494,
+     "seconds": 119.0
+    },
+    {
+     "epoch": 4,
+     "loss": 3.2718214068115383,
+     "seconds": 146.7
+    },
+    {
+     "epoch": 5,
+     "loss": 3.2191859045142297,
+     "seconds": 178.5
+    },
+    {
+     "epoch": 6,
+     "loss": 3.1706726117658715,
+     "seconds": 213.8
+    },
+    {
+     "epoch": 7,
+     "loss": 3.1417967790979224,
+     "seconds": 247.0
+    },
+    {
+     "rows": 960442,
+     "seconds": 265.1
+    }
+   ],
+   "n_params": 83777,
+   "seconds": 940.8,
+   "rollout_seconds": 1406.7
+  },
+  {
+   "round": 1,
+   "train_rows": 2007924,
+   "fit": [
+    {
+     "epoch": 0,
+     "loss": 3.641271892045209,
+     "seconds": 62.9
+    },
+    {
+     "epoch": 1,
+     "loss": 3.4915145324723147,
+     "seconds": 117.3
+    },
+    {
+     "epoch": 2,
+     "loss": 3.4362664064538877,
+     "seconds": 175.9
+    },
+    {
+     "epoch": 3,
+     "loss": 3.3854235270775552,
+     "seconds": 223.0
+    },
+    {
+     "epoch": 4,
+     "loss": 3.335217127570913,
+     "seconds": 269.3
+    },
+    {
+     "epoch": 5,
+     "loss": 3.2831417138043624,
+     "seconds": 316.8
+    },
+    {
+     "epoch": 6,
+     "loss": 3.235902381936809,
+     "seconds": 371.5
+    },
+    {
+     "epoch": 7,
+     "loss": 3.2093908983797315,
+     "seconds": 430.4
+    },
+    {
+     "rows": 2007924,
+     "seconds": 465.5
+    }
+   ],
+   "n_params": 83777,
+   "seconds": 1952.1,
+   "rollout_seconds": 2405.1
+  },
+  {
+   "round": 2,
+   "train_rows": 3025598,
+   "fit": [
+    {
+     "epoch": 0,
+     "loss": 3.688352973047892,
+     "seconds": 49.6
+    },
+    {
+     "epoch": 1,
+     "loss": 3.5331198968251547,
+     "seconds": 113.2
+    },
+    {
+     "epoch": 2,
+     "loss": 3.4832691755930583,
+     "seconds": 172.0
+    },
+    {
+     "epoch": 3,
+     "loss": 3.4387116817474364,
+     "seconds": 219.6
+    },
+    {
+     "epoch": 4,
+     "loss": 3.3912394802093506,
+     "seconds": 265.7
+    },
+    {
+     "epoch": 5,
+     "loss": 3.343402494939168,
+     "seconds": 317.2
+    },
+    {
+     "epoch": 6,
+     "loss": 3.300986575190226,
+     "seconds": 367.6
+    },
+    {
+     "epoch": 7,
+     "loss": 3.274470101038615,
+     "seconds": 429.6
+    },
+    {
+     "rows": 2019782,
+     "seconds": 461.0
+    }
+   ],
+   "n_params": 83777,
+   "seconds": 2949.6
+  }
+ ],
+ "end": "2026-11-29T08:00:25Z",
+ "seconds": 2949.8
+}

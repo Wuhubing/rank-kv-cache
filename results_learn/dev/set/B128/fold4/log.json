@@ -1,0 +1,212 @@
+{
+ "start": "2026-11-29T07:23:46Z",
+ "held": [
+  4,
+  11
+ ],
+ "val": [
+  5,
+  12
+ ],
+ "train": [
+  0,
+  1,
+  2,
+  3,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10,
+  12,
+  13
+ ],
+ "docs": [
+  "gov_report__0708332f2b27ef8843c261a207213212e80322ad79286259.npz",
+  "gov_report__217e94f10e4c8ed084bf7e22681c4bbd75d5aa35d3480edd.npz",
+  "gov_report__2ffa8e41905ff69637e32b478476fd68758395f1ac7d3dcd.npz",
+  "gov_report__37467ea4bcf78ffd3bd34e630bc61477f73142fa0dce8cd5.npz",
+  "gov_report__41203c9bcb9e82d6bfa289c0641ca1ef08073d52ceeec7f5.npz",
+  "gov_report__5ff322b828f3adf54570798244cb178e360f53f0d6bbaf80.npz",
+  "gov_report__6d5ca6fc8b8c5d3fedeec78b574fa9f418e57fec837cff3a.npz",
+  "gov_report__8ea6dbec3f301d7d0fc538441e0a776832f777a928c44666.npz",
+  "gov_report__cbdd4b937972c65f6d9de2ef403bbacbc169a5155ecef22a.npz",
+  "gov_report__f205ea85a60f0353bd98268ae9f5f6ae702788629c9061be.npz",
+  "qmsum__4629a555e4748fcf19fce224d09b3c75040d4c1fa89c0bfb.npz",
+  "qmsum__975d4e997974135de214468ed968e79573563f68e352716a.npz",
+  "qmsum__cb5b1672ca426597251b6def8cbab8ec5249c9662a0c9888.npz",
+  "qmsum__fb7891826fb3f47e3750d45365e8c0c97e23613752335cc0.npz"
+ ],
+ "sample": 0.1,
+ "groups": [
+  "g0",
+  "g1",
+  "g2",
+  "g3",
+  "g4"
+ ],
+ "h": 64,
+ "rounds": [
+  {
+   "round": 0,
+   "train_rows": 984547,
+   "fit": [
+    {
+     "epoch": 0,
+     "loss": 3.6217294166249507,
+     "seconds": 35.0
+    },
+    {
+     "epoch": 1,
+     "loss": 3.4248655692158034,
+     "seconds": 64.9
+    },
+    {
+     "epoch": 2,
+     "loss": 3.3723080996264585,
+     "seconds": 104.1
+    },
+    {
+     "epoch": 3,
+     "loss": 3.3283276052982202,
+     "seconds": 146.8
+    },
+    {
+     "epoch": 4,
+     "loss": 3.2805496737308935,
+     "seconds": 190.0
+    },
+    {
+     "epoch": 5,
+     "loss": 3.219756583346912,
+     "seconds": 229.4
+    },
+    {
+     "epoch": 6,
+     "loss": 3.1729544613246956,
+     "seconds": 260.1
+    },
+    {
+     "epoch": 7,
+     "loss": 3.142374309183628,
+     "seconds": 288.5
+    },
+    {
+     "rows": 984547,
+     "seconds": 306.7
+    }
+   ],
+   "n_params": 83777,
+   "seconds": 933.3,
+   "rollout_seconds": 1400.2
+  },
+  {
+   "round": 1,
+   "train_rows": 2051224,
+   "fit": [
+    {
+     "epoch": 0,
+     "loss": 3.6581040761311847,
+     "seconds": 67.2
+    },
+    {
+     "epoch": 1,
+     "loss": 3.5001084060668943,
+     "seconds": 134.8
+    },
+    {
+     "epoch": 2,
+     "loss": 3.4461515392303466,
+     "seconds": 200.0
+    },
+    {
+     "epoch": 3,
+     "loss": 3.4018793486277263,
+     "seconds": 259.1
+    },
+    {
+     "epoch": 4,
+     "loss": 3.352092103703817,
+     "seconds": 313.4
+    },
+    {
+     "epoch": 5,
+     "loss": 3.3012652243296303,
+     "seconds": 379.1
+    },
+    {
+     "epoch": 6,
+     "loss": 3.2569856871287026,
+     "seconds": 447.5
+    },
+    {
+     "epoch": 7,
+     "loss": 3.230568986129761,
+     "seconds": 514.1
+    },
+    {
+     "rows": 2022177,
+     "seconds": 547.4
+    }
+   ],
+   "n_params": 83777,
+   "seconds": 2026.7,
+   "rollout_seconds": 2562.2
+  },
+  {
+   "round": 2,
+   "train_rows": 3091609,
+   "fit": [
+    {
+     "epoch": 0,
+     "loss": 3.695615514119466,
+     "seconds": 51.9
+    },
+    {
+     "epoch": 1,
+     "loss": 3.5425010926564533,
+     "seconds": 106.3
+    },
+    {
+     "epoch": 2,
+     "loss": 3.4929660471598307,
+     "seconds": 158.4
+    },
+    {
+     "epoch": 3,
+     "loss": 3.447148480097453,
+     "seconds": 205.0
+    },
+    {
+     "epoch": 4,
+     "loss": 3.400587080891927,
+     "seconds": 251.8
+    },
+    {
+     "epoch": 5,
+     "loss": 3.3509826044718425,
+     "seconds": 301.2
+    },
+    {
+     "epoch": 6,
+     "loss": 3.3069106038411458,
+     "seconds": 352.6
+    },
+    {
+     "epoch": 7,
+     "loss": 3.27988177986145,
+     "seconds": 406.5
+    },
+    {
+     "rows": 2021848,
+     "seconds": 440.8
+    }
+   ],
+   "n_params": 83777,
+   "seconds": 3085.3
+  }
+ ],
+ "end": "2026-11-29T08:15:11Z",
+ "seconds": 3085.5
+}
