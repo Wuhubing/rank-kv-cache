@@ -24,14 +24,21 @@ def main():
     ap.add_argument("traces", type=Path)
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--procs", type=int, default=8)
-    ap.add_argument("--B", type=int, default=ed.PRIMARY)
-    ap.add_argument("--expected-docs", type=int, default=14)
+    ap.add_argument("--B", type=int, default=ed.PRIMARY, choices=[ed.PRIMARY])  # reference is B=96 only
+    ap.add_argument("--split", type=Path, default=Path(__file__).resolve().parents[1] / "splits/longctx_v1.json")
     args = ap.parse_args()
     t0 = time.time()
     args.out.mkdir(parents=True, exist_ok=True)
     paths = sorted(args.traces.glob("*.npz"))
-    if len(paths) != args.expected_docs:
-        sys.exit(f"expected {args.expected_docs} npz traces in {args.traces}, found {len(paths)}")
+    dev = sorted(p["rid"] for p in json.loads(args.split.read_text())["prompts"] if p["split"] == "dev")
+    shapes = {}
+    for p in paths:  # preflight: embedded rids must be exactly the 14 dev rids; ranked must be [T, 28, 64] full
+        R, S, rid = kp.load(p)
+        if R.shape[1:] != (28, 64) or (R < 0).any():
+            sys.exit(f"{p}: ranked shape {R.shape} or padding is not [T, 28, 64] with 64 valid selections")
+        shapes[rid] = int(R.shape[0])
+    if sorted(shapes) != dev or len(paths) != len(dev):
+        sys.exit(f"trace rids do not equal the {len(dev)} dev rids of {args.split}")
     ema = list(ed.FAMILIES["ema"])
     configs = ["lru", "belady"] + ema
     jobs = [(str(p), [c], [args.B]) for p in paths for c in configs]
@@ -58,13 +65,13 @@ def main():
     A = sum(M["lru"][d][0] for d in docs)
 
     def summarize(pol):
-        g = (sum(lru) - sum(pol)) / (sum(lru) - sum(opt))
+        g = (sum(lru) - sum(pol)) / (sum(lru) - sum(opt)) if sum(lru) != sum(opt) else float("nan")
         lo, hi = kp.bootstrap(lru, pol, opt)
         return dict(G=g, G_lo=float(lo), G_hi=float(hi), misses=sum(pol), miss_rate=sum(pol) / A,
                     docs_better_than_lru=sum(p < l for p, l in zip(pol, lru)))
 
     res = dict(
-        B=args.B, n_docs=len(docs), docs=docs, accesses=A,
+        B=args.B, K=64, n_docs=len(docs), docs=docs, steps=shapes, accesses=A,
         lru=dict(misses=sum(lru), miss_rate=sum(lru) / A),
         belady=dict(misses=sum(opt), miss_rate=sum(opt) / A),
         ema_lodo=summarize([lodo[d] for d in docs]),
@@ -73,9 +80,14 @@ def main():
         reference=dict(G=0.279, source="README §6/§8, docs/STATUS_REPORT.md §9.4, docs/results/longctx_dev/summary.csv"),
         wall_seconds=time.time() - t0,
     )
-    res["diff_vs_reference"] = res["ema_lodo"]["G"] - 0.279
+    # Primary comparison: fixed alpha=0.5 (the plan's question); LODO is secondary.
+    res["primary"] = dict(config="ema:0.5", **res["ema_fixed"]["ema:0.5"])
+    res["diff_vs_reference"] = res["primary"]["G"] - 0.279
+    res["within_tolerance_0.01"] = abs(res["diff_vs_reference"]) <= 0.01
+    res["lodo_diff_vs_reference"] = res["ema_lodo"]["G"] - 0.279
     (args.out / "dev_g.json").write_text(json.dumps(res, indent=1))
-    print(json.dumps({k: res[k] for k in ("B", "n_docs", "lru", "belady", "ema_lodo", "diff_vs_reference", "wall_seconds")}, indent=1))
+    print(json.dumps({k: res[k] for k in ("B", "n_docs", "lru", "belady", "primary", "diff_vs_reference",
+                                          "within_tolerance_0.01", "ema_lodo", "lodo_chosen", "wall_seconds")}, indent=1))
 
 
 if __name__ == "__main__":
