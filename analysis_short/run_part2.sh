@@ -27,6 +27,10 @@ if [[ $stage == pilot || $stage == full ]]; then
   [[ $GPU == 2 ]] && { echo "card 2 is excluded"; exit 1; }
   export CUDA_VISIBLE_DEVICES=$GPU
   gpu_snapshot "before $stage" | tee -a $OUT/gpu_log.txt
+  uuid=$(nvidia-smi -i "$GPU" --query-gpu=uuid --format=csv,noheader)
+  if nvidia-smi --query-compute-apps=gpu_uuid --format=csv,noheader | grep -q "$uuid"; then
+    echo "card $GPU ($uuid) has other processes; not starting" | tee -a $OUT/gpu_log.txt; exit 3
+  fi
 fi
 
 case $stage in
