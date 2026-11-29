@@ -1,0 +1,47 @@
+{
+ "cols": [
+  "top",
+  "kth",
+  "nzm_-2",
+  "nz_-2",
+  "med",
+  "layer",
+  "pw",
+  "zh63",
+  "z",
+  "nz_-1",
+  "xv_0-2",
+  "nzm_-1",
+  "logt",
+  "nz_+1",
+  "phase",
+  "ema"
+ ],
+ "hp": {
+  "hidden": 1,
+  "depth": 0
+ },
+ "n_params": 17,
+ "fit": [
+  {
+   "epoch": 0,
+   "loss": 0.5840557391166687,
+   "seconds": 5.3
+  },
+  {
+   "epoch": 1,
+   "loss": 0.5305270010643005,
+   "seconds": 6.2
+  },
+  {
+   "epoch": 2,
+   "loss": 0.5279686567052205,
+   "seconds": 7.1
+  },
+  {
+   "rows": 1500000,
+   "seconds": 7.1
+  }
+ ],
+ "seconds": 40.8
+}

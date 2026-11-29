@@ -111,6 +111,74 @@ def ablation_md(rows):
     return "\n".join(out)
 
 
+def cheap_md(res, v3root):
+    """L5 rows: cheap models per budget (7 folds), G, ΔG vs power law and vs the full M2-classification model, the
+    columns chosen (how many folds picked each), and operations per page from results_learn/dev/cheap/cost.csv."""
+    out, rows = [], []
+    base = Path(res) / "dev" / "cheap"
+    for B in (128, 96):
+        M, C = S.ref_counts(Path(v3root) / "b1" / "b1_dev" / "misses.csv.gz", [B])
+        docs = sorted(M["lru", B])
+        if not docs or not (base / f"B{B}").exists():
+            continue
+        lru = np.array([M["lru", B][d] for d in docs], float)
+        bel = np.array([M["belady", B][d] for d in docs], float)
+        pw = np.array([M["pow_norm_kth:1.0", B][d] for d in docs], float)
+        full, _ = S.learned_counts(res, "dev")
+        fm = full.get(("mlp_cls", B))
+        full_v = np.array([fm[d] for d in docs], float) if fm else None
+        idx = np.random.default_rng(0).integers(0, len(docs), (2000, len(docs)))
+        G = lambda v, i=slice(None): (lru[i].sum() - v[i].sum()) / (lru[i].sum() - bel[i].sum())
+        block = [f"**B = {B}**", "", "| cheap model | parameters | G [95 % CI] | Δ vs power law [CI] (docs better) | "
+                 "Δ vs full M2-cls [CI] | ops / page / step |", "|---|---|---|---|---|---|"]
+        cost = {}
+        cp = base / "cost.csv"
+        if cp.exists():
+            for r in csv.DictReader(open(cp)):
+                if int(r["B"]) == B:
+                    cost[r["model"]] = float(r["ops_per_page"])
+        for kind in ("lin", "mlp"):
+            for k in (8, 16):
+                tag = f"{kind}_k{k}"
+                folds = sorted(base.glob(f"B{B}/fold*/{tag}"))
+                if len(folds) != 7 or not all((f / "DONE").exists() for f in folds):
+                    continue
+                m = defaultdict(int)
+                cols = defaultdict(int)
+                npar = []
+                for f in folds:
+                    for r in csv.DictReader(open(f / "counts.csv")):
+                        m[r["doc"]] += int(r["misses"])
+                    lg = json.loads((f / "log.json").read_text())
+                    npar.append(lg["n_params"])
+                    for c in lg["cols"]:
+                        cols[c] += 1
+                v = np.array([m[d] for d in docs], float)
+                gs = np.array([G(v, i) for i in idx])
+                dp = gs - np.array([G(pw, i) for i in idx])
+                row = dict(B=B, model=tag, G=G(v), G_lo=np.percentile(gs, 2.5), G_hi=np.percentile(gs, 97.5),
+                           dG_pw=G(v) - G(pw), dG_pw_lo=np.percentile(dp, 2.5), dG_pw_hi=np.percentile(dp, 97.5),
+                           docs_better_pw=int((v < pw).sum()), n_params=int(np.max(npar)),
+                           cols=dict(sorted(cols.items(), key=lambda x: -x[1])))
+                da = "—"
+                if full_v is not None:
+                    df = gs - np.array([G(full_v, i) for i in idx])
+                    row.update(dG_full=G(v) - G(full_v), dG_full_lo=np.percentile(df, 2.5), dG_full_hi=np.percentile(df, 97.5))
+                    da = f"{row['dG_full']:+.3f} [{row['dG_full_lo']:+.3f}, {row['dG_full_hi']:+.3f}]"
+                rows.append(row)
+                block.append(f"| {'logistic' if kind == 'lin' else 'MLP 32 hidden'}, top {k} columns | {row['n_params']} | "
+                             f"{fmt(row['G'])} [{fmt(row['G_lo'])}, {fmt(row['G_hi'])}] | {row['dG_pw']:+.3f} "
+                             f"[{row['dG_pw_lo']:+.3f}, {row['dG_pw_hi']:+.3f}] ({row['docs_better_pw']}/14) | {da} | "
+                             f"{cost.get(tag, float('nan')):.0f} |")
+        out += block + [""]
+        for r in rows:
+            if r["B"] == B and r["model"].endswith("k16") and r["model"].startswith("mlp"):
+                out.append(f"Columns chosen at B = {B} (top 16, number of folds of 7): " +
+                           ", ".join(f"`{c}` {n}" for c, n in r["cols"].items()) + "")
+                out.append("")
+    return "\n".join(out), rows
+
+
 def rounds_md(allrows):
     names = ["gbdt", "mlp_reg", "mlp_cls", "gru_reg", "gru_cls", "set", "set_tie"]
     out = ["| model | corpus | B | round 0 (behaviour cloning on EMA) | round 1 | round 2 (result) |", "|---|---|---|---|---|---|"]
@@ -168,6 +236,10 @@ def main():
             w.writerows([{k: (round(v, 4) if isinstance(v, float) else v) for k, v in r.items()} for r in ab])
         (out / "ablation.md").write_text(ablation_md(ab))
     (out / "judgement.json").write_text(json.dumps(judgement(allrows, a.best2), indent=1))
+    cm, crow = cheap_md(a.res, a.v3)
+    if crow:
+        (out / "cheap.md").write_text(cm)
+        (out / "cheap.json").write_text(json.dumps(crow, indent=1, default=float))
     print((out / "main_B96.md").read_text())
     print((out / "main_B128.md").read_text())
     print(json.dumps(judgement(allrows, a.best2), indent=1))
