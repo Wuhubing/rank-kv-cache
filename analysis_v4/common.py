@@ -84,7 +84,14 @@ class Misses:
         return (config, B) in self.M and len(self.M[config, B]) > 0
 
     def vec(self, config, B, docs, i=1):
-        return np.array([self.M[config, B][d][i] for d in docs], np.float64)
+        """Per-document values; raises KeyError if the config / budget or any document is missing (no silent zeros)."""
+        if (config, B) not in self.M:
+            raise KeyError(f"{config} at B={B} not in the tables read")
+        per = self.M[config, B]
+        miss = [d for d in docs if d not in per]
+        if miss:
+            raise KeyError(f"{config} at B={B} lacks {len(miss)} document(s), e.g. {miss[0]}")
+        return np.array([per[d][i] for d in docs], np.float64)
 
     def configs(self, prefix):
         return sorted({c for (c, _) in self.M if c.split(":")[0] == prefix})

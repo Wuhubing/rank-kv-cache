@@ -1,9 +1,6 @@
 # D2: trading saved GPU memory for batch size (Qwen3-8B)
 
-**Status: step 1 (slot counts, CPU) done; the GPU measurement (steps 2–4) was not done — no card met the GPU rules (a card without
-other users' processes and host load < 4) between 2026-11-29 01:41Z and 07:41Z (6 h of waiting, task section 4).** Everything needed
-to run it is committed (`analysis_v4/d2_bench.py`, `runs/run_phase2.sh` step d2, the `pool` policy in `gpu_bench_batch2.py` with
-tests); one command on a free card runs it: `CARD=<index> STEP=d2 bash runs/run_phase2.sh`.
+**Status: step 1 (slot counts, CPU) done; steps 2–4 queued.** The GPU items now wait in `runs/gpu_queue.sh` (tmux `wb-rkv-v4-queue` on wulab2, task section 8.2) until a clean card appears; common deadline 2026-12-10T00:00Z (the earlier 6-hour skip rule was withdrawn on 2026-11-29 and the 01:41–07:41Z wait no longer counts as a skip). Queue order: D3 → B5 → D4 → D2 → C2 → C1b → hand-over to rkv-pr10 → C3 → G5.
 
 ## Step 1: fewest slots that match LRU's misses (8B, 14 dev documents, CPU; `analysis_v4/d2_slots.py`)
 
@@ -20,6 +17,12 @@ EMA curves, the frozen procedure; the allocation at 36 × 96 reproduces the froz
 documents are ≤ LRU's at 96 / 128. The allocation's per-layer budgets are on the 8-slot grid, so its misses fall below LRU's by more
 than needed (granularity). The pool's B_π comes from the G1 replay (full documents; interpolation would give ≈ 113.6).
 
+Run parameters of the committed step-1 files (section 8.7 N10): the B = 96 search (`slots.csv` / `slots.json`) ran with the
+first version of `d2_slots.py`, whose uniform grid was 80–96; the current script searches B − 24 … B (72–96 for B = 96, 104–128 for
+B = 128). The answer at 96 (92 per layer) lies inside both grids. The `pool` entry of `slots_B128.json` was added afterwards by a
+separate one-off computation from the G1 precompute (its source is recorded in the JSON); `d2_slots.py` does not generate it.
+Nothing was re-run.
+
 ## Planned measurement (adjusted after G1, task "D2 的调整")
 - LRU batch–throughput curve first: 8B, 16K prompts, batch 16, 20, 24, 28, 32, 36, 40, 5 rounds each (prediction of "one more
   sequence" before the policy runs).
@@ -33,8 +36,3 @@ than needed (granularity). The pool's B_π comes from the G1 replay (full docume
   sequences; part E showed the 8B step time grows with the batch (77.9 ms at batch 16, 134.7 ms at 12K batch 32), so throughput
   would grow by less than the extra sequences.
 
-## Not done, and why
-The GPU rules require a card with no other process and a 1-minute host load below 4 before each run. From 01:41Z to 07:41Z every
-card except the excluded card 2 had other users' processes (cards 0, 1, 3 at 100 % utilisation), and the host load stayed at 24–50
-(other users' CPU jobs plus, partly, the CPU replays of this task, which never exceeded 20 processes). Polled every 30 minutes
-(`STATUS.md`).

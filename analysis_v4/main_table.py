@@ -17,7 +17,7 @@ from analysis_v4.common import Misses, boot_idx, lodo, pct, with_ci, write_csv
 ROOT = Path(__file__).resolve().parent.parent
 BUDGETS = (96, 128)
 REF_06B = {"FIFO": -41.3, "LFU": -35.5, "Random (5 seeds, mean)": -26.3, "S3-FIFO (Algorithm 1, fixed)": -4.0,
-           "LRU-2": -2.2, "SIEVE": -0.8, "ARC": -0.5, "InfLLM (paper Eq. 1)": 1.1, "Rank policy": 1.2,
+           "LRU-2": -2.2, "SIEVE": -0.8, "ARC": -0.5, "InfLLM (paper Eq. 1)": 1.1, "Rank policy (appendix only)": 1.2,
            "ArkVale (2 + 2 pinned pages)": 8.9, "Linear imitation (7 features)": 12.4, "Score EMA (ours)": 11.6,
            "Normalised power-law kernel (ours)": 13.3, "Bélády (offline optimum)": 41.5}
 REF_8B = {"ARC": -0.8, "ArkVale (2 + 2 pinned pages)": 7.8, "Score EMA (ours)": 10.9,
@@ -32,7 +32,7 @@ def load_06b():
     m.add_table(r / "results_v2/dev/fixes/misses.csv.gz", configs={"lru", "belady", "s3fifo_alg1"},
                 prefixes={"holt_std"})
     m.add_table(r / "results_v2/dev/efficient_dev/misses.csv", configs={"lru", "belady"}, prefixes={"rank"})
-    m.add_table(r / "results_v2/dev/efficient_dev/misses_ext.csv", prefixes={"ema_sel"})
+    m.add_table(r / "results_v2/dev/efficient_dev/misses_ext.csv", prefixes={"ema_sel", "ema_rank"})
     m.add_table(r / "results_v3/b1/b1_dev/misses.csv.gz", configs={"lru", "belady"}, prefixes={"pow_norm_kth"})
     m.add_learned(r / "results_v3/learn/linear_dev/learned.csv", "linear13", "misses_dagger")
     m.add_learned(r / "results_v2/dev/efficient_dev/learned.csv", "linear7", "misses", model="dagger")
@@ -43,6 +43,8 @@ def load_8b():
     r = ROOT
     m = Misses()
     m.add_table(r / "results_v4/replay_8b/misses.csv.gz")
+    if (r / "results_v4/replay_8b_emarank/misses.csv.gz").exists():   # 8.3 #3: rank-only EMA, added later
+        m.add_table(r / "results_v4/replay_8b_emarank/misses.csv.gz")
     m.add_table(r / "results_v3/b1/b1_8b/misses.csv.gz", configs={"lru", "belady", "ema_z"},
                 prefixes={"pow_norm_kth"})
     m.add_table(r / "results_v2/ext/8b_dev/misses.csv.gz", configs={"lru", "belady"})
@@ -61,7 +63,6 @@ ROWS = [
     ("ARC", "fixed", "arc"),
     ("**LRU**", "fixed", "lru"),
     ("InfLLM (paper Eq. 1)", "lodo", "infllm_eq1"),
-    ("Rank policy", "lodo", "rank"),
     ("ArkVale (2 + 2 pinned pages)", "fixed", "arkvale:2:2"),
     ("Linear imitation (13 features, DAgger)", "fixed", "linear13"),
     ("**Score EMA (ours)**", "lodo", "ema_z"),
@@ -69,6 +70,7 @@ ROWS = [
     ("Bélády (offline optimum)", "fixed", "belady"),
 ]
 APPENDIX_ROWS = [
+    ("Rank policy (appendix only)", "lodo", "rank"),
     ("Linear imitation (7 features)", "fixed", "linear7"),
     ("InfLLM (code, lru-s)", "lodo", "infllm_lrus"),
     ("Current score only", "fixed", "score"),
@@ -203,7 +205,8 @@ misses, where repeat misses = total misses − first misses. 14 dev documents, a
 - LRU tie rule: when several resident pages have the same last-use step (all pages selected on one step), the page that
   was a miss on that step is evicted first (`kvpolicy.LRU`, replay convention). The hit-first rule (HiSparse) is
   1.8 % worse in repeat misses on 0.6B (`docs/rerun/s4/01_existing_baselines.md`).
-- Parameter selection: rows with parameters (InfLLM decay d ∈ {{0, 0.1, 0.3, 0.5, 0.8, 0.9, 0.95}}; rank policy
+- The rank policy of the earlier study (+1.2 % / +1.2 % at B = 96) is listed only in the appendix CSV (user decision 2026-11-29).
+- Parameter selection: rows with parameters (InfLLM decay d ∈ {{0, 0.1, 0.3, 0.5, 0.8, 0.9, 0.95}}; rank policy (appendix)
   δ ∈ {{0, 4, 8}} × β ∈ {{0, 2, 4}}; score-EMA α ∈ {{0, 0.1, …, 0.9, 0.95, 0.99}}; power-law γ ∈ {{0.5, 1, 2}}) are tuned
   leave-one-document-out: each document uses the setting with the fewest pooled misses on the other 13 (ties by name).
   The linear imitation policy (13 features, `analysis_v3/learn.py`, ridge + 2 DAgger rounds) is trained

@@ -6,7 +6,8 @@
 |---|---|---|
 | **Repeat-miss reduction vs LRU** (main table, final tests, ablation) | (LRU repeat misses − policy repeat misses) / LRU repeat misses, where repeat misses = total misses − first misses | Headline numbers: how many of the misses that a cache can avoid at all are avoided relative to the standard policy |
 | **Gap closed, G** | (LRU misses − policy misses) / (LRU misses − Bélády misses) | Preregistered criteria (all three held-out tests), comparison of policies on one fixed scale from LRU (0) to the offline optimum (1) |
-| **Equal-miss capacity** | LRU budget (linear interpolation on a fine LRU grid) with the same total misses as the policy at B; reported as extra slots in % | System reading: what the policy is worth in GPU memory (P3, D2 of phase 2) |
+| **Fewest slots to match LRU** (the slot measure used in the text) | Smallest per-layer budget (or per-sequence total) with which the policy's total misses are ≤ LRU's at B; reported as % fewer slots than LRU | System reading: memory the policy frees at LRU's miss rate (D2 step 1, G1) |
+| **Equal-miss capacity** (second measure, kept separate) | LRU budget (linear interpolation on a fine LRU grid) with the same total misses as the policy at B; reported as "LRU needs x % more slots" | `docs/v3/d1_capacity.md` (P3) |
 
 ## Why the repeat-miss reduction for the main table
 
@@ -49,7 +50,14 @@ The limits below apply to G and, where stated, to all three metrics.
 7. **Not time (all three).** A miss saved is a page transfer saved, not a proportional time saving: transfer is ≤ 12 % of a decode
    step on a PCIe 4 GPU at batch 32 and ≈ 0 at batch ≤ 8 (`docs/v3/e_systems.md`, B4, C1). Time effects are measured only with the
    end-to-end runs (phase 2: B5, C2, D2, D4).
-8. **Equal-miss capacity is interpolated** on the fine LRU grid (step 8 slots) and is undefined when the policy has fewer misses than
+8. **Two slot measures that must not be mixed** (section 8.3 #6). "The policy needs x % fewer slots than LRU to match LRU's misses"
+   (EMA alone 4–5 %; with per-layer allocation 6–7 % at 96 slots and about 12 % at 128; 8B: 4.2 / 6.25 / 11.8 %) is the measure
+   used in the text. "LRU needs y % more slots to match the policy" (EMA 5–6 %, allocation + EMA 8–10 % at 96 and 15.5 % (0.6B) /
+   17.5 % (8B) at 128) answers a different question and gives larger numbers, because the miss curve flattens with more slots. In
+   the second measure (`analysis_v3/d1_iso.py`) the EMA row's α is the **pooled best** on the dev documents (its option
+   `ema_z:LODO` picks the α with the fewest pooled misses; it is not leave-one-out); only the allocation rows are LODO (section
+   8.7 N9).
+9. **Equal-miss capacity is interpolated** on the fine LRU grid (step 8 slots) and is undefined when the policy has fewer misses than
    LRU at the largest grid budget, or more than at the smallest. It is a property of LRU's miss curve as much as of the policy: where
    LRU's curve is flat, a small miss saving is worth many slots.
 

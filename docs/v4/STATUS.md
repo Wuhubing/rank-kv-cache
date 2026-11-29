@@ -1,4 +1,4 @@
-WAITING-GPU: C2
+RUNNING: 8.6 (C4 online fix); GPU queue waiting (D3 next)
 - 2026-11-29T00:56:53Z 任务书放好，等待启动。
 - 2026-11-29T00:58Z 建分支 evidence-v4（090c793），mini worktree .claude/worktrees/v4，wulab2 /data/weibing/projects/rkv-v4（data、.venv 链到 rank-kv-cache）。
 - 2026-11-29T01:00Z A1 核对通过：8B B=96 LRU 1,511,135、Bélády 982,501、访问 32,997,888（analysis_v4.replay 重放与 results_v2/ext/8b_dev 一致）。
@@ -21,3 +21,6 @@ WAITING-GPU: C2
 - 2026-11-29T07:50Z 最终 pytest tests validation（CPU）：679 passed, 11 skipped（CUDA 测试）。wulab2 无 wb-rkv-v4 会话、无本任务进程；rkv-v4 占 379 MB（数据保留）。
 - 2026-11-29T07:55Z PR #13 opened (evidence-v4 → mechanism-v3); REPORT.md written. DONE.
 - 2026-11-29T08:05Z 收回 DONE：完成标准第 4 条要求的 CUDA 测试还没在卡上跑，6 小时等待的理解也未定。改按"每项依次各等 6 小时"：B5 已等满（01:41–07:41Z）跳过；C2 自 07:41Z 计等待（期限 13:41Z）。有卡时先跑 CUDA 测试，再按 C2 → C1b → D2 → D3 → D4 顺序做。
+- 2026-11-29T09:20:52Z 按任务书第 8 节（07:27Z 版）改正运行方式：停掉 mini 上按旧"每项 6 小时"规则的轮询；B5 撤销"已跳过"；写并启动 runs/gpu_queue.sh（tmux wb-rkv-v4-queue，每 10 分钟查一次，顺序 D3 → B5 → D4 → D2 → C2 → C1b → 交给 rkv-pr10 → C3 → G5，截止 2026-12-10T00:00Z，日志 results_v4/gpu_queue.log，项目起止 results_v4/gpu_queue_status.log）。09:13:51Z 第一次检查：卡 0/1/2/3 各有 1/2/1/1 个进程，负载 36.7，等待。
+- 2026-11-29T09:20:52Z 8.6：新模块 analysis_v4/c4_alloc_fixed.py（先释放 donor 槽再给 receiver）+ 测试（反例复现溢出、修正版不溢出、旧副本与冻结函数一致）；0.6B/8B 调参记录重跑在线分支中（tmux wb-rkv-v4-c4fix-*，各 4 进程）。Misses.vec 缺文档改为报错。
+- 2026-11-29T09:20:52Z 8.3 已改：#1（CLAIMS M 行和 A1 表由 analysis_v4/claims_numbers.py 从主表 CSV 生成 + 测试）、#2（排名策略移出主表，进附录）、#3（消融表加"只用被选中时的排名"，8B 补跑 results_v4/replay_8b_emarank：+0.7% / +0.3%）、#5（消融表差值改写为"LRU 重复未命中的百分点"）、#6、#7、#8、#9、#10（speedup_plot 带 PCIe 实测点）、#11（README 标题和学习特征那句）、#13、#14；8.5：N1（607/290）、N3、N4、N7、+0.8% 注明；8.7：N8、N9、N10。GPU 各项结果页改为"排队中"。

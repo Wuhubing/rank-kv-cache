@@ -21,7 +21,6 @@ misses, where repeat misses = total misses − first misses. 14 dev documents, a
 | ARC | −0.5 % | −0.8 % |
 | **LRU** | 0 (reference) | 0 (reference) |
 | InfLLM (paper Eq. 1) | +1.1 % | +1.0 % |
-| Rank policy | +1.2 % | +1.2 % |
 | ArkVale (2 + 2 pinned pages) | +8.9 % | +7.8 % |
 | **Score EMA (ours)** | +11.6 % | +10.9 % |
 | Linear imitation (13 features, DAgger) | +13.0 % | +12.4 % |
@@ -40,7 +39,6 @@ misses, where repeat misses = total misses − first misses. 14 dev documents, a
 | SIEVE | −0.7 % | −1.0 % |
 | ARC | −0.5 % | −0.6 % |
 | **LRU** | 0 (reference) | 0 (reference) |
-| Rank policy | +0.4 % | +0.3 % |
 | InfLLM (paper Eq. 1) | +0.6 % | +0.8 % |
 | ArkVale (2 + 2 pinned pages) | +10.2 % | +8.0 % |
 | **Score EMA (ours)** | +13.5 % | +12.7 % |
@@ -54,7 +52,8 @@ misses, where repeat misses = total misses − first misses. 14 dev documents, a
 - LRU tie rule: when several resident pages have the same last-use step (all pages selected on one step), the page that
   was a miss on that step is evicted first (`kvpolicy.LRU`, replay convention). The hit-first rule (HiSparse) is
   1.8 % worse in repeat misses on 0.6B (`docs/rerun/s4/01_existing_baselines.md`).
-- Parameter selection: rows with parameters (InfLLM decay d ∈ {0, 0.1, 0.3, 0.5, 0.8, 0.9, 0.95}; rank policy
+- The rank policy of the earlier study (+1.2 % / +1.2 % at B = 96) is listed only in the appendix CSV (user decision 2026-11-29).
+- Parameter selection: rows with parameters (InfLLM decay d ∈ {0, 0.1, 0.3, 0.5, 0.8, 0.9, 0.95}; rank policy (appendix)
   δ ∈ {0, 4, 8} × β ∈ {0, 2, 4}; score-EMA α ∈ {0, 0.1, …, 0.9, 0.95, 0.99}; power-law γ ∈ {0.5, 1, 2}) are tuned
   leave-one-document-out: each document uses the setting with the fewest pooled misses on the other 13 (ties by name).
   The linear imitation policy (13 features, `analysis_v3/learn.py`, ridge + 2 DAgger rounds) is trained
@@ -80,7 +79,7 @@ misses, where repeat misses = total misses − first misses. 14 dev documents, a
 | Qwen3-0.6B | SIEVE | -0.8 % | -0.79 % | ok |
 | Qwen3-0.6B | ARC | -0.5 % | -0.48 % | ok |
 | Qwen3-0.6B | InfLLM (paper Eq. 1) | +1.1 % | +1.08 % | ok |
-| Qwen3-0.6B | Rank policy | +1.2 % | +1.20 % | ok |
+| Qwen3-0.6B | Rank policy (appendix only) | +1.2 % | +1.20 % | ok |
 | Qwen3-0.6B | ArkVale (2 + 2 pinned pages) | +8.9 % | +8.91 % | ok |
 | Qwen3-0.6B | Linear imitation (7 features) | +12.4 % | +12.44 % | ok |
 | Qwen3-0.6B | Score EMA (ours) | +11.6 % | +11.57 % | ok |

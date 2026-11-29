@@ -114,3 +114,19 @@ def test_shingles_detect_containment():
     c = len(sa & sb) / min(len(sa), len(sb))
     assert 0.45 < c < 0.5
     assert f2.shingles("A b, C d e f g h") == f2.shingles("a B c d E f g h")
+
+
+def test_vec_raises_on_missing_document():
+    m = common.Misses()
+    m.M["x:1", 96]["a"] = np.array([10, 1, 0])
+    assert list(m.vec("x:1", 96, ["a"])) == [1.0]
+    with pytest.raises(KeyError):
+        m.vec("x:1", 96, ["a", "b"])
+    with pytest.raises(KeyError):
+        m.vec("y", 96, ["a"])
+
+
+def test_claims_numbers_match_the_main_table_csv():
+    """Section 8.3 #1: the main-table numbers quoted in CLAIMS.md and A1.md are the CSV's (generated blocks up to date)."""
+    from analysis_v4 import claims_numbers
+    assert claims_numbers.main(["--check"]) == 0
