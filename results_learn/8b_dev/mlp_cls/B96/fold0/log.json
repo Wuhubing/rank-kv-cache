@@ -1,0 +1,137 @@
+{
+ "start": "2026-11-29T12:21:19Z",
+ "held": [
+  0,
+  7
+ ],
+ "val": [
+  1,
+  8
+ ],
+ "train": [
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  8,
+  9,
+  10,
+  11,
+  12,
+  13
+ ],
+ "docs": [
+  "gov_report__12ad5b0b70969611c55885d07240169385511b1e2668e3f0.npz",
+  "gov_report_e__1902e6908e7d9b96cfabbfd9fd507bb3b8fbcd0e310527f3.npz",
+  "gov_report_e__2dcbd9bb3ba23090597032398d14e82e0935c9105220f5f1.npz",
+  "gov_report_e__41c40bc8b19ff6458959bedb0b2bfd542c760ff4c09345a4.npz",
+  "gov_report_e__510f3bff47e64fd8de03466deb03947f1ed6ee87685fe3fb.npz",
+  "gov_report_e__6ef79996c146c061588377d597d61805a4b88e0dab0851c5.npz",
+  "gov_report_e__778aa903897024d2ad3ec44debf0c00f572f4bb446b13786.npz",
+  "gov_report_e__9390bf94b7a10035b814b9c7b3e1eb79c9f1415ace35b44a.npz",
+  "gov_report_e__966e3aa974ecc6c406ac789a802b6c290145282552ad4ab2.npz",
+  "gov_report_e__9e2f00f9d4e9260a36fd263ddfabad32e5b52bac4e3e4166.npz",
+  "gov_report_e__c5e2c9e4fb59bf37eeafcab5cc9dc3d18327eab8d5719587.npz",
+  "gov_report_e__d58fb219c1ed63c879b350f4b624008a423422dd2206869c.npz",
+  "gov_report_e__e19cfadbbc6c94cd84bacd6bd5bb0fef3158224e97965f8f.npz",
+  "qmsum__30051e7f58ab4869cb0d06c302b96d628ef87eec2d64fa4a.npz"
+ ],
+ "sample": 0.1,
+ "groups": [
+  "g0",
+  "g1",
+  "g2",
+  "g3",
+  "g4"
+ ],
+ "h": 64,
+ "rounds": [
+  {
+   "round": 0,
+   "train_rows": 1017210,
+   "fit": [
+    {
+     "epoch": 0,
+     "loss": 0.5231284781130986,
+     "seconds": 27.0
+    },
+    {
+     "epoch": 1,
+     "loss": 0.5041135068333338,
+     "seconds": 41.9
+    },
+    {
+     "epoch": 2,
+     "loss": 0.4979719320945915,
+     "seconds": 56.0
+    },
+    {
+     "rows": 1017210,
+     "seconds": 56.0
+    }
+   ],
+   "n_params": 116481,
+   "seconds": 274.0,
+   "rollout_seconds": 814.3
+  },
+  {
+   "round": 1,
+   "train_rows": 2039152,
+   "fit": [
+    {
+     "epoch": 0,
+     "loss": 0.5158768252760569,
+     "seconds": 38.4
+    },
+    {
+     "epoch": 1,
+     "loss": 0.4992676974601746,
+     "seconds": 54.8
+    },
+    {
+     "epoch": 2,
+     "loss": 0.49278158599599203,
+     "seconds": 72.6
+    },
+    {
+     "rows": 1500000,
+     "seconds": 72.6
+    }
+   ],
+   "n_params": 116481,
+   "seconds": 968.0,
+   "rollout_seconds": 1529.8
+  },
+  {
+   "round": 2,
+   "train_rows": 3056100,
+   "fit": [
+    {
+     "epoch": 0,
+     "loss": 0.5152598248780569,
+     "seconds": 39.4
+    },
+    {
+     "epoch": 1,
+     "loss": 0.49781485962168376,
+     "seconds": 60.2
+    },
+    {
+     "epoch": 2,
+     "loss": 0.49117726302719117,
+     "seconds": 80.9
+    },
+    {
+     "rows": 1500000,
+     "seconds": 80.9
+    }
+   ],
+   "n_params": 116481,
+   "seconds": 1681.8
+  }
+ ],
+ "end": "2026-11-29T12:49:21Z",
+ "seconds": 1682.0
+}
