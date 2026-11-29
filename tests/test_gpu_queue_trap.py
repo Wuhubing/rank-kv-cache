@@ -1,5 +1,6 @@
-"""Section 8.9.1: when the queue is signalled while a timing child runs, our own paused processes are resumed only after
-the child (and its process group) is gone; the trap runs once; the pause is verified as state 'T'. Linux only (/proc)."""
+"""Sections 8.9.1 / 8.10: when the queue is signalled while a timing child runs (the child - the driver - pauses our own jobs
+and lists them in $RKV_PAUSED_FILE), the queue resumes them only after the child's process group is gone; the trap runs once.
+Linux only (/proc)."""
 import getpass
 import os
 import signal
@@ -31,8 +32,7 @@ LOG={log}; PAUSED={paused}; OWN_PIDS_OVERRIDE={own.pid}; OWN_USER={getpass.getus
 source {ROOT}/runs/gpu_queue_lib.sh
 trap 'on_exit; exit' INT TERM HUP
 trap on_exit EXIT
-pause_own
-run_timed bash -c 'echo $$ > {childpid}; trap "sleep 3; exit 0" TERM; while true; do sleep 0.2; done'
+run_timed bash -c 'echo $$ > {childpid}; kill -STOP {own.pid}; echo {own.pid} > {paused}; trap "sleep 3; exit 0" TERM; while true; do sleep 0.2; done'
 """
     h = subprocess.Popen(["bash", "-c", harness])
     try:
@@ -56,7 +56,7 @@ run_timed bash -c 'echo $$ > {childpid}; trap "sleep 3; exit 0" TERM; while true
         assert state(own.pid) in ("S", "R")              # resumed afterwards
         text = log.read_text()
         assert text.count("queue exit") == 1
-        assert "own-paused check (after pause)" in text and f"{own.pid}:T" in text
+        assert f"SIGCONT own pids: {own.pid}" in text
     finally:
         own.kill()
         if h.poll() is None:

@@ -157,12 +157,13 @@ def main():
                 return gb2.run(model, P, "pool", steps, a.budget, alpha=p4["alpha"], pool_beta=p4["beta"], **kw)
             return gb2.run(model, P, pol, steps, a.budget, **kw)
 
-        def guarded(fn):
-            """(result, record) of a clean attempt, retrying unclean ones; (None, records) if retries are used up."""
+        def guarded(fn, pause=True):
+            """(result, record) of a clean attempt, retrying unclean ones; (None, records) if retries are used up.
+            pause: stop our own CPU jobs for this run (timing and warm-up runs; section 8.10)."""
             recs = []
             for attempt in range(a.retries + 1):
                 try:
-                    res, rec = rg.guarded(fn, gpu_state, wait_max=wait_cap)
+                    res, rec = rg.guarded(fn, gpu_state, wait_max=wait_cap, pause=pause)
                 except rg.UncleanCard as e:
                     rec = dict(clean=False, error=str(e))
                     res = None
@@ -174,7 +175,7 @@ def main():
                 torch.cuda.empty_cache()
             return None, None, recs
 
-        prep, prep_rec, prep_bad = guarded(lambda: one("lru", impls[0]))
+        prep, prep_rec, prep_bad = guarded(lambda: one("lru", impls[0]), pause=False)
         if prep is None:
             print(f"batch {R}: preparation run never clean; batch skipped", flush=True)
             exit_code = max(exit_code, 3)

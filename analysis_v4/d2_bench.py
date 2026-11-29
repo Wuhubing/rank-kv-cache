@@ -124,11 +124,11 @@ def main():
     wait_cap = a.wait_max if a.wait_clean else 0
     exit_code = 0
 
-    def guarded(fn):
+    def guarded(fn, pause=True):
         recs = []
         for attempt in range(a.retries + 1):
             try:
-                res, rec = rg.guarded(fn, gpu_state, wait_max=wait_cap)
+                res, rec = rg.guarded(fn, gpu_state, wait_max=wait_cap, pause=pause)
             except rg.UncleanCard as e:
                 res, rec = None, dict(clean=False, error=str(e))
             rec["attempt"] = attempt
@@ -142,7 +142,7 @@ def main():
     prep, checks, prep_misses, discarded, missing = {}, {}, {}, [], []
     for name, c in cfgs.items():
         p = pol[c["policy"]]
-        res, rec, bad = guarded(lambda: one(name, record=(p["pol"] in ("ema", "pool"))))
+        res, rec, bad = guarded(lambda: one(name, record=(p["pol"] in ("ema", "pool"))), pause=False)
         discarded += [dict(phase="prep", config=name, **b) for b in bad]
         if res is None:
             missing.append(dict(phase="prep", config=name))

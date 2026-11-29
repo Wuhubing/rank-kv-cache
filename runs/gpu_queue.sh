@@ -5,10 +5,12 @@
 # Order (8.1 #3 / 8.9.6): D3 -> B5 -> D4 -> D2 -> C2 -> C1b -> hand-over to rkv-pr10 (GPU_TURN) -> C3 -> G5. Items count as
 # done (results_v4/gpu_queue.done) only if the item exits 0 AND analysis_v4.check_outputs confirms the required configurations
 # with >= 5 valid rounds per cell.
-# Section 8.8: no host-load condition. Section 8.9.1: our own wb-rkv-learn-* / wb-rkv-short-* jobs (all descendants) are
-# SIGSTOPped for the whole timing run, verified to be in state T after pausing and every 60 s during the run (re-stopped and
-# logged otherwise); they are resumed only after the timing child's process group is gone, also when the queue is signalled.
-# One instance at a time (flock); each instance keeps its own paused-pid file (exported as RKV_PAUSED_FILE for the drivers).
+# Section 8.8: no host-load condition. Section 8.10 (supersedes the pausing of 8.9.1): our own wb-rkv-learn-* / wb-rkv-short-*
+# jobs are paused by the drivers (analysis_v4.run_guard.Pauser) only during each timing run and its warm-up run: sessions are
+# re-scanned before every pause, state T verified, re-checked every 60 s, resumed when the run ends. Preparation runs, waiting
+# for a clean card and the time between runs are not paused. The drivers keep the paused pids in $RKV_PAUSED_FILE; if the
+# queue is signalled it first ends the timing child's process group, then resumes whatever that file still lists.
+# One instance at a time (flock); each instance has its own paused-pid file.
 # Stops at 2026-12-10T00:00Z; items not done by then are written up as "not done: no clean card before the deadline".
 set -u
 cd /data/weibing/projects/rkv-v4
@@ -70,7 +72,7 @@ run_item() {   # $1 item, $2 card; the work runs in its own process group via ru
 }
 
 log "queue start (pid $$); items: $ITEMS; done so far: $(tr '\n' ' ' < $DONE)"
-log "rules: section 8.9 (2026-11-29) - timing runs need a clean card (checked before, during every <=5 s, after), card 2 never, one card at a time; own CPU jobs paused for the whole run (verified T every 60 s, resumed only after the timing child is gone); unclean attempts discarded; items done only if exit 0 and outputs complete (>= 5 valid rounds per cell); no host-load condition (8.8)"
+log "rules: section 8.10 (2026-11-29) - own CPU jobs paused only during each timing run (+ its warm-up), sessions re-scanned before every pause, verified T every 60 s, resumed at the end of the run (on signals only after the timing child is gone); otherwise as 8.9: clean card before / during (<=5 s) / after, card 2 never, one card at a time, unclean attempts discarded, items done only if exit 0 and outputs complete; no host-load condition (8.8)"
 while true; do
   [ $(date +%s) -ge $DEADLINE ] && { log "deadline reached; not done: $(for i in $ITEMS; do grep -qx $i $DONE || echo -n "$i "; done)"; st "DEADLINE"; break; }
   it=$(next_item)
@@ -85,7 +87,6 @@ while true; do
   fi
   cp=$(card_procs | tr '\n' ' '); L=$(load1); c=$(clean_card)
   if [ -z "$c" ]; then log "procs[$cp] load=$L next=$it decision=wait (no clean card)"; nap 600; continue; fi
-  if is_timing $it; then pause_own; nap 30; L=$(load1); fi
   log "procs[$cp] load=$L next=$it card=$c decision=run"
   st "$it start card=$c uuid=$(nvidia-smi -i $c --query-gpu=uuid --format=csv,noheader) load=$L cpu_contended=$(contended $L) top_other_cpu=[$(top_others)]"
   run_item $it $c; rc=$?

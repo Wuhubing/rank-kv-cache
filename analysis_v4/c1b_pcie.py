@@ -84,7 +84,7 @@ def main():
     for attempt in range(3):           # section 8.9.1: clean card before, during (monitor) and after; else retry / fail
         rows.clear()
         try:
-            _, rec = rg.guarded(measure, gpu_state, wait_max=1800)
+            _, rec = rg.guarded(measure, gpu_state, wait_max=1800, pause=True)
         except rg.UncleanCard as e:
             rec = dict(clean=False, error=str(e))
         if rec["clean"]:

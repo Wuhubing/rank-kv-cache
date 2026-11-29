@@ -11,9 +11,12 @@ d4_bench.py, c1b_pcie.py).
 """
 import os
 import resource
+import signal
 import subprocess
 import threading
 import time
+
+OWN_SESSION_PREFIXES = ("wb-rkv-learn-", "wb-rkv-short-")
 
 
 class UncleanCard(RuntimeError):
@@ -83,23 +86,167 @@ def paused_states(path=None):
     return out
 
 
+def own_pids():
+    """Section 8.10: all processes (any depth) of our own wb-rkv-learn-* / wb-rkv-short-* tmux sessions, scanned afresh."""
+    try:
+        names = subprocess.run(["tmux", "ls", "-F", "#{session_name}"], capture_output=True, text=True).stdout.split()
+    except OSError:
+        return []
+    roots = []
+    for n in names:
+        if n.startswith(OWN_SESSION_PREFIXES):
+            out = subprocess.run(["tmux", "list-panes", "-s", "-t", n, "-F", "#{pane_pid}"], capture_output=True, text=True).stdout
+            roots += [int(x) for x in out.split() if x.isdigit()]
+    if not roots:
+        return []
+    uid, children = os.getuid(), {}
+    for d in os.listdir("/proc"):
+        if d.isdigit():
+            try:
+                if os.stat(f"/proc/{d}").st_uid != uid:
+                    continue
+                st = open(f"/proc/{d}/stat").read()
+                ppid = int(st[st.rindex(")") + 2:].split()[1])
+                children.setdefault(ppid, []).append(int(d))
+            except (OSError, ValueError):
+                continue
+    found, frontier = set(roots), list(roots)
+    while frontier:
+        nxt = [c for p in frontier for c in children.get(p, []) if c not in found]
+        found.update(nxt)
+        frontier = nxt
+    return sorted(found)
+
+
+def _state(pid):
+    try:
+        st = open(f"/proc/{pid}/stat").read()
+        return st[st.rindex(")") + 2]
+    except OSError:
+        return "gone"
+
+
+class Pauser:
+    """Section 8.10: stop our own CPU jobs only while a timing run is in progress. Scans the sessions afresh at every pause,
+    verifies state T, re-scans and re-stops every `recheck` seconds during the run, resumes at the end (also on exceptions and
+    SIGTERM / SIGINT / SIGHUP). The paused pids are kept in $RKV_PAUSED_FILE so runs/gpu_queue.sh can resume them after a hard
+    kill of the driver. Only our own uid's processes are touched. log(msg) receives a line per pause, check and resume."""
+
+    def __init__(self, scan=own_pids, recheck=60.0, path=None, log=None):
+        self.scan, self.recheck = scan, recheck
+        self.log = log or (lambda m: print(time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), m, flush=True))
+        self.path = path or os.environ.get("RKV_PAUSED_FILE")
+        self.paused, self.history = [], []
+        self._stop = threading.Event()
+        self._t = None
+
+    def _write(self):
+        if self.path:
+            with open(self.path, "w") as f:
+                f.write("".join(f"{p}\n" for p in self.paused))
+
+    def _stop_new(self):
+        new = []
+        for p in self.scan():
+            if p not in self.paused:
+                try:
+                    if os.stat(f"/proc/{p}").st_uid != os.getuid():
+                        continue
+                    os.kill(p, signal.SIGSTOP)
+                    self.paused.append(p)
+                    new.append(p)
+                except OSError:
+                    continue
+        self._write()
+        return new
+
+    def check(self, why):
+        new = self._stop_new()
+        time.sleep(0.2)
+        states = {p: _state(p) for p in self.paused}
+        bad = [p for p, s in states.items() if s not in ("T", "gone")]
+        for p in bad:
+            try:
+                os.kill(p, signal.SIGSTOP)
+            except OSError:
+                pass
+        rec = dict(time=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), why=why, states=states, new=new, restopped=bad)
+        self.history.append(rec)
+        self.log(f"own-paused check ({why}): {states} new={new} restopped={bad}")
+        return rec
+
+    def _loop(self):
+        while not self._stop.wait(self.recheck):
+            self.check("during run")
+
+    def __enter__(self):
+        self._old = {s: signal.getsignal(s) for s in (signal.SIGTERM, signal.SIGHUP)}
+        for s in self._old:
+            signal.signal(s, self._on_signal)
+        self.check("before run")
+        self._t = threading.Thread(target=self._loop, daemon=True)
+        self._t.start()
+        return self
+
+    def _on_signal(self, signum, frame):
+        raise SystemExit(128 + signum)
+
+    def resume(self):
+        for p in self.paused:
+            try:
+                os.kill(p, signal.SIGCONT)
+            except OSError:
+                pass
+        if self.paused:
+            self.log(f"SIGCONT own pids: {self.paused}")
+        self.history.append(dict(time=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), why="resume",
+                                 pids=list(self.paused)))
+        self.paused = []
+        self._write()
+
+    def __exit__(self, *exc):
+        self._stop.set()
+        if self._t:
+            self._t.join(timeout=5)
+        self.resume()
+        for s, h in self._old.items():
+            signal.signal(s, h)
+        return False
+
+    def summary(self):
+        """'no own processes' or True / False: were all paused pids in state T at every check of this run."""
+        checks = [h for h in self.history if "states" in h]
+        if not any(h["states"] for h in checks):
+            return "no own processes"
+        return all(all(s in ("T", "gone") for s in h["states"].values()) and not h["restopped"] for h in checks)
+
+
 def rusage():
     r = resource.getrusage(resource.RUSAGE_SELF)
     return dict(cpu_s=r.ru_utime + r.ru_stime, vcsw=r.ru_nvcsw, ivcsw=r.ru_nivcsw)
 
 
-def guarded(fn, state, *, wait_max=1800, poll=2.0, probe=card_pids):
+def guarded(fn, state, *, wait_max=1800, poll=2.0, probe=card_pids, pause=False, pauser_factory=None, wait_poll=30):
     """Run fn() under the validity rules. Returns (result, record); record['clean'] is False if a foreign process was on the
-    card before, during or after the run. Raises UncleanCard if the card does not become clean within wait_max."""
-    waited = wait_clean_strict(wait_max, probe=probe)
-    before, p0, u0 = state(), paused_states(), rusage()
-    with Monitor(poll, probe) as mon:
-        res = fn()
-    u1, p1, after = rusage(), paused_states(), state()
+    card before, during or after the run. Raises UncleanCard if the card does not become clean within wait_max.
+    pause=True (timing and warm-up runs, section 8.10): our own CPU jobs are stopped after the card is verified clean and resumed
+    when the run ends; preparation runs and the wait are not paused."""
+    waited = wait_clean_strict(wait_max, poll=wait_poll, probe=probe)
+    pz = (pauser_factory or Pauser)() if pause else None
+    if pz:
+        pz.__enter__()
+    try:
+        before, u0 = state(), rusage()
+        with Monitor(poll, probe) as mon:
+            res = fn()
+        u1, after = rusage(), state()
+    finally:
+        if pz:
+            pz.__exit__(None, None, None)
     rec = dict(waited_s=waited, before=before, after=after, monitor_foreign_pids=sorted(mon.foreign),
                monitor_polls=mon.polls, cpu_s=u1["cpu_s"] - u0["cpu_s"], vol_ctx_switches=u1["vcsw"] - u0["vcsw"],
-               invol_ctx_switches=u1["ivcsw"] - u0["ivcsw"], own_paused_before=p0, own_paused_after=p1,
-               own_paused_all_stopped=all(v == "T" for v in list(p0.values()) + list(p1.values())) if (p0 or p1) else None)
+               invol_ctx_switches=u1["ivcsw"] - u0["ivcsw"], own_pause=pz.history if pz else "not paused (not a timing run)",
+               own_paused_all_stopped=pz.summary() if pz else "not paused (not a timing run)")
     rec["clean"] = not (before.get("other_pids") or after.get("other_pids") or mon.foreign)
     rec["cpu_contended"] = bool(before.get("cpu_contended") or after.get("cpu_contended"))
     return res, rec

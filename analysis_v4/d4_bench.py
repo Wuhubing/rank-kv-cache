@@ -104,7 +104,8 @@ def main():
                 return [p for p in rg.card_pids() if p != ip]
 
             try:                               # discarded warm-up run, also under the validity rules
-                _, wrec = rg.guarded(lambda: one("lru", steps=max(a.warmup + 8, 24)), state, wait_max=1800, probe=probe)
+                _, wrec = rg.guarded(lambda: one("lru", steps=max(a.warmup + 8, 24)), state, wait_max=1800, probe=probe,
+                                     pause=True)
             except rg.UncleanCard as e:
                 wrec = dict(clean=False, error=str(e))
             warmups.append(dict(level=name, round=rnd, clean=wrec["clean"]))
@@ -114,7 +115,7 @@ def main():
                 res, rec = None, None
                 for attempt in range(3):
                     try:
-                        res, rec = rg.guarded(lambda: one(pol, nxt=nxt), state, wait_max=1800, probe=probe)
+                        res, rec = rg.guarded(lambda: one(pol, nxt=nxt), state, wait_max=1800, probe=probe, pause=True)
                     except rg.UncleanCard as e:
                         res, rec = None, dict(clean=False, error=str(e))
                     if rec["clean"]:

@@ -87,7 +87,6 @@ run_timed() {       # run "$@" in its own session; re-verify the pause every 60 
   CHILD=$!
   while alive "$CHILD"; do
     sleep ${RECHECK_S:-60} & wait $!
-    alive "$CHILD" && [ -s "$PAUSED" ] && verify_paused "during run"
   done
   wait "$CHILD"; local rc=$?
   CHILD=""
