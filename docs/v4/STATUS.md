@@ -35,3 +35,4 @@ RUNNING: B5 (GPU queue, card 0, CPU-contended per §8.8)
 - 2026-11-29T15:33:59Z 队列检查（12:30–15:33Z）：卡 0、1、3 时常空闲，但暂停自己的进程后负载仍 28–39 ≥ 4，B5 继续等。
 - 2026-11-29T18:27:33Z 按 §8.8 修改：计时类项去掉"整机负载 < 4"条件（卡干净、不用卡 2、一次一张卡、暂停自己的 CPU 任务不变）；e_bench.gpu_state 每个 run 前后记录负载、占 CPU 最多的他人进程（用户名 + %CPU）和 cpu_contended（D2/D4/C1b 同样）；队列重启，gpu_queue.log 已写明规则更改。
 - 2026-11-29T18:28:04Z B5 开始：卡 0（GPU-a74391df-5c27-152f-d0c0-6b86f8ea07d3），卡上无他人进程；负载 24.2，cpu_contended=true，他人 CPU 最多：joshhan 2048%。结果将标为"计时时 GPU 独占、CPU 负载约 24，计时偏保守"，不称清洁运行。第一步是在卡上跑 CUDA 测试。
+- 2026-11-29T18:35:11Z 卡 0 上的 CUDA 测试：34 passed，1 deselected（test_overlap_modes_agree[True]，已知竞争错误，按任务书排除）；含 PR #12 的 v1/v2 逐位一致测试、C2 fullgpu、pool 的 GPU 测试。B5 计时运行开始。
