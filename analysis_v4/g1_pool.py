@@ -22,7 +22,8 @@ the group's next service), and victims are taken by a k-way merge of the group h
 precompute: per document, per-step misses (prefix sums give any truncation; every policy here is causal) of per-layer
 LRU and EMA on a budget grid, per-layer EMA curves for the allocation, and the single-request pool (C4) on a grid of totals.
 combos: R in {2, 4, 8, 14} documents x 20 random combinations (seeds 0-19; one for R = 14), truncated to the shortest
-document of the combination; the cross-request pool on the same grid of totals.
+document of the combination; the cross-request pool at B = 72, 96, 128 and, per target, at B-4, B-8, ... until it misses
+more than uniform LRU at the target (only the bracketing points enter the interpolation).
 summarize: per (model, R, B in {72, 96, 128}): miss reduction vs uniform LRU at equal total slots for uniform LRU / uniform
 EMA / allocation + EMA / single-request pool / cross-request pool, and the fewest slots per sequence with which each reaches
 uniform LRU's total misses at B = 96 and 128 (linear interpolation on the grid); means over combinations with a bootstrap
@@ -219,32 +220,49 @@ def combos_for(n_docs):
 
 
 def combo_job(args):
-    paths, idx, model, b, tgt = args
+    """One combination: the cross-request pool at B = 72 / 96 / 128 (equal slots) and, per target B in {96, 128}, at
+    per-sequence average budgets B-4, B-8, ... until its misses exceed uniform LRU's at B (the bracketing grid points are
+    all the interpolation uses; the remaining grid points are not needed)."""
+    paths, idx, model, lru_target = args
     loaded = [kp.load(paths[i]) for i in idx]
     Tm = min(x[0].shape[0] for x in loaded)
     L = loaded[0][0].shape[1]
-    c = frozen_cfg(model)[tgt]
-    per, per_req, acc = cross_pool_run([x[0][:Tm] for x in loaded], [x[1][:Tm] for x in loaded], len(idx) * L * b,
-                                       "ema", alpha=c["pool_alpha"], signal=c["signal"], beta=c["beta"])
-    return dict(idx=idx, b=b, tgt=tgt, Tmin=Tm, misses=int(per.sum()), per_req=per_req.tolist(), accesses=acc)
+    Rs, Ss = [x[0][:Tm] for x in loaded], [x[1][:Tm] for x in loaded]
+    out = []
+
+    def run(b, tgt):
+        c = frozen_cfg(model)[tgt]
+        per, per_req, acc = cross_pool_run(Rs, Ss, len(idx) * L * b, "ema", alpha=c["pool_alpha"], signal=c["signal"],
+                                           beta=c["beta"])
+        out.append(dict(idx=idx, b=b, tgt=tgt, Tmin=Tm, misses=int(per.sum()), per_req=per_req.tolist(), accesses=acc))
+        return int(per.sum())
+
+    run(72, 96)
+    for tgt in TARGETS:
+        b = tgt
+        m = run(b, tgt)
+        while m <= lru_target[tgt] and b - 4 >= GRID_U[0]:
+            b -= 4
+            m = run(b, tgt)
+    return out
 
 
 def cmd_combos(a):
     paths = sorted(str(p) for p in a.traces.glob("*.npz"))
+    pre = pickle.load(open(a.out / "precompute.pkl", "rb"))
+    assert [Path(p).name for p in pre["paths"]] == [Path(p).name for p in paths]
     jobs = []
     for Rn, s, idx in combos_for(len(paths)):
-        for tgt in TARGETS:
-            grid = [b for b in GRID_U if b <= tgt] + ([72] if tgt == 96 else [])
-            for b in sorted(set(grid)):
-                jobs.append((paths, idx, a.model, b, tgt))
+        cs = [pre["docs"][i][1] for i in idx]
+        Tm = min(pre["docs"][i][0]["T"] for i in idx)
+        lru_target = {tgt: int(sum(c["lru", tgt][Tm - 1] for c in cs)) for tgt in TARGETS}
+        jobs.append((paths, idx, a.model, lru_target))
     jobs.sort(key=lambda j: -len(j[1]))          # big batches first
     out = []
     with Pool(a.procs) as pool:
         for i, r in enumerate(pool.imap_unordered(combo_job, jobs, chunksize=1)):
-            out.append(r)
-            if (i + 1) % 50 == 0:
-                print(f"{i + 1}/{len(jobs)}", flush=True)
-    a.out.mkdir(parents=True, exist_ok=True)
+            out += r
+            print(f"{i + 1}/{len(jobs)} combos", flush=True)
     pickle.dump(out, open(a.out / "combos.pkl", "wb"))
     print("combos done", len(out))
 
@@ -303,7 +321,7 @@ def summarize_model(d, model):
                 ema=[(b, at(("ema", tgt, b))) for b in grid],
                 alloc_ema=sorted((alloc_m(tgt, b)[1] / L, alloc_m(tgt, b)[0]) for b in grid),
                 pool_single=[(b, at((pk, b)) if (pk, b) in cs[0] else at(("pool1", b))) for b in grid],
-                pool_cross=[(b, cross[tuple(idx), tgt][b]["misses"]) for b in grid])
+                pool_cross=sorted((b, r["misses"]) for b, r in cross[tuple(idx), tgt].items()))
             for k, cv in curves.items():
                 bs = interp_slots(cv, lru)
                 row[f"{k}_slots_B{tgt}"] = bs
