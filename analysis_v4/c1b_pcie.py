@@ -67,21 +67,36 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--out", type=Path, required=True)
     a = ap.parse_args()
-    before = gpu_state()
+    from analysis_v4 import run_guard as rg
     rows = []
-    for kib in (64, 256, 1024, 4096, 16384, 65536, 262144, 1048576):
-        med, all_ = copy_bw(kib * 1024)
-        rows.append(dict(kind="copy", block_KiB=kib, GBps=med, reps=all_))
-        print(f"copy {kib:>8} KiB  {med:6.2f} GB/s", flush=True)
-    for R in (1, 8, 32):
-        med, all_ = gather_bw(R)
-        rows.append(dict(kind="gather_b", requests=R, pages_per_call=R * 64, page_KiB=64, GBps=med, reps=all_))
-        print(f"gather R={R:>2} ({R * 64} pages of 64 KiB)  {med:6.2f} GB/s", flush=True)
-    after = gpu_state()
+
+    def measure():
+        for kib in (64, 256, 1024, 4096, 16384, 65536, 262144, 1048576):
+            med, all_ = copy_bw(kib * 1024)
+            rows.append(dict(kind="copy", block_KiB=kib, GBps=med, reps=all_))
+            print(f"copy {kib:>8} KiB  {med:6.2f} GB/s", flush=True)
+        for R in (1, 8, 32):
+            med, all_ = gather_bw(R)
+            rows.append(dict(kind="gather_b", requests=R, pages_per_call=R * 64, page_KiB=64, GBps=med, reps=all_))
+            print(f"gather R={R:>2} ({R * 64} pages of 64 KiB)  {med:6.2f} GB/s", flush=True)
+
+    rec = None
+    for attempt in range(3):           # section 8.9.1: clean card before, during (monitor) and after; else retry / fail
+        rows.clear()
+        try:
+            _, rec = rg.guarded(measure, gpu_state, wait_max=1800)
+        except rg.UncleanCard as e:
+            rec = dict(clean=False, error=str(e))
+        if rec["clean"]:
+            break
+    before, after = rec.get("before"), rec.get("after")
     a.out.mkdir(parents=True, exist_ok=True)
-    (a.out / "c1b_pcie.json").write_text(json.dumps(dict(rows=rows, before=before, after=after,
+    if not rec["clean"]:
+        (a.out / "c1b_pcie_unclean.json").write_text(json.dumps(dict(record=rec), indent=1, default=str))
+        raise SystemExit(3)
+    (a.out / "c1b_pcie.json").write_text(json.dumps(dict(rows=rows, before=before, after=after, record=rec,
                                                          torch=torch.__version__,
-                                                         device=torch.cuda.get_device_name(0)), indent=1))
+                                                         device=torch.cuda.get_device_name(0)), indent=1, default=str))
 
 
 if __name__ == "__main__":

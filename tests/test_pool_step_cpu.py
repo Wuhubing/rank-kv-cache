@@ -46,3 +46,26 @@ def test_pool_step_equals_pool_run(seed, B, beta):
     got = drive([(R, S)], B * L, 0.5, beta)
     ref, _ = c4.pool_run(R, S, B * L, "ema", alpha=0.5, signal="allrank", beta=beta)
     assert int(got[0]) == ref
+
+
+def test_slot0_hit_is_protected_when_the_same_row_has_misses():
+    """Section 8.9.2 (review S4): a selected page resident in slot 0 must not be evicted when the same request also has a
+    miss in this layer, even if slot 0 holds the smallest key."""
+    from types import SimpleNamespace
+    R, L, tot, K, pmax = 1, 1, 3, 2, 16
+    b = SimpleNamespace(step=5, pool_beta=0.0, src=torch.zeros((R, K), dtype=torch.int32),
+                        dst=torch.zeros((R, K), dtype=torch.int32))
+    table = torch.full((R, L, pmax + 1), -1, dtype=torch.long)
+    for slot, page in enumerate((5, 6, 7)):
+        table[0, 0, page] = slot
+    b.pool = dict(L=L, total=tot, layer=torch.zeros((R, tot), dtype=torch.long),
+                  page=torch.tensor([[5, 6, 7]]), v=torch.tensor([[-1.0, 0.5, 0.2]], dtype=torch.float64),
+                  last=torch.tensor([[1, 2, 3]]), table=table, m=torch.zeros((R, L), dtype=torch.float64))
+    T = SimpleNamespace(alpha=1.0, mgpu=torch.zeros(R, dtype=torch.long))   # alpha 1: values unchanged by the update
+    sc = torch.tensor([[0.0] * 5 + [9.0, 1.0, 2.0, 0.0, 8.0]], dtype=torch.float32)    # 10 pages; selected: 5 (hit), 9 (miss)
+    ranked = torch.tensor([[5, 9]])
+    gb2.BatchBench2.pool_step(b, T, 0, sc, ranked)
+    assert int(b.pool["table"][0, 0, 5]) == 0            # page 5 stays in slot 0
+    assert int(b.pool["table"][0, 0, 9]) >= 0            # page 9 admitted
+    assert int(b.pool["table"][0, 0, 7]) == -1           # victim: page 7 (smallest key among the unprotected: v 0.2)
+    assert int(T.mgpu[0]) == 1

@@ -398,8 +398,11 @@ class BatchBench2:
         miss = ~hit
         nmiss = miss.sum(1)
         # slot order: free slots (by index), then eviction candidates by key, then protected (hits of this layer)
-        prot = torch.zeros_like(occ_l)
-        prot.scatter_(1, ssel.clamp_min(0), hit)
+        # protected = slots holding a selected page of this layer (hits only). Misses (ssel = -1) go to a dummy column, so
+        # they cannot overwrite a real hit in slot 0 (section 8.9.2, review S4).
+        prot = torch.zeros((R, tot + 1), dtype=torch.bool, device=dev)
+        prot.scatter_(1, torch.where(hit, ssel, torch.full_like(ssel, tot)), True)
+        prot = prot[:, :tot]
         group = torch.where(lay < 0, 0, torch.where(prot, 2, 1))
         keyv = v + beta * P["m"].gather(1, lay.clamp_min(0))
         order = torch.arange(tot, device=dev).expand(R, tot)

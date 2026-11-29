@@ -64,13 +64,24 @@ def main():
             return gb2.run(model, P, "ema", steps, list(alloc), alpha=alpha, **kw)
         return gb2.run(model, P, "lru", steps, 96, **kw)
 
-    prep = one("lru")
+    from analysis_v4 import run_guard as rg
+    prep = prep_rec = None
+    for attempt in range(3):                   # section 8.9.1: the preparation run needs a clean card too
+        try:
+            prep, prep_rec = rg.guarded(lambda: one("lru"), gpu_state, wait_max=1800)
+        except rg.UncleanCard as e:
+            prep, prep_rec = None, dict(clean=False, error=str(e))
+        if prep_rec["clean"]:
+            break
+        prep = None
+    if prep is None:
+        raise SystemExit(3)
     nxt = gbb.next_use_batch(prep["ranks"])
     L = model.config.num_hidden_layers
     ok = all(int(prep["misses"][r, l]) == kp.simulate(prep["ranks"][:, r, l], None, 96, "lru")["misses"]
              for r in range(a.batch) for l in range(L))
     pols = ["lru", "ema", "alloc_ema", "belady"]
-    runs, levels = [], []
+    runs, levels, discarded, missing, warmups = [], [], [], [], []
     env = dict(os.environ)
     for rnd in range(a.rounds):
         rng = np.random.default_rng(rnd + 7000)
@@ -83,14 +94,38 @@ def main():
             cmd += ["--control"] if frac is None else ["--gbps", str(frac * a.peak_gbps)]
             proc = subprocess.Popen(cmd, env=env)
             time.sleep(5)
-            one("lru", steps=max(a.warmup + 8, 24))
+
+            def state(ip=proc.pid):            # the interferer is ours: not a foreign process
+                g = gpu_state()
+                g["other_pids"] = [p for p in g["other_pids"] if p != ip]
+                return g
+
+            def probe(ip=proc.pid):
+                return [p for p in rg.card_pids() if p != ip]
+
+            try:                               # discarded warm-up run, also under the validity rules
+                _, wrec = rg.guarded(lambda: one("lru", steps=max(a.warmup + 8, 24)), state, wait_max=1800, probe=probe)
+            except rg.UncleanCard as e:
+                wrec = dict(clean=False, error=str(e))
+            warmups.append(dict(level=name, round=rnd, clean=wrec["clean"]))
             order = [pols[i] for i in rng.permutation(len(pols))]
+
             for pol in order:
-                before = gpu_state()
-                res = one(pol, nxt=nxt)
-                after = gpu_state()
-                for st in (before, after):
-                    st["other_pids"] = [p for p in st["other_pids"] if p != proc.pid]
+                res, rec = None, None
+                for attempt in range(3):
+                    try:
+                        res, rec = rg.guarded(lambda: one(pol, nxt=nxt), state, wait_max=1800, probe=probe)
+                    except rg.UncleanCard as e:
+                        res, rec = None, dict(clean=False, error=str(e))
+                    if rec["clean"]:
+                        break
+                    discarded.append(dict(level=name, round=rnd, policy=pol, attempt=attempt,
+                                          **{k: v for k, v in rec.items() if k != "res"}))
+                    res = None
+                if res is None:
+                    missing.append(dict(level=name, round=rnd, policy=pol))
+                    continue
+                before, after = rec["before"], rec["after"]
                 lat = res["lat"]
                 n = len(lat) - a.warmup
                 runs.append(dict(level=name, frac=frac, round=rnd, policy=pol, position=order.index(pol),
@@ -100,8 +135,7 @@ def main():
                                  median_ms=float(np.median(lat[a.warmup:]) * 1e3),
                                  ranks_equal_prep=bool(np.array_equal(res["ranks"], prep["ranks"])),
                                  tokens_equal_prep=res["gen"] == prep["gen"], interferer_pid=proc.pid,
-                                 interferer_alive=proc.poll() is None, before=before, after=after,
-                                 cpu_contended=bool(before["cpu_contended"] or after["cpu_contended"])))
+                                 interferer_alive=proc.poll() is None, **rec))
                 print(f"round {rnd} level {name} {pol} median {runs[-1]['median_ms']:.1f} ms "
                       f"{runs[-1]['tokens_per_s']:.1f} tok/s others {before['other_pids']} {after['other_pids']}",
                       flush=True)
@@ -112,9 +146,14 @@ def main():
             info = json.loads(rep.read_text())
             levels.append(dict(round=rnd, level=name, frac=frac, **info))
             print(f"  interferer {name}: {info['achieved_gbps']:.2f} GB/s", flush=True)
-        (a.out / "runs.json").write_text(json.dumps(dict(lru_misses_equal_simulator=ok, runs=runs, levels=levels)))
+        (a.out / "runs.json").write_text(json.dumps(dict(lru_misses_equal_simulator=ok, runs=runs, levels=levels,
+                                                         discarded_runs=discarded, missing=missing, warmups=warmups,
+                                                         prep_record=prep_rec), default=str))
     meta["end"] = gpu_state()
     (a.out / "meta.json").write_text(json.dumps(meta, indent=1))
+    bad_tokens = any(r["tokens_equal_prep"] is False or r["ranks_equal_prep"] is False for r in runs)
+    if missing or not ok or bad_tokens:
+        raise SystemExit(4 if missing else 5)
 
 
 if __name__ == "__main__":
