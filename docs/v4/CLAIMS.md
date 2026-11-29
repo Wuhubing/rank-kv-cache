@@ -55,6 +55,8 @@ document × model evaluations, every one better than LRU.
 | K8 | Policy + allocation are a free capacity gain | tuning-stage analysis; held-out replay post hoc | **Fewest slots with which the policy matches LRU's misses** (the measure used everywhere in the text): EMA alone 4–5 % fewer slots (8B 96: 4.2 %; G1 batches: 4.4–4.8 %), with per-layer allocation 6–7 % fewer at 96 slots (8B 6.25 %; G1 6.4–7.2 %) and about 12 % at 128 (8B 11.8 %; G1 11.2–12.5 %). The other measure, kept separate: LRU needs 5–6 % more slots to match the EMA, 8–10 % to match allocation + EMA at 96 and 15.5 % (0.6B) / 17.5 % (8B) at 128. In that second measure the EMA row's α is the pooled best on the dev documents (`d1_iso.py` option `ema_z:LODO` = pooled best, not leave-one-out), only the allocation rows are LODO (section 8.7 N9). Held-out replays within 0.01–0.02 | `results_v4/d2_memory_batch/slots/`, `results_v4/g1_cross_request_pool/summary.csv`@8367567; `docs/v3/d1_capacity.md`, `results_v3/d1/`@090c793 | `python -m analysis_v4.d2_slots`; `python -m analysis_v4.g1_pool summarize`; `python -m analysis_v3.d1_iso` |
 | K9 | The decayed-average form is not new; InfLLM's original rule (selected blocks only) is about LRU here | tuning-stage analysis | InfLLM Eq. 1 G 0.026 / 0.024, code `lru-s` 0.010 / 0.004 (0.6B / 8B) | `docs/v4/A3.md`, `results_v4/replay_8b/`@6cb05d3; `docs/rerun/s4/04_new_baselines.md`@090c793 | `python -m analysis_v4.main_table` |
 
+| K10 | With a true-attention selector, true attention is a good eviction signal and the Quest score a bad one (the reverse of the Quest case) | tuning-stage analysis (0.6B, 14 dev documents; new collection) | B = 96: current true-attention mass +9.9 % [9.7, 10.1] repeat-miss reduction (G 0.309, 14/14); reverse control (evict by Quest score) −11.6 % (G −0.36, 0/14); B = 128: +12.0 % / −16.8 %. Memory does not help here (LODO α = 0 at 96) | `docs/v4/D3.md`, `results_v4/d3_true_attn/` | `python -m analysis_v4.d3_true_attn replay / summarize` |
+
 ## Ablation (dev)
 
 | ID | Claim | Strength | Numbers (0.6B / 8B, B = 96) | Evidence | Recompute |
@@ -99,7 +101,7 @@ the v2 kernel of PR #12 awaits B5 on a clean card).
 
 | C4f | The online ghost-list reallocator (dev only) had a capacity error; fixed, it reaches 78 % of the offline allocation's gain at B = 96 on both models (was 79 %) and 59 % / 57 % at B = 128 (was 59 % / 56 %); no held-out result used it | tuning-stage analysis (post hoc fix) | overflow in 676 / 421 of 1 008 runs, ≤ 8 pages; ΔG ≤ 0.002 | `docs/v4/c4_online_fix.md`, `results_v4/c4_online_fix/` | `python -m analysis_v4.c4_alloc_fixed replay ...`; `python -m analysis_v3.c4_alloc summarize` |
 
-Not yet measured (GPU queue, deadline 2026-12-10T00:00Z): D3, B5, D4, D2 steps 2–4, C2, C1b, C3, G5 (pages state what is prepared).
+Not yet measured (GPU queue, deadline 2026-12-10T00:00Z): B5, D4, D2 steps 2–4, C2, C1b, C3, G5 (pages state what is prepared).
 
 ## Not claimed
 - That the score EMA or the power law speeds up decoding on a PCIe GPU by more than ~1 % end to end (S5); larger gains are shown

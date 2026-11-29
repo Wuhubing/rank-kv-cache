@@ -1,4 +1,4 @@
-WAITING-GPU: B5 (queue; D3 collected, D3 replay running on CPU)
+WAITING-GPU: B5 (queue wb-rkv-v4-queue, deadline 2026-12-10T00:00Z)
 - 2026-11-29T00:56:53Z 任务书放好，等待启动。
 - 2026-11-29T00:58Z 建分支 evidence-v4（090c793），mini worktree .claude/worktrees/v4，wulab2 /data/weibing/projects/rkv-v4（data、.venv 链到 rank-kv-cache）。
 - 2026-11-29T01:00Z A1 核对通过：8B B=96 LRU 1,511,135、Bélády 982,501、访问 32,997,888（analysis_v4.replay 重放与 results_v2/ext/8b_dev 一致）。
@@ -31,3 +31,4 @@ WAITING-GPU: B5 (queue; D3 collected, D3 replay running on CPU)
 - 2026-11-29T12:02:01Z D3 开始（队列）：卡 0（GPU-a74391df-5c27-152f-d0c0-6b86f8ea07d3），卡上无其他进程；采集类不要求负载 < 4（当时 53.3）。先跑默认路径逐位核对（2 篇），再采集 14 篇调参文档（--selector true-attn）。
 - 2026-11-29T12:17:17Z D3 采集结束（卡 0，12:02–12:17Z，约 15 分钟，3.2 GB 在 data/dev_trueattn_sel）。默认路径核对：2 篇调参文档 ranked、scores、生成 token 与 data/dev 逐位相同（DEFAULT PATH IDENTICAL: True）。14/14 篇真实注意力选页记录采完。卡上运行期间无他人进程。
 - 2026-11-29T12:18:49Z 队列轮到 B5：暂停自己的 wb-rkv-learn/short 进程 90 s 后负载仍 33.3 ≥ 4，已恢复（SIGCONT），继续等。D3 回放（CPU，6 进程）启动。
+- 2026-11-29T12:33:16Z D3 完成（回放 CPU 6 进程，约 12 分钟）：真实注意力选页时，用真实注意力换出比 LRU 少 9.9% 重复未命中（B=96，G 0.309，14/14），反向对照（换出用 Quest 分数）−11.6%（G −0.36，0/14）；预期在两个方向上都成立。LRU 未命中率 19.3%（Quest 下 6.0%），EMA 的 LODO α=0。docs/v4/D3.md。
