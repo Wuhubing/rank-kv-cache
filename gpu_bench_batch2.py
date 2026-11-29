@@ -134,6 +134,98 @@ def _slotup_b(slot_ptr, slot_stride, rk_ptr, dst_ptr, old_ptr, KK: tl.constexpr)
 
 
 @triton.jit
+def _policy_v2(sc_ptr, sc_stride, rk_ptr, pos_ptr, slot_ptr, slot_stride, last_ptr, hit_ptr, ema_ptr, nx_ptr,
+               nxrow_ptr, nxrow_stride, pos2, last2, hit2, ema2, nx2, src_ptr, dst_ptr, old_ptr, cnt_ptr, t, alpha,
+               pmax, B, POL: tl.constexpr, KK: tl.constexpr, BB: tl.constexpr):
+    """Same decisions and outputs as _policy_b followed by _slotup_b, bit for bit, in one launch.
+
+    Differences from _policy_b (all exact):
+      * the victim order (prim, last, hit, -page, slot) is compared in 32-bit arithmetic. prim is the float32 EMA
+        (the float64 cast in _policy_b is exact, so float32 comparisons give the same order), -next_use for Belady
+        (exact in float32 below 2**24) and 0 for LRU; the 1e300 sentinels become +-inf. The secondary key
+        (last+1)*4*pmax + hit*2*pmax + (pmax-1-page) is _policy_b's key plus the constant 4*pmax and fits in int32
+        when (steps+1)*4*pmax + 3*pmax < 2**31 (checked by the caller). float64 and int64 arithmetic run at a small
+        fraction of the float32/int32 rate on this GPU, and the B x B comparison dominated the kernel;
+      * slot indices, pages and step counters are int32 inside the kernel (stored as int64 where the tensors are);
+      * the slot-table update of _slotup_b (evicted pages -> -1, selected pages -> their slot) is done at the end of
+        the same program: request r only touches row r, evicted pages are never selected pages, and the update
+        depends on reductions over all loads of the row, so no other ordering is needed;
+      * Belady's next-use row is read through a stride instead of a contiguous copy.
+    """
+    r = tl.program_id(0)
+    sc_ptr += r * sc_stride
+    rk_ptr += r * KK
+    slot_ptr += r * slot_stride
+    nxrow_ptr += r * nxrow_stride
+    off = r * B
+    i = tl.arange(0, BB)
+    vi = i < B
+    k = tl.arange(0, KK)
+    rk = tl.load(rk_ptr + k).to(tl.int32)
+    pos = tl.load(pos_ptr + off + i, mask=vi, other=-1).to(tl.int32)
+    occ = pos >= 0
+    pg = tl.where(occ, pos, 0)
+    last = tl.load(last_ptr + off + i, mask=vi, other=0).to(tl.int32)
+    hit = tl.load(hit_ptr + off + i, mask=vi, other=0).to(tl.int32)
+    hs = tl.load(slot_ptr + rk).to(tl.int32)
+    ishit = hs >= 0
+    miss = hs < 0
+    m_hit = (hs[:, None] == i[None, :]) & ishit[:, None]                      # [KK, BB]
+    sel = tl.max(m_hit.to(tl.int32), 0) > 0
+    if POL == 1:
+        top = tl.load(sc_ptr + tl.load(rk_ptr))
+        kth = tl.load(sc_ptr + tl.load(rk_ptr + KK - 1))
+        den = top - kth + 1e-6
+        ema = tl.load(ema_ptr + off + i, mask=vi, other=0.0)
+        z = (tl.load(sc_ptr + pg, mask=vi & occ, other=0.0) - kth) / den
+        ema = tl.where(occ, alpha * ema + (1 - alpha) * z, ema)
+        prim = ema
+    elif POL == 2:
+        nx = tl.load(nx_ptr + off + i, mask=vi, other=0)
+        prim = -(nx.to(tl.float32))
+    else:
+        prim = tl.zeros([BB], dtype=tl.float32)
+    prim = tl.where(occ, prim, float("-inf"))
+    prim = tl.where(sel | (i >= B), float("inf"), prim)
+    sec = (last + 1) * (pmax * 4) + hit * (pmax * 2) + (pmax - 1 - pg)
+    pa, pb = prim[:, None], prim[None, :]
+    sa, sb = sec[:, None], sec[None, :]
+    ia, ib = i[:, None], i[None, :]
+    less = (pa < pb) | ((pa == pb) & ((sa < sb) | ((sa == sb) & (ia < ib))))
+    rank = tl.sum(less.to(tl.int32), 0)
+    cum = tl.cumsum(miss.to(tl.int32), 0) - 1
+    vic = tl.sum(tl.where((rank[None, :] == cum[:, None]) & miss[:, None], i[None, :], 0), 1)
+    tgt = tl.where(miss, vic, hs)
+    m2 = tgt[:, None] == i[None, :]                                           # [KK, BB]
+    touched = tl.max(m2.to(tl.int32), 0) > 0
+    old = tl.sum(tl.where(m2, pos[None, :], 0), 1)
+    pos_f = tl.where(touched, tl.sum(tl.where(m2, rk[:, None], 0), 0), pos)
+    hit_f = tl.where(touched, tl.sum(tl.where(m2, ishit[:, None].to(tl.int32), 0), 0), hit)
+    last_f = tl.where(touched, t, last)
+    tl.store(pos2 + off + i, pos_f.to(tl.int64), mask=vi)
+    tl.store(hit2 + off + i, hit_f.to(tl.int64), mask=vi)
+    tl.store(last2 + off + i, last_f.to(tl.int64), mask=vi)
+    if POL == 1:
+        zr = (tl.load(sc_ptr + rk) - kth) / den
+        mv = m2 & miss[:, None]
+        isv = tl.max(mv.to(tl.int32), 0) > 0
+        ema_f = tl.where(isv, tl.sum(tl.where(mv, zr[:, None], 0.0), 0), ema)
+        tl.store(ema2 + off + i, ema_f, mask=vi)
+    if POL == 2:
+        nr = tl.load(nxrow_ptr + k)
+        nx_f = tl.where(touched, tl.sum(tl.where(m2, nr[:, None], 0), 0), nx)
+        tl.store(nx2 + off + i, nx_f, mask=vi)
+    oldp = tl.where(miss & (old >= 0), old, pmax)
+    tl.store(src_ptr + r * KK + k, tl.where(miss, rk, -1))
+    tl.store(dst_ptr + r * KK + k, tgt)
+    tl.store(old_ptr + r * KK + k, oldp.to(tl.int64))
+    tl.atomic_add(cnt_ptr + r, tl.sum(miss.to(tl.int64), 0))
+    # slot-table update (was _slotup_b)
+    tl.store(slot_ptr + oldp, tl.full([KK], -1, tl.int64))
+    tl.store(slot_ptr + rk, tgt.to(tl.int64))
+
+
+@triton.jit
 def _gather_b(ksrc, vsrc, kdst, vdst, page_ptr, slot_ptr, pmax, B, n_el: tl.constexpr, BLOCK: tl.constexpr,
               KK: tl.constexpr):
     """program (r*KK + k, j): if page_ptr[r, k] >= 0 copy host page r*pmax + page to slot r*B + slot."""
@@ -206,11 +298,12 @@ class BTier2:
 
 class BatchBench2:
     def __init__(s, policy, budgets, alpha, K, nxt=None, timing=False, delay_ns_per_byte=0.0, record_scores=False,
-                 overlap=False, policy_impl="v1"):
+                 overlap=False, policy_impl="v1", policy_warps=4):
         if policy_impl not in ("v1", "v2"):
             raise ValueError(f"policy_impl must be v1 or v2, got {policy_impl!r}")
         s.policy, s.budgets, s.alpha, s.K, s.timing = policy, budgets, alpha, K, timing
         s.policy_impl = policy_impl
+        s.policy_warps = policy_warps
         s.nxt = nxt
         s.tiers, s.step, s.rec, s.evs = {}, 0, None, []
         # overlap=False: fetch and write-back run on the main stream (no overlap). The side-stream version (overlap=True)
@@ -230,12 +323,16 @@ class BatchBench2:
             T.slot.fill_(-1)
             T.pos.fill_(-1)
         pol = POLS[T.policy]
-        nxrow = s.nxt_gpu[s.step, :, l].contiguous() if pol == 2 else T.nx
-        _policy_b[(R,)](sc, sc.stride(0), ranked, T.pos, T.slot, T.slot.stride(0), T.last, T.hit, T.ema, T.nx, nxrow,
-                        T.pos2, T.last2, T.hit2, T.ema2, T.nx2, s.src, s.dst, s.old, T.mgpu,
-                        s.step, float(T.alpha or 0.0), pmax, B, POL=pol, KK=K, BB=triton.next_power_of_2(B),
-                        num_warps=8)
-        _slotup_b[(R,)](T.slot, T.slot.stride(0), ranked, s.dst, s.old, KK=K)
+        if s.policy_impl == "v2":
+            if (s.step + 2) * 4 * pmax + 3 * pmax >= 2 ** 31:
+                raise OverflowError("policy_impl='v2': (step+1)*4*pmax exceeds int32; use policy_impl='v1'")
+            nxrow = s.nxt_gpu[s.step, :, l] if pol == 2 else T.nx
+            _policy_v2[(R,)](sc, sc.stride(0), ranked, T.pos, T.slot, T.slot.stride(0), T.last, T.hit, T.ema, T.nx,
+                             nxrow, nxrow.stride(0), T.pos2, T.last2, T.hit2, T.ema2, T.nx2, s.src, s.dst, s.old,
+                             T.mgpu, s.step, float(T.alpha or 0.0), pmax, B, POL=pol, KK=K,
+                             BB=triton.next_power_of_2(B), num_warps=s.policy_warps)
+        else:
+            s._policy_v1(T, l, sc, ranked, pol)
         T.pos, T.pos2 = T.pos2, T.pos
         T.last, T.last2 = T.last2, T.last
         T.hit, T.hit2 = T.hit2, T.hit
@@ -243,6 +340,16 @@ class BatchBench2:
             T.ema, T.ema2 = T.ema2, T.ema
         if pol == 2:
             T.nx, T.nx2 = T.nx2, T.nx
+
+    def _policy_v1(s, T, l, sc, ranked, pol):
+        """The kernels used for the part E results (followup-v3), kept for comparison and exactness tests."""
+        R, K, B, pmax = T.R, s.K, T.B, T.pmax
+        nxrow = s.nxt_gpu[s.step, :, l].contiguous() if pol == 2 else T.nx
+        _policy_b[(R,)](sc, sc.stride(0), ranked, T.pos, T.slot, T.slot.stride(0), T.last, T.hit, T.ema, T.nx, nxrow,
+                        T.pos2, T.last2, T.hit2, T.ema2, T.nx2, s.src, s.dst, s.old, T.mgpu,
+                        s.step, float(T.alpha or 0.0), pmax, B, POL=pol, KK=K, BB=triton.next_power_of_2(B),
+                        num_warps=8)
+        _slotup_b[(R,)](T.slot, T.slot.stride(0), ranked, s.dst, s.old, KK=K)
 
     def ev(s, stream=None):
         if not s.timing:
