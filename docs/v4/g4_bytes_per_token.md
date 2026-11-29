@@ -96,6 +96,43 @@ The D2 / D4 / B5 runs of phase 2 are added with `--extra <raw dirs>` when they e
 
 (`batch_8b` batch 1 / 4 runs were all unclean and are absent; `batch_8b_rerun` replaces them.)
 
-## Replay column (G1)
-Filled in after G1: misses per token of uniform LRU / EMA / allocation + EMA / single- and cross-request pools × 64 KiB, from the G1
-replay (`source = replay (G1)` rows of `bytes_per_token.csv`).
+## Replay column (G1, labelled "replay")
+Misses per generated token × 64 KiB from the G1 replay (14 dev documents, batches of 8, mean over 20 combinations; read only).
+Not a measurement: replayed traces, total misses (first misses included), no write-back column. Every R gives the same ratios
+within 0.01 (`bytes_per_token.csv`, rows `replay (G1)`).
+
+| Setting | Batch | Policy | Read KiB / token (replay) | vs LRU |
+|---|---|---|---|---|
+| 06b dev, B=72 | 8 | lru | 14135 | 1.000 |
+| 06b dev, B=72 | 8 | ema | 13317 | 0.942 |
+| 06b dev, B=72 | 8 | alloc_ema | 13317 | 0.942 |
+| 06b dev, B=72 | 8 | pool_single | 14069 | 0.995 |
+| 06b dev, B=72 | 8 | pool_cross | 14149 | 1.001 |
+| 06b dev, B=96 | 8 | lru | 7429 | 1.000 |
+| 06b dev, B=96 | 8 | ema | 6699 | 0.902 |
+| 06b dev, B=96 | 8 | alloc_ema | 6369 | 0.857 |
+| 06b dev, B=96 | 8 | pool_single | 6392 | 0.860 |
+| 06b dev, B=96 | 8 | pool_cross | 6467 | 0.871 |
+| 06b dev, B=128 | 8 | lru | 4474 | 1.000 |
+| 06b dev, B=128 | 8 | ema | 4014 | 0.897 |
+| 06b dev, B=128 | 8 | alloc_ema | 3569 | 0.798 |
+| 06b dev, B=128 | 8 | pool_single | 3680 | 0.823 |
+| 06b dev, B=128 | 8 | pool_cross | 3709 | 0.829 |
+| 8b dev, B=72 | 8 | lru | 13760 | 1.000 |
+| 8b dev, B=72 | 8 | ema | 12983 | 0.944 |
+| 8b dev, B=72 | 8 | alloc_ema | 12969 | 0.942 |
+| 8b dev, B=72 | 8 | pool_single | 14505 | 1.054 |
+| 8b dev, B=72 | 8 | pool_cross | 14613 | 1.062 |
+| 8b dev, B=96 | 8 | lru | 6806 | 1.000 |
+| 8b dev, B=96 | 8 | ema | 6162 | 0.905 |
+| 8b dev, B=96 | 8 | alloc_ema | 5591 | 0.821 |
+| 8b dev, B=96 | 8 | pool_single | 5657 | 0.831 |
+| 8b dev, B=96 | 8 | pool_cross | 5654 | 0.831 |
+| 8b dev, B=128 | 8 | lru | 3889 | 1.000 |
+| 8b dev, B=128 | 8 | ema | 3505 | 0.901 |
+| 8b dev, B=128 | 8 | alloc_ema | 2938 | 0.756 |
+| 8b dev, B=128 | 8 | pool_single | 3167 | 0.814 |
+| 8b dev, B=128 | 8 | pool_cross | 3239 | 0.833 |
+
+At 96 slots per layer the replay ratios match the measured ones (EMA 0.90 replay vs 0.90 measured; allocation + EMA 0.86 / 0.82
+replay vs 0.85 / 0.80–0.81 measured). The pools read 0.83–0.87× LRU's bytes at 96–128 slots, never less than the allocation + EMA.
