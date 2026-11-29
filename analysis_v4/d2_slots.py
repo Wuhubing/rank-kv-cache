@@ -38,11 +38,14 @@ def main():
     ap.add_argument("--frozen", type=Path, default=Path("splits/heldout_frozen_8b.json"))
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--procs", type=int, default=14)
+    ap.add_argument("--target-b", type=int, default=96, help="LRU budget per layer to match (96 or 128)")
     a = ap.parse_args()
+    global TARGET_B
+    TARGET_B = a.target_b
     frozen = json.loads(a.frozen.read_text())
     alpha = frozen["alpha"][str(TARGET_B)]
     paths = sorted(str(p) for p in a.traces.glob("*.npz"))
-    uni = list(range(80, 97))
+    uni = list(range(TARGET_B - 24, TARGET_B + 1))
     grid = list(heldout.GRID)
     with Pool(a.procs) as pool:
         lru = [r for part in pool.map(job, [(p, "lru", {}, [TARGET_B]) for p in paths]) for r in part]
@@ -70,14 +73,15 @@ def main():
     for p in ("ema", "alloc+ema"):
         ok = [r for r in rows if r["policy"] == p and r["meets"]]
         best[p] = min(ok, key=lambda r: r["slots_per_seq"]) if ok else None
-    write_csv(a.out / "slots.csv", rows)
+    sfx = "" if TARGET_B == 96 else f"_B{TARGET_B}"
+    write_csv(a.out / f"slots{sfx}.csv", rows)
     summary = dict(target_lru_B=TARGET_B, lru_misses=target, accesses=acc, layers=L, alpha=alpha,
                    recomputed_alloc_96_equals_frozen=check == frozen_alloc,
                    B_pi={p: (dict(nominal_B=b["nominal_B"], slots_per_seq=b["slots_per_seq"], misses=b["misses"],
                                   alloc=[int(x) for x in b["alloc"].split()] if b["alloc"] else None) if b else None)
                          for p, b in best.items()},
                    lru_slots_per_seq=L * TARGET_B)
-    (a.out / "slots.json").write_text(json.dumps(summary, indent=1))
+    (a.out / f"slots{sfx}.json").write_text(json.dumps(summary, indent=1))
     print(json.dumps(summary, indent=1))
 
 

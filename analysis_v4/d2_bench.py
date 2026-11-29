@@ -31,14 +31,16 @@ PAGE = 64 * 1024
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--slots", type=Path, required=True)
-    ap.add_argument("--lru-batch", type=int, required=True)
+    ap.add_argument("--lru-batch", type=int, help="memory budget M = this many LRU sequences at --target-b slots per layer")
+    ap.add_argument("--target-b", type=int, default=96, help="LRU slots per layer (96 or 128); B_pi from the matching slots file")
+    ap.add_argument("--lru-curve", type=int, nargs="+", help="instead: LRU only, at these batch sizes (batch-throughput curve)")
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--split", default="splits/longctx_8b_v1.json")
     ap.add_argument("--frozen", default="splits/heldout_frozen_8b.json")
     ap.add_argument("--rounds", type=int, default=5)
     ap.add_argument("--steps", type=int, default=264)
     ap.add_argument("--warmup", type=int, default=8)
-    ap.add_argument("--tokens", type=int, default=12288)
+    ap.add_argument("--tokens", type=int, default=16384)
     ap.add_argument("--policy-impl", choices=["v1", "v2"], default="v2", help="gpu_bench_batch2 policy kernel (PR #12)")
     ap.add_argument("--wait-clean", action="store_true")
     ap.add_argument("--wait-max", type=int, default=1800)
@@ -50,20 +52,27 @@ def main():
     sl = json.loads(a.slots.read_text())
     L = sl["layers"]
     alpha_f, _ = frozen(a.frozen)
-    alpha = alpha_f[96]
+    TB = a.target_b
+    assert sl["target_lru_B"] == TB, "slots file does not match --target-b"
+    alpha = alpha_f[TB]
     assert abs(alpha - sl["alpha"]) < 1e-12
-    M = a.lru_batch * L * 96 * PAGE
-    ema_b = sl["B_pi"]["ema"]["nominal_B"]
-    alloc = sl["B_pi"]["alloc+ema"]["alloc"]
-    cfgs = {"lru": dict(pol="lru", budgets=[96] * L, slots=L * 96),
-            "ema": dict(pol="ema", budgets=[ema_b] * L, slots=L * ema_b),
-            "alloc_ema": dict(pol="ema", budgets=list(alloc), slots=sum(alloc))}
-    for c in cfgs.values():
-        c["R"] = int(M // (c["slots"] * PAGE))
+    if a.lru_curve:
+        M = None
+        cfgs = {f"lru_R{R}": dict(pol="lru", budgets=[TB] * L, slots=L * TB, R=R) for R in a.lru_curve}
+    else:
+        M = a.lru_batch * L * TB * PAGE
+        ema_b = sl["B_pi"]["ema"]["nominal_B"]
+        alloc = sl["B_pi"]["alloc+ema"]["alloc"]
+        cfgs = {"lru": dict(pol="lru", budgets=[TB] * L, slots=L * TB),
+                "ema": dict(pol="ema", budgets=[ema_b] * L, slots=L * ema_b),
+                "alloc_ema": dict(pol="ema", budgets=list(alloc), slots=sum(alloc))}
+        for c in cfgs.values():
+            c["R"] = int(M // (c["slots"] * PAGE))
     split, tok, model, prompts = load_prompts(a.split, "all", 35)
     reqs = [(rid, cut(p, a.tokens)) for rid, p in prompts if len(p) >= a.tokens]
     a.out.mkdir(parents=True, exist_ok=True)
     meta = dict(args={k: str(v) if isinstance(v, Path) else v for k, v in vars(a).items()}, M_bytes=M, alpha=alpha,
+                repeated_requests={k: max(0, v["R"] - len(reqs)) for k, v in cfgs.items()},
                 configs={k: dict(budget_per_layer=v["budgets"], slots_per_seq=v["slots"], batch=v["R"],
                                  kv_slot_bytes=v["R"] * v["slots"] * PAGE) for k, v in cfgs.items()},
                 requests=[r for r, _ in reqs], start=gpu_state())
@@ -107,9 +116,9 @@ def main():
     runs, discarded = [], []
     names = list(cfgs)
     for rnd in range(a.rounds):
-        seed = rnd + 1000 * a.lru_batch
+        seed = rnd + 1000 * (a.lru_batch or 0) + 100000 * (TB == 128) + (7 if a.lru_curve else 0)
         order = [names[i] for i in np.random.default_rng(seed).permutation(len(names))]
-        one("lru", steps=max(a.warmup + 8, 24))
+        one(names[0], steps=max(a.warmup + 8, 24))
         for name in order:
             for attempt in range(a.retries + 1 if a.wait_clean else 1):
                 waited = wait_clean(a.wait_max) if a.wait_clean else 0
