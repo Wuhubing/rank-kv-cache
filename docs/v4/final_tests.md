@@ -14,43 +14,46 @@ are listed (third set only) so that the allocation's own effect and the remainin
 
 ## B = 96 pages per layer
 
-| Policy | Held-out v1 (0.6B, 21 docs, 2026-11-23) | Held-out 8B (21 docs) | Held-out v3, 0.6B (21 docs, 2026-11-26) | Held-out v3, 8B (21 docs, 2026-11-26) |
-|---|---|---|---|---|
-| Score EMA (frozen α), uniform budgets | +11.5 % [+11.3, +11.7] (21/21) | +10.9 % [+10.7, +11.1] (21/21) | +11.4 % [+11.3, +11.6] (21/21) | +11.1 % [+10.9, +11.3] (21/21) |
-| Normalised power-law kernel (P2), uniform budgets | – | – | +13.3 % [+13.1, +13.6] (21/21) | +12.8 % [+12.6, +13.1] (21/21) |
-| Per-layer allocation (frozen offline) + EMA, equal total slots | +16.4 % [+16.0, +16.8] (21/21) | +21.0 % [+20.6, +21.4] (21/21) | +16.5 % [+16.0, +17.0] (21/21) | +21.4 % [+20.9, +21.9] (21/21) |
-| Global percentile pool (P4), equal total slots | – | – | +16.3 % [+16.0, +16.5] (21/21) | +20.5 % [+19.7, +21.2] (21/21) |
-| Linear imitation (frozen, 7 features) | +12.4 % [+12.1, +12.6] (21/21) | +11.8 % [+11.7, +12.0] (21/21) | – | – |
-| Current score only | +10.1 % [+9.9, +10.3] (21/21) | +8.9 % [+8.6, +9.2] (21/21) | – | – |
-| Decayed softmax sum (InfLLM-style, all residents) | +11.0 % [+10.7, +11.2] (21/21) | +10.8 % [+10.6, +11.1] (21/21) | – | – |
-| Decayed count | +1.3 % [+1.0, +1.6] (21/21) | +1.3 % [+1.1, +1.6] (21/21) | – | – |
-| LRU at the offline allocation's per-layer budgets | – | – | +4.9 % [+4.3, +5.4] (21/21) | +10.7 % [+10.3, +11.1] (21/21) |
-| Bélády at the offline allocation's per-layer budgets | – | – | +45.8 % [+45.4, +46.3] (21/21) | +49.5 % [+49.1, +50.0] (21/21) |
-| Bélády, uniform budgets | +41.3 % [+40.8, +41.8] (21/21) | +40.1 % [+39.7, +40.5] (21/21) | +40.6 % [+40.3, +41.0] (21/21) | +40.1 % [+39.7, +40.4] (21/21) |
+| Policy | Held-out v1 (0.6B, 21 docs; L4, 2026-11-23) | Held-out v1 re-collected (RTX 6000 Ada, replication-v2) | Held-out 8B (21 docs) | Held-out v3, 0.6B (21 docs, 2026-11-26) | Held-out v3, 8B (21 docs, 2026-11-26) |
+|---|---|---|---|---|---|
+| Score EMA (frozen α), uniform budgets | +11.6 % [+11.4, +11.8] (21/21) | +11.5 % [+11.3, +11.7] (21/21) | +10.9 % [+10.7, +11.1] (21/21) | +11.4 % [+11.3, +11.6] (21/21) | +11.1 % [+10.9, +11.3] (21/21) |
+| Normalised power-law kernel (P2), uniform budgets | – | – | – | +13.3 % [+13.1, +13.6] (21/21) | +12.8 % [+12.6, +13.1] (21/21) |
+| Per-layer allocation (frozen offline) + EMA, equal total slots | +16.6 % [+16.2, +17.0] (21/21) | +16.4 % [+16.0, +16.8] (21/21) | +21.0 % [+20.6, +21.4] (21/21) | +16.5 % [+16.0, +17.0] (21/21) | +21.4 % [+20.9, +21.9] (21/21) |
+| Global percentile pool (P4), equal total slots | – | – | – | +16.3 % [+16.0, +16.5] (21/21) | +20.5 % [+19.7, +21.2] (21/21) |
+| Linear imitation (frozen, 7 features) | +12.5 % [+12.3, +12.8] (21/21) | +12.4 % [+12.1, +12.6] (21/21) | +11.8 % [+11.7, +12.0] (21/21) | – | – |
+| Current score only | +10.2 % [+9.9, +10.4] (21/21) | +10.1 % [+9.9, +10.3] (21/21) | +8.9 % [+8.6, +9.2] (21/21) | – | – |
+| Decayed softmax sum (InfLLM-style, all residents) | +11.2 % [+10.8, +11.5] (21/21) | +11.0 % [+10.7, +11.2] (21/21) | +10.8 % [+10.6, +11.1] (21/21) | – | – |
+| Decayed count | +1.8 % [+1.5, +2.1] (21/21) | +1.3 % [+1.0, +1.6] (21/21) | +1.3 % [+1.1, +1.6] (21/21) | – | – |
+| LRU at the offline allocation's per-layer budgets | – | – | – | +4.9 % [+4.3, +5.4] (21/21) | +10.7 % [+10.3, +11.1] (21/21) |
+| Bélády at the offline allocation's per-layer budgets | – | – | – | +45.8 % [+45.4, +46.3] (21/21) | +49.5 % [+49.1, +50.0] (21/21) |
+| Bélády, uniform budgets | +41.3 % [+41.1, +41.7] (21/21) | +41.3 % [+40.8, +41.8] (21/21) | +40.1 % [+39.7, +40.5] (21/21) | +40.6 % [+40.3, +41.0] (21/21) | +40.1 % [+39.7, +40.4] (21/21) |
 
-Base rates: Held-out v1 (0.6B, 21 docs, 2026-11-23): LRU miss rate 5.95 %, first misses 0.84 % of accesses; Held-out 8B (21 docs): LRU miss rate 4.69 %, first misses 0.60 % of accesses; Held-out v3, 0.6B (21 docs, 2026-11-26): LRU miss rate 6.24 %, first misses 0.80 % of accesses; Held-out v3, 8B (21 docs, 2026-11-26): LRU miss rate 4.65 %, first misses 0.60 % of accesses.
+Base rates: Held-out v1 (0.6B, 21 docs; L4, 2026-11-23): LRU miss rate 5.98 %, first misses 0.81 % of accesses; Held-out v1 re-collected (RTX 6000 Ada, replication-v2): LRU miss rate 5.95 %, first misses 0.84 % of accesses; Held-out 8B (21 docs): LRU miss rate 4.69 %, first misses 0.60 % of accesses; Held-out v3, 0.6B (21 docs, 2026-11-26): LRU miss rate 6.24 %, first misses 0.80 % of accesses; Held-out v3, 8B (21 docs, 2026-11-26): LRU miss rate 4.65 %, first misses 0.60 % of accesses.
 
 ## B = 128 pages per layer
 
-| Policy | Held-out v1 (0.6B, 21 docs, 2026-11-23) | Held-out 8B (21 docs) | Held-out v3, 0.6B (21 docs, 2026-11-26) | Held-out v3, 8B (21 docs, 2026-11-26) |
-|---|---|---|---|---|
-| Score EMA (frozen α), uniform budgets | +13.4 % [+13.2, +13.7] (21/21) | +12.9 % [+12.5, +13.3] (21/21) | +13.5 % [+13.3, +13.8] (21/21) | +13.3 % [+13.0, +13.5] (21/21) |
-| Normalised power-law kernel (P2), uniform budgets | – | – | +16.8 % [+16.5, +17.1] (21/21) | +16.0 % [+15.6, +16.3] (21/21) |
-| Per-layer allocation (frozen offline) + EMA, equal total slots | +26.2 % [+25.6, +26.9] (21/21) | +32.3 % [+31.6, +33.0] (21/21) | +26.5 % [+25.8, +27.1] (21/21) | +33.2 % [+32.6, +33.9] (21/21) |
-| Global percentile pool (P4), equal total slots | – | – | +23.4 % [+23.0, +23.9] (21/21) | +25.8 % [+25.1, +26.6] (21/21) |
-| Linear imitation (frozen, 7 features) | +15.6 % [+15.3, +15.8] (21/21) | +15.1 % [+14.8, +15.4] (21/21) | – | – |
-| Current score only | +11.1 % [+10.7, +11.4] (21/21) | +9.0 % [+8.4, +9.6] (21/21) | – | – |
-| Decayed softmax sum (InfLLM-style, all residents) | +13.2 % [+12.8, +13.6] (21/21) | +12.9 % [+12.4, +13.3] (21/21) | – | – |
-| Decayed count | +2.2 % [+2.0, +2.4] (21/21) | +2.2 % [+2.0, +2.3] (21/21) | – | – |
-| LRU at the offline allocation's per-layer budgets | – | – | +14.5 % [+13.8, +15.3] (21/21) | +22.6 % [+21.9, +23.5] (21/21) |
-| Bélády at the offline allocation's per-layer budgets | – | – | +60.5 % [+59.9, +61.1] (21/21) | +65.2 % [+64.6, +65.8] (21/21) |
-| Bélády, uniform budgets | +50.1 % [+49.4, +50.7] (21/21) | +49.5 % [+49.1, +50.0] (21/21) | +49.5 % [+49.0, +50.0] (21/21) | +49.6 % [+49.2, +50.1] (21/21) |
+| Policy | Held-out v1 (0.6B, 21 docs; L4, 2026-11-23) | Held-out v1 re-collected (RTX 6000 Ada, replication-v2) | Held-out 8B (21 docs) | Held-out v3, 0.6B (21 docs, 2026-11-26) | Held-out v3, 8B (21 docs, 2026-11-26) |
+|---|---|---|---|---|---|
+| Score EMA (frozen α), uniform budgets | +13.6 % [+13.3, +13.9] (21/21) | +13.4 % [+13.2, +13.7] (21/21) | +12.9 % [+12.5, +13.3] (21/21) | +13.5 % [+13.3, +13.8] (21/21) | +13.3 % [+13.0, +13.5] (21/21) |
+| Normalised power-law kernel (P2), uniform budgets | – | – | – | +16.8 % [+16.5, +17.1] (21/21) | +16.0 % [+15.6, +16.3] (21/21) |
+| Per-layer allocation (frozen offline) + EMA, equal total slots | +26.5 % [+25.8, +27.3] (21/21) | +26.2 % [+25.6, +26.9] (21/21) | +32.3 % [+31.6, +33.0] (21/21) | +26.5 % [+25.8, +27.1] (21/21) | +33.2 % [+32.6, +33.9] (21/21) |
+| Global percentile pool (P4), equal total slots | – | – | – | +23.4 % [+23.0, +23.9] (21/21) | +25.8 % [+25.1, +26.6] (21/21) |
+| Linear imitation (frozen, 7 features) | +15.7 % [+15.5, +16.0] (21/21) | +15.6 % [+15.3, +15.8] (21/21) | +15.1 % [+14.8, +15.4] (21/21) | – | – |
+| Current score only | +11.2 % [+10.7, +11.6] (21/21) | +11.1 % [+10.7, +11.4] (21/21) | +9.0 % [+8.4, +9.6] (21/21) | – | – |
+| Decayed softmax sum (InfLLM-style, all residents) | +13.3 % [+12.9, +13.7] (21/21) | +13.2 % [+12.8, +13.6] (21/21) | +12.9 % [+12.4, +13.3] (21/21) | – | – |
+| Decayed count | +2.6 % [+2.4, +2.7] (21/21) | +2.2 % [+2.0, +2.4] (21/21) | +2.2 % [+2.0, +2.3] (21/21) | – | – |
+| LRU at the offline allocation's per-layer budgets | – | – | – | +14.5 % [+13.8, +15.3] (21/21) | +22.6 % [+21.9, +23.5] (21/21) |
+| Bélády at the offline allocation's per-layer budgets | – | – | – | +60.5 % [+59.9, +61.1] (21/21) | +65.2 % [+64.6, +65.8] (21/21) |
+| Bélády, uniform budgets | +50.1 % [+49.6, +50.7] (21/21) | +50.1 % [+49.4, +50.7] (21/21) | +49.5 % [+49.1, +50.0] (21/21) | +49.5 % [+49.0, +50.0] (21/21) | +49.6 % [+49.2, +50.1] (21/21) |
 
-Base rates: Held-out v1 (0.6B, 21 docs, 2026-11-23): LRU miss rate 3.56 %, first misses 0.84 % of accesses; Held-out 8B (21 docs): LRU miss rate 2.70 %, first misses 0.60 % of accesses; Held-out v3, 0.6B (21 docs, 2026-11-26): LRU miss rate 3.76 %, first misses 0.80 % of accesses; Held-out v3, 8B (21 docs, 2026-11-26): LRU miss rate 2.69 %, first misses 0.60 % of accesses.
+Base rates: Held-out v1 (0.6B, 21 docs; L4, 2026-11-23): LRU miss rate 3.56 %, first misses 0.81 % of accesses; Held-out v1 re-collected (RTX 6000 Ada, replication-v2): LRU miss rate 3.56 %, first misses 0.84 % of accesses; Held-out 8B (21 docs): LRU miss rate 2.70 %, first misses 0.60 % of accesses; Held-out v3, 0.6B (21 docs, 2026-11-26): LRU miss rate 3.76 %, first misses 0.80 % of accesses; Held-out v3, 8B (21 docs, 2026-11-26): LRU miss rate 2.69 %, first misses 0.60 % of accesses.
 
 ## Notes
+- The v1 test was run once on an L4 (2026-11-23, `docs/heldout_results.md`); replication-v2 re-collected the same 21 documents on
+  an RTX 6000 Ada and re-ran the same frozen evaluation (EMA G 0.279 instead of 0.281, `docs/rerun/s5_replication.md`); both are
+  shown.
 - Which policies each evaluation contains: held-out v1 and 8B evaluated the EMA, the allocation + EMA, the 7-feature linear
   policy and three secondary rules; held-out v3 evaluated the EMA, the normalised power-law kernel (P2), the allocation + EMA
   and the global percentile pool (P4). The power law and the pool exist only on the third set.
-- Sources and preregistrations: Held-out v1 (0.6B, 21 docs, 2026-11-23): `results_v2/heldout/eval/misses.csv` (docs/heldout_results.md, splits/heldout_frozen_v1.json); Held-out 8B (21 docs): `results_v2/ext/8b_heldout/eval/misses.csv` (docs/preregistration_8b.md, splits/heldout_frozen_8b.json); Held-out v3, 0.6B (21 docs, 2026-11-26): `results_v3/f3/06b/misses.csv.gz` (docs/v3/f3_heldout.md, docs/preregistration_v3.md); Held-out v3, 8B (21 docs, 2026-11-26): `results_v3/f3/8b/misses.csv.gz` (docs/v3/f3_heldout.md, docs/preregistration_v3.md).
+- Sources and preregistrations: Held-out v1 (0.6B, 21 docs; L4, 2026-11-23): `docs/results/longctx_heldout/misses.csv` (docs/heldout_results.md, splits/heldout_frozen_v1.json); Held-out v1 re-collected (RTX 6000 Ada, replication-v2): `results_v2/heldout/eval/misses.csv` (docs/rerun/s5_replication.md (same frozen configs, same 21 documents, traces re-collected)); Held-out 8B (21 docs): `results_v2/ext/8b_heldout/eval/misses.csv` (docs/preregistration_8b.md, splits/heldout_frozen_8b.json); Held-out v3, 0.6B (21 docs, 2026-11-26): `results_v3/f3/06b/misses.csv.gz` (docs/v3/f3_heldout.md, docs/preregistration_v3.md); Held-out v3, 8B (21 docs, 2026-11-26): `results_v3/f3/8b/misses.csv.gz` (docs/v3/f3_heldout.md, docs/preregistration_v3.md).
 - All three held-out sets are used up; none of them may be used for any further choice.

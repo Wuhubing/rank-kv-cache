@@ -3,7 +3,8 @@
   python -m analysis_v4.final_tests      # writes docs/v4/final_tests.md and results_v4/final_tests/final_tests.csv
 
 Same evaluation, different metric: this script only reads the miss tables that the preregistered evaluations wrote
-(results_v2/heldout/eval, results_v2/ext/8b_heldout/eval, results_v3/f3/{06b,8b}); nothing is replayed, no
+(docs/results/longctx_heldout (v1, L4 original), results_v2/ext/8b_heldout/eval, results_v3/f3/{06b,8b}; plus the
+replication-v2 re-collection of v1, results_v2/heldout/eval); nothing is replayed, no
 parameter is chosen. Repeat misses = total − first misses, pooled over documents and layers; the reference is LRU with
 the same per-layer budget B in every layer (equal total slots for the allocation / pool rows).
 """
@@ -15,8 +16,10 @@ from analysis_v4.common import Misses, boot_idx, pct, with_ci, write_csv
 ROOT = Path(__file__).resolve().parent.parent
 
 SETS = [
-    ("Held-out v1 (0.6B, 21 docs, 2026-11-23)", "results_v2/heldout/eval/misses.csv",
+    ("Held-out v1 (0.6B, 21 docs; L4, 2026-11-23)", "docs/results/longctx_heldout/misses.csv",
      "docs/heldout_results.md, splits/heldout_frozen_v1.json"),
+    ("Held-out v1 re-collected (RTX 6000 Ada, replication-v2)", "results_v2/heldout/eval/misses.csv",
+     "docs/rerun/s5_replication.md (same frozen configs, same 21 documents, traces re-collected)"),
     ("Held-out 8B (21 docs)", "results_v2/ext/8b_heldout/eval/misses.csv",
      "docs/preregistration_8b.md, splits/heldout_frozen_8b.json"),
     ("Held-out v3, 0.6B (21 docs, 2026-11-26)", "results_v3/f3/06b/misses.csv.gz",
@@ -99,6 +102,9 @@ are listed (third set only) so that the allocation's own effect and the remainin
 {chr(10).join(lines)}
 
 ## Notes
+- The v1 test was run once on an L4 (2026-11-23, `docs/heldout_results.md`); replication-v2 re-collected the same 21 documents on
+  an RTX 6000 Ada and re-ran the same frozen evaluation (EMA G 0.279 instead of 0.281, `docs/rerun/s5_replication.md`); both are
+  shown.
 - Which policies each evaluation contains: held-out v1 and 8B evaluated the EMA, the allocation + EMA, the 7-feature linear
   policy and three secondary rules; held-out v3 evaluated the EMA, the normalised power-law kernel (P2), the allocation + EMA
   and the global percentile pool (P4). The power law and the pool exist only on the third set.
