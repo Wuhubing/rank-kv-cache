@@ -23,6 +23,9 @@ Slow tier (E5, simulation): delay_ns_per_byte > 0 adds a GPU spin on the side st
 (missed bytes of the layer) x delay_ns_per_byte, read on the GPU (no sync). The effective bandwidth is then
 1 / (1/bw_link + delay) and is reported as simulated.
 Keys and tie-breaking as kvpolicy.py: (prim, last, hit, -page).
+"fullgpu" (evidence-v4 C2): every page stays on the GPU (no host tier, no policy, no fetch, no write-back); the
+selection (Quest scores + top-K) and attention over the K selected pages + the tail are the same code as the offloaded
+policies, so ranks and tokens are identical; it measures what offloading itself costs. Misses are 0.
 """
 import time
 
@@ -36,7 +39,7 @@ from transformers import AttentionInterface
 from gpu_bench import LenCache, _HostPtr
 
 PS = 16
-POLS = {"lru": 0, "ema": 1, "belady": 2, "nofetch": 0, "allmiss": 0}
+POLS = {"lru": 0, "ema": 1, "belady": 2, "nofetch": 0, "allmiss": 0, "fullgpu": 0}
 
 
 @triton.jit
@@ -183,11 +186,16 @@ class BTier2:
     def __init__(s, R, kvh, dim, pmax, B, dtype, policy, alpha):
         dev = "cuda"
         s.R, s.kvh, s.dim, s.pmax, s.B, s.policy, s.alpha = R, kvh, dim, pmax, B, policy, alpha
-        s.kh = torch.empty((R * pmax, kvh, PS, dim), dtype=dtype).pin_memory()      # host tier (pinned)
-        s.vh = torch.empty_like(s.kh).pin_memory()
+        full = policy == "fullgpu"     # C2: every page on the GPU, no host tier
+        if full:
+            s.kh = s.vh = torch.empty((0, kvh, PS, dim), dtype=dtype)
+        else:
+            s.kh = torch.empty((R * pmax, kvh, PS, dim), dtype=dtype).pin_memory()      # host tier (pinned)
+            s.vh = torch.empty_like(s.kh).pin_memory()
         s.lo = torch.zeros((R, kvh, pmax, dim), dtype=torch.float32, device=dev)
         s.hi = torch.zeros_like(s.lo)
-        s.sk = torch.zeros((R * B, kvh, PS, dim), dtype=dtype, device=dev)   # zeros: "nofetch" reads them
+        nslot = R * pmax if full else R * B
+        s.sk = torch.zeros((nslot, kvh, PS, dim), dtype=dtype, device=dev)   # zeros: "nofetch" reads them
         s.sv = torch.zeros_like(s.sk)
         z = lambda dt, v: torch.full((R, B), v, dtype=dt, device=dev)  # noqa: E731
         s.pos, s.pos2 = z(torch.long, -1), z(torch.long, -1)
@@ -232,7 +240,17 @@ class BatchBench2:
         e0 = s.ev()
         T.tk = torch.cat((T.tk, key), 2)
         T.tv = torch.cat((T.tv, value), 2)
-        if T.tk.shape[2] > PS and T.policy == "nofetch":
+        if T.tk.shape[2] > PS and T.policy == "fullgpu":
+            pk, pv = T.tk[:, :, :PS], T.tv[:, :, :PS]
+            pf = pk.float()
+            T.lo[:, :, T.np] = pf.amin(2)
+            T.hi[:, :, T.np] = pf.amax(2)
+            idx = torch.arange(R, device=pk.device) * pmax + T.np
+            T.sk[idx] = pk
+            T.sv[idx] = pv
+            T.np += 1
+            T.tk, T.tv = T.tk[:, :, PS:], T.tv[:, :, PS:]
+        elif T.tk.shape[2] > PS and T.policy == "nofetch":
             pf = T.tk[:, :, :PS].float()
             T.lo[:, :, T.np] = pf.amin(2)
             T.hi[:, :, T.np] = pf.amax(2)
@@ -262,6 +280,20 @@ class BatchBench2:
         if s.record_scores:
             s.scores[l] = sc
         e2 = s.ev()
+        if T.policy == "fullgpu":   # C2: no policy, no fetch; same attention over the K selected pages + the tail
+            ar = torch.arange(R, device=query.device)
+            srt = ranked.sort(dim=1).values
+            flat = (ar[:, None] * pmax + srt).reshape(-1)
+            e3 = e4 = s.ev()
+            kp_ = T.sk[flat].reshape(R, K, kvh, PS, dim).permute(0, 2, 1, 3, 4).reshape(R, kvh, K * PS, dim)
+            vp_ = T.sv[flat].reshape(R, K, kvh, PS, dim).permute(0, 2, 1, 3, 4).reshape(R, kvh, K * PS, dim)
+            k = torch.cat((kp_, T.tk), 2).repeat_interleave(g, 1)
+            v = torch.cat((vp_, T.tv), 2).repeat_interleave(g, 1)
+            out = F.scaled_dot_product_attention(query, k, v, scale=scaling)
+            e5 = s.ev()
+            if s.timing:
+                s.evs.append((e0, e1, e2, e3, e4, e5, e4, e4, e4))
+            return out.transpose(1, 2).contiguous(), None
         if T.policy == "allmiss":                 # E3: empty cache every step -> every selected page is fetched
             T.slot.fill_(-1)
             T.pos.fill_(-1)
@@ -357,8 +389,12 @@ def run(model, prompts, policy, steps, budgets, alpha=0.0, K=64, nxt=None, warmu
                 n = N // PS
                 kp = kf[:, :n * PS].reshape(kvh, n, PS, dim).transpose(0, 1)
                 vp = vf[:, :n * PS].reshape(kvh, n, PS, dim).transpose(0, 1)
-                T.kh[r * pmax: r * pmax + n].copy_(kp.cpu())
-                T.vh[r * pmax: r * pmax + n].copy_(vp.cpu())
+                if policy == "fullgpu":
+                    T.sk[r * pmax: r * pmax + n].copy_(kp)
+                    T.sv[r * pmax: r * pmax + n].copy_(vp)
+                else:
+                    T.kh[r * pmax: r * pmax + n].copy_(kp.cpu())
+                    T.vh[r * pmax: r * pmax + n].copy_(vp.cpu())
                 kpf = kp.float()
                 T.lo[r, :, :n] = kpf.amin(2).transpose(0, 1)
                 T.hi[r, :, :n] = kpf.amax(2).transpose(0, 1)
@@ -420,7 +456,7 @@ def run(model, prompts, policy, steps, budgets, alpha=0.0, K=64, nxt=None, warmu
         peak_steady = torch.cuda.max_memory_allocated()
         misses = np.stack([b.tiers[l].mgpu.cpu().numpy() for l in range(L)], 1)
         T0 = b.tiers[0]
-        page_bytes = 2 * T0.kvh * PS * T0.dim * T0.kh.element_size()
+        page_bytes = 2 * T0.kvh * PS * T0.dim * T0.sk.element_size()
         return dict(lat=np.array(lat), ranks=np.array(ranks), gen=gen, misses=misses,
                     bytes=int(misses.sum()) * page_bytes, page_bytes=page_bytes,
                     step_misses=np.array(step_m), page_step=np.array(page_step),
