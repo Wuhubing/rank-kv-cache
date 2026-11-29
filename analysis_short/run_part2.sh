@@ -50,10 +50,10 @@ analyse)
     A=$([[ $s == dev ]] && echo $A_DEV || echo $A_HELD)
     Z=$([[ $s == dev ]] && echo $R/inputs/short/h2-development-20261120T045605Z.zip || echo $R/inputs/short/heldout-20261120T043814Z.zip)
     nice -n 10 $PY analysis_short/check_archive.py $OUT/$s --split $split --trace-zip $Z \
-        --budgets 128,256 --policies lru,rank_ema,score,score_ema,belady --workers $W --out $OUT/analysis/$s
+        --budgets 128,256 --policies lru,score,score_ema,belady --workers $W --out $OUT/analysis/$s
     for B in 128 256; do
       nice -n 10 $PY analysis_short/paired.py $OUT/analysis/$s/by_document.csv --budget $B \
-          --policies "rank EMA,current score,score EMA,Belady" --out $OUT/analysis/$s/paired_B$B.csv
+          --policies "current score,score EMA,Belady" --out $OUT/analysis/$s/paired_B$B.csv
     done
     nice -n 10 $PY analysis_short/compare_collections.py $OUT/$s $A --out $OUT/analysis/$s/compare_vs_l4.csv
   done
