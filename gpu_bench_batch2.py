@@ -180,15 +180,17 @@ def _spin(cnt_ptr, prev_ptr, R, ns_per_miss):
 
 
 class BTier2:
-    def __init__(s, R, kvh, dim, pmax, B, dtype, policy, alpha):
+    def __init__(s, R, kvh, dim, pmax, B, dtype, policy, alpha, host=True):
+        """host=False allocates only the policy state (slot table and per-slot arrays), for policy microbenchmarks."""
         dev = "cuda"
         s.R, s.kvh, s.dim, s.pmax, s.B, s.policy, s.alpha = R, kvh, dim, pmax, B, policy, alpha
-        s.kh = torch.empty((R * pmax, kvh, PS, dim), dtype=dtype).pin_memory()      # host tier (pinned)
-        s.vh = torch.empty_like(s.kh).pin_memory()
-        s.lo = torch.zeros((R, kvh, pmax, dim), dtype=torch.float32, device=dev)
-        s.hi = torch.zeros_like(s.lo)
-        s.sk = torch.zeros((R * B, kvh, PS, dim), dtype=dtype, device=dev)   # zeros: "nofetch" reads them
-        s.sv = torch.zeros_like(s.sk)
+        if host:
+            s.kh = torch.empty((R * pmax, kvh, PS, dim), dtype=dtype).pin_memory()      # host tier (pinned)
+            s.vh = torch.empty_like(s.kh).pin_memory()
+            s.lo = torch.zeros((R, kvh, pmax, dim), dtype=torch.float32, device=dev)
+            s.hi = torch.zeros_like(s.lo)
+            s.sk = torch.zeros((R * B, kvh, PS, dim), dtype=dtype, device=dev)   # zeros: "nofetch" reads them
+            s.sv = torch.zeros_like(s.sk)
         z = lambda dt, v: torch.full((R, B), v, dtype=dt, device=dev)  # noqa: E731
         s.pos, s.pos2 = z(torch.long, -1), z(torch.long, -1)
         s.last, s.last2 = z(torch.long, -1), z(torch.long, -1)
@@ -204,8 +206,11 @@ class BTier2:
 
 class BatchBench2:
     def __init__(s, policy, budgets, alpha, K, nxt=None, timing=False, delay_ns_per_byte=0.0, record_scores=False,
-                 overlap=False):
+                 overlap=False, policy_impl="v1"):
+        if policy_impl not in ("v1", "v2"):
+            raise ValueError(f"policy_impl must be v1 or v2, got {policy_impl!r}")
         s.policy, s.budgets, s.alpha, s.K, s.timing = policy, budgets, alpha, K, timing
+        s.policy_impl = policy_impl
         s.nxt = nxt
         s.tiers, s.step, s.rec, s.evs = {}, 0, None, []
         # overlap=False: fetch and write-back run on the main stream (no overlap). The side-stream version (overlap=True)
@@ -215,6 +220,29 @@ class BatchBench2:
         s.delay = delay_ns_per_byte
         s.record_scores, s.scores = record_scores, None
         s.keep = []   # tensors read by the side stream; released after each step instead of record_stream
+
+    def policy_step(s, T, l, sc, ranked):
+        """Replacement decision of every request of layer l for this step, entirely on the GPU: updates the slot table
+        and per-slot state of T, writes the fetch list (s.src: page or -1, s.dst: slot), the evicted pages (s.old) and
+        adds the misses to T.mgpu. sc: [R, n] page scores, ranked: [R, K] selected pages (descending score)."""
+        R, K, B, pmax = T.R, s.K, T.B, T.pmax
+        if T.policy == "allmiss":                 # E3: empty cache every step -> every selected page is fetched
+            T.slot.fill_(-1)
+            T.pos.fill_(-1)
+        pol = POLS[T.policy]
+        nxrow = s.nxt_gpu[s.step, :, l].contiguous() if pol == 2 else T.nx
+        _policy_b[(R,)](sc, sc.stride(0), ranked, T.pos, T.slot, T.slot.stride(0), T.last, T.hit, T.ema, T.nx, nxrow,
+                        T.pos2, T.last2, T.hit2, T.ema2, T.nx2, s.src, s.dst, s.old, T.mgpu,
+                        s.step, float(T.alpha or 0.0), pmax, B, POL=pol, KK=K, BB=triton.next_power_of_2(B),
+                        num_warps=8)
+        _slotup_b[(R,)](T.slot, T.slot.stride(0), ranked, s.dst, s.old, KK=K)
+        T.pos, T.pos2 = T.pos2, T.pos
+        T.last, T.last2 = T.last2, T.last
+        T.hit, T.hit2 = T.hit2, T.hit
+        if pol == 1:
+            T.ema, T.ema2 = T.ema2, T.ema
+        if pol == 2:
+            T.nx, T.nx2 = T.nx2, T.nx
 
     def ev(s, stream=None):
         if not s.timing:
@@ -262,23 +290,7 @@ class BatchBench2:
         if s.record_scores:
             s.scores[l] = sc
         e2 = s.ev()
-        if T.policy == "allmiss":                 # E3: empty cache every step -> every selected page is fetched
-            T.slot.fill_(-1)
-            T.pos.fill_(-1)
-        pol = POLS[T.policy]
-        nxrow = s.nxt_gpu[s.step, :, l].contiguous() if pol == 2 else T.nx
-        _policy_b[(R,)](sc, sc.stride(0), ranked, T.pos, T.slot, T.slot.stride(0), T.last, T.hit, T.ema, T.nx, nxrow,
-                        T.pos2, T.last2, T.hit2, T.ema2, T.nx2, s.src, s.dst, s.old, T.mgpu,
-                        s.step, float(T.alpha or 0.0), pmax, B, POL=pol, KK=K, BB=triton.next_power_of_2(B),
-                        num_warps=8)
-        _slotup_b[(R,)](T.slot, T.slot.stride(0), ranked, s.dst, s.old, KK=K)
-        T.pos, T.pos2 = T.pos2, T.pos
-        T.last, T.last2 = T.last2, T.last
-        T.hit, T.hit2 = T.hit2, T.hit
-        if pol == 1:
-            T.ema, T.ema2 = T.ema2, T.ema
-        if pol == 2:
-            T.nx, T.nx2 = T.nx2, T.nx
+        s.policy_step(T, l, sc, ranked)
         e3 = s.ev()
         ready = torch.cuda.Event()
         ready.record(main)
