@@ -277,16 +277,19 @@ class LearnPolicy(kp.Policy):
         self.mh.append(len(misses))
 
 
-kp.POLICIES["learnpol"] = LearnPolicy
-
-
 def replay(doc, B, scorer=None, layers=None, collect=None, sample=1.0, seed=0):
     """Replay `layers` of one document with kvpolicy.simulate; returns {layer: counts}. With `collect` (a list),
-    sampled eviction moments are appended as (layer, t, candidates, X float16, n)."""
+    sampled eviction moments are appended as (layer, t, candidates, X float16, n, keep).
+    LearnPolicy is entered in kvpolicy.POLICIES only for the duration of the call, so the policy table that other
+    code and tests iterate over is unchanged."""
     out = {}
-    for l in (range(doc.L) if layers is None else layers):
-        out[l] = kp.simulate(doc.R[:, l], doc.S[:, l], B, "learnpol", doc=doc, layer=l, scorer=scorer,
-                             collect=collect, sample=sample, seed=seed)
+    kp.POLICIES["learnpol"] = LearnPolicy
+    try:
+        for l in (range(doc.L) if layers is None else layers):
+            out[l] = kp.simulate(doc.R[:, l], doc.S[:, l], B, "learnpol", doc=doc, layer=l, scorer=scorer,
+                                 collect=collect, sample=sample, seed=seed)
+    finally:
+        kp.POLICIES.pop("learnpol", None)
     return out
 
 

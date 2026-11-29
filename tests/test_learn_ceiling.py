@@ -198,3 +198,9 @@ def test_explicit_columns_cheap_models(trace):
         assert sum(c["misses"] for c in F.replay(doc, B, scorer=m.scorer()).values()) >= sum(kp_misses(trace, "belady"))
         assert np.allclose(M.Model.loads(m.dumps()).keep_batched(d), m.keep_batched(d))
     assert cheap.col_cost("pw") == 35 and cheap.col_cost("top") == 0
+
+
+def test_policy_table_unchanged(trace):
+    before = dict(kp.POLICIES)
+    F.replay(F.Doc(trace), B, layers=[0])
+    assert kp.POLICIES == before and "learnpol" not in kp.POLICIES
