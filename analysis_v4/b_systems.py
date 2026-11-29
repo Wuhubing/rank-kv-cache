@@ -1,4 +1,4 @@
-"""B1-B4 and C1: evidence on the policy's cost (correctness, compute, memory, tails) and the bandwidth bound, from existing
+"""B1-B4 and C1: evidence on the policy's cost (correctness, compute, memory, tails) and the bandwidth bound, from existing measurements and model configs only.
 
   python -m analysis_v4.b_systems        # writes results_v4/b_systems/*.csv and docs/v4/{B1,B2,B3,B4,C1}.md
 
