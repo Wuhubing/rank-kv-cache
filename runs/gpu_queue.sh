@@ -82,7 +82,8 @@ run_item() {   # $1 item, $2 card
     D2) CARD=$c STEP=d2 bash runs/run_phase2.sh; rc=$? ;;
     C2) CARD=$c STEP=c2 bash runs/run_phase2.sh; rc=$? ;;
     C1b) [ -f out/v4/c1b/c1b_pcie.json ] && rc=0 || { CARD=$c STEP=c1b bash runs/run_phase2.sh; rc=$?; } ;;
-    C3|G5) st "$it: no run script prepared (optional item); skipped"; rc=0 ;;
+    C3) CARD=$c bash runs/run_c3.sh; rc=$? ;;
+    G5) if [ -f runs/run_g5.sh ]; then CARD=$c bash runs/run_g5.sh; rc=$?; else st "G5: no run script prepared (optional item); skipped"; rc=0; fi ;;
   esac
   return $rc
 }
