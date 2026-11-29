@@ -26,6 +26,8 @@ Keys and tie-breaking as kvpolicy.py: (prim, last, hit, -page).
 "fullgpu" (evidence-v4 C2): every page stays on the GPU (no host tier, no policy, no fetch, no write-back); the
 selection (Quest scores + top-K) and attention over the K selected pages + the tail are the same code as the offloaded
 policies, so ranks and tokens are identical; it measures what offloading itself costs. Misses are 0.
+Policy kernel: v2 (_policy_v2, default) makes exactly the decisions of v1 (_policy_b + _slotup_b, used for the part E
+results) with 32-bit comparisons and one launch per layer; see _policy_v2 and analysis_v3/policy_kernel_bench.py.
 """
 import time
 
@@ -137,6 +139,106 @@ def _slotup_b(slot_ptr, slot_stride, rk_ptr, dst_ptr, old_ptr, KK: tl.constexpr)
 
 
 @triton.jit
+def _policy_v2(sc_ptr, sc_stride, rk_ptr, pos_ptr, slot_ptr, slot_stride, last_ptr, hit_ptr, ema_ptr, nx_ptr,
+               nxrow_ptr, nxrow_stride, pos2, last2, hit2, ema2, nx2, src_ptr, dst_ptr, old_ptr, cnt_ptr, t, alpha,
+               pmax, B, POL: tl.constexpr, KK: tl.constexpr, BB: tl.constexpr):
+    """Same decisions and outputs as _policy_b followed by _slotup_b, bit for bit, in one launch.
+
+    Differences from _policy_b (all exact):
+      * the victim order (prim, last, hit, -page, slot) is compared in 32-bit arithmetic. prim is the float32 EMA
+        (the float64 cast in _policy_b is exact, so float32 comparisons give the same order), -next_use for Belady
+        (exact in float32 below 2**24) and 0 for LRU; the 1e300 sentinels become +-inf. The secondary key
+        (last+1)*4*pmax + hit*2*pmax + (pmax-1-page) is _policy_b's key plus the constant 4*pmax and fits in int32
+        when (steps+1)*4*pmax + 3*pmax < 2**31 (checked by the caller). float64 and int64 arithmetic run at a small
+        fraction of the float32/int32 rate on this GPU, and the B x B comparison dominated the kernel;
+      * slot indices, pages and step counters are int32 inside the kernel (stored as int64 where the tensors are);
+      * the slot-table update of _slotup_b (evicted pages -> -1, selected pages -> their slot) is done at the end of
+        the same program: request r only touches row r, evicted pages are never selected pages, and the update
+        depends on reductions over all loads of the row, so no other ordering is needed;
+      * Belady's next-use row is read through a stride instead of a contiguous copy, and next uses are int32
+        (they are step indices);
+      * EMA: the scores of the selected pages are loaded once, first; top and kth (the scores of ranked[0] and
+        ranked[K-1]) are their max and min, which are the same float32 values because ranked is sorted by
+        descending score. This removes two dependent scalar loads.
+    """
+    r = tl.program_id(0)
+    sc_ptr += r * sc_stride
+    rk_ptr += r * KK
+    slot_ptr += r * slot_stride
+    nxrow_ptr += r * nxrow_stride
+    off = r * B
+    i = tl.arange(0, BB)
+    vi = i < B
+    k = tl.arange(0, KK)
+    rk = tl.load(rk_ptr + k).to(tl.int32)
+    if POL == 1:
+        # scores of the selected pages, loaded first so their latency overlaps the rest; ranked is sorted by
+        # descending score, so its first and last scores (_policy_b's top and kth) are the max and min of these
+        scr = tl.load(sc_ptr + rk)
+        top = tl.max(scr, 0)
+        kth = tl.min(scr, 0)
+        den = top - kth + 1e-6
+    pos = tl.load(pos_ptr + off + i, mask=vi, other=-1).to(tl.int32)
+    occ = pos >= 0
+    pg = tl.where(occ, pos, 0)
+    last = tl.load(last_ptr + off + i, mask=vi, other=0).to(tl.int32)
+    hit = tl.load(hit_ptr + off + i, mask=vi, other=0).to(tl.int32)
+    hs = tl.load(slot_ptr + rk).to(tl.int32)
+    ishit = hs >= 0
+    miss = hs < 0
+    m_hit = (hs[:, None] == i[None, :]) & ishit[:, None]                      # [KK, BB]
+    sel = tl.max(m_hit.to(tl.int32), 0) > 0
+    if POL == 1:
+        ema = tl.load(ema_ptr + off + i, mask=vi, other=0.0)
+        z = (tl.load(sc_ptr + pg, mask=vi & occ, other=0.0) - kth) / den
+        ema = tl.where(occ, alpha * ema + (1 - alpha) * z, ema)
+        prim = ema
+    elif POL == 2:
+        nx = tl.load(nx_ptr + off + i, mask=vi, other=0).to(tl.int32)
+        prim = -(nx.to(tl.float32))
+    else:
+        prim = tl.zeros([BB], dtype=tl.float32)
+    prim = tl.where(occ, prim, float("-inf"))
+    prim = tl.where(sel | (i >= B), float("inf"), prim)
+    sec = (last + 1) * (pmax * 4) + hit * (pmax * 2) + (pmax - 1 - pg)
+    pa, pb = prim[:, None], prim[None, :]
+    sa, sb = sec[:, None], sec[None, :]
+    ia, ib = i[:, None], i[None, :]
+    less = (pa < pb) | ((pa == pb) & ((sa < sb) | ((sa == sb) & (ia < ib))))
+    rank = tl.sum(less.to(tl.int32), 0)
+    cum = tl.cumsum(miss.to(tl.int32), 0) - 1
+    vic = tl.sum(tl.where((rank[None, :] == cum[:, None]) & miss[:, None], i[None, :], 0), 1)
+    tgt = tl.where(miss, vic, hs)
+    m2 = tgt[:, None] == i[None, :]                                           # [KK, BB]
+    touched = tl.max(m2.to(tl.int32), 0) > 0
+    old = tl.sum(tl.where(m2, pos[None, :], 0), 1)
+    pos_f = tl.where(touched, tl.sum(tl.where(m2, rk[:, None], 0), 0), pos)
+    hit_f = tl.where(touched, tl.sum(tl.where(m2, ishit[:, None].to(tl.int32), 0), 0), hit)
+    last_f = tl.where(touched, t, last)
+    tl.store(pos2 + off + i, pos_f.to(tl.int64), mask=vi)
+    tl.store(hit2 + off + i, hit_f.to(tl.int64), mask=vi)
+    tl.store(last2 + off + i, last_f.to(tl.int64), mask=vi)
+    if POL == 1:
+        zr = (scr - kth) / den
+        mv = m2 & miss[:, None]
+        isv = tl.max(mv.to(tl.int32), 0) > 0
+        ema_f = tl.where(isv, tl.sum(tl.where(mv, zr[:, None], 0.0), 0), ema)
+        tl.store(ema2 + off + i, ema_f, mask=vi)
+    if POL == 2:
+        nr = tl.load(nxrow_ptr + k).to(tl.int32)
+        nx_f = tl.where(touched, tl.sum(tl.where(m2, nr[:, None], 0), 0), nx)
+        tl.store(nx2 + off + i, nx_f.to(tl.int64), mask=vi)
+    oldp = tl.where(miss & (old >= 0), old, pmax)
+    tl.store(src_ptr + r * KK + k, tl.where(miss, rk, -1))
+    tl.store(dst_ptr + r * KK + k, tgt)
+    tl.store(old_ptr + r * KK + k, oldp.to(tl.int64))
+    tl.atomic_add(cnt_ptr + r, tl.sum(miss.to(tl.int64), 0))
+    # slot-table update (was _slotup_b)
+    tl.store(slot_ptr + oldp, tl.full([KK], -1, tl.int64))
+    tl.store(slot_ptr + rk, tgt.to(tl.int64))
+
+
+@triton.jit
 def _gather_b(ksrc, vsrc, kdst, vdst, page_ptr, slot_ptr, pmax, B, n_el: tl.constexpr, BLOCK: tl.constexpr,
               KK: tl.constexpr):
     """program (r*KK + k, j): if page_ptr[r, k] >= 0 copy host page r*pmax + page to slot r*B + slot."""
@@ -182,21 +284,30 @@ def _spin(cnt_ptr, prev_ptr, R, ns_per_miss):
                                         is_pure=False, pack=1)
 
 
+def _v2_warps(B):
+    """Warps for _policy_v2: the B x B comparison needs more threads as B grows, or it spills registers (B=192 with
+    4 warps took 10x longer than with 8 on an RTX 6000 Ada, analysis_v3/policy_kernel_bench.py)."""
+    bb = triton.next_power_of_2(B)
+    return 4 if bb <= 128 else 8
+
+
 class BTier2:
-    def __init__(s, R, kvh, dim, pmax, B, dtype, policy, alpha):
+    def __init__(s, R, kvh, dim, pmax, B, dtype, policy, alpha, host=True):
+        """host=False allocates only the policy state (slot table and per-slot arrays), for policy microbenchmarks."""
         dev = "cuda"
         s.R, s.kvh, s.dim, s.pmax, s.B, s.policy, s.alpha = R, kvh, dim, pmax, B, policy, alpha
-        full = policy == "fullgpu"     # C2: every page on the GPU, no host tier
-        if full:
-            s.kh = s.vh = torch.empty((0, kvh, PS, dim), dtype=dtype)
-        else:
-            s.kh = torch.empty((R * pmax, kvh, PS, dim), dtype=dtype).pin_memory()      # host tier (pinned)
-            s.vh = torch.empty_like(s.kh).pin_memory()
-        s.lo = torch.zeros((R, kvh, pmax, dim), dtype=torch.float32, device=dev)
-        s.hi = torch.zeros_like(s.lo)
-        nslot = R * pmax if full else R * B
-        s.sk = torch.zeros((nslot, kvh, PS, dim), dtype=dtype, device=dev)   # zeros: "nofetch" reads them
-        s.sv = torch.zeros_like(s.sk)
+        if host:
+            full = policy == "fullgpu"     # C2 (evidence-v4): every page on the GPU, no host tier
+            if full:
+                s.kh = s.vh = torch.empty((0, kvh, PS, dim), dtype=dtype)
+            else:
+                s.kh = torch.empty((R * pmax, kvh, PS, dim), dtype=dtype).pin_memory()      # host tier (pinned)
+                s.vh = torch.empty_like(s.kh).pin_memory()
+            s.lo = torch.zeros((R, kvh, pmax, dim), dtype=torch.float32, device=dev)
+            s.hi = torch.zeros_like(s.lo)
+            nslot = R * pmax if full else R * B
+            s.sk = torch.zeros((nslot, kvh, PS, dim), dtype=dtype, device=dev)   # zeros: "nofetch" reads them
+            s.sv = torch.zeros_like(s.sk)
         z = lambda dt, v: torch.full((R, B), v, dtype=dt, device=dev)  # noqa: E731
         s.pos, s.pos2 = z(torch.long, -1), z(torch.long, -1)
         s.last, s.last2 = z(torch.long, -1), z(torch.long, -1)
@@ -212,8 +323,12 @@ class BTier2:
 
 class BatchBench2:
     def __init__(s, policy, budgets, alpha, K, nxt=None, timing=False, delay_ns_per_byte=0.0, record_scores=False,
-                 overlap=False):
+                 overlap=False, policy_impl="v2", policy_warps=None):
+        if policy_impl not in ("v1", "v2"):
+            raise ValueError(f"policy_impl must be v1 or v2, got {policy_impl!r}")
         s.policy, s.budgets, s.alpha, s.K, s.timing = policy, budgets, alpha, K, timing
+        s.policy_impl = policy_impl
+        s.policy_warps = policy_warps
         s.nxt = nxt
         s.tiers, s.step, s.rec, s.evs = {}, 0, None, []
         # overlap=False: fetch and write-back run on the main stream (no overlap). The side-stream version (overlap=True)
@@ -223,6 +338,43 @@ class BatchBench2:
         s.delay = delay_ns_per_byte
         s.record_scores, s.scores = record_scores, None
         s.keep = []   # tensors read by the side stream; released after each step instead of record_stream
+
+    def policy_step(s, T, l, sc, ranked):
+        """Replacement decision of every request of layer l for this step, entirely on the GPU: updates the slot table
+        and per-slot state of T, writes the fetch list (s.src: page or -1, s.dst: slot), the evicted pages (s.old) and
+        adds the misses to T.mgpu. sc: [R, n] page scores, ranked: [R, K] selected pages (descending score)."""
+        R, K, B, pmax = T.R, s.K, T.B, T.pmax
+        if T.policy == "allmiss":                 # E3: empty cache every step -> every selected page is fetched
+            T.slot.fill_(-1)
+            T.pos.fill_(-1)
+        pol = POLS[T.policy]
+        if s.policy_impl == "v2":
+            if (s.step + 2) * 4 * pmax + 3 * pmax >= 2 ** 31:
+                raise OverflowError("policy_impl='v2': (step+1)*4*pmax exceeds int32; use policy_impl='v1'")
+            nxrow = s.nxt_gpu[s.step, :, l] if pol == 2 else T.nx
+            _policy_v2[(R,)](sc, sc.stride(0), ranked, T.pos, T.slot, T.slot.stride(0), T.last, T.hit, T.ema, T.nx,
+                             nxrow, nxrow.stride(0), T.pos2, T.last2, T.hit2, T.ema2, T.nx2, s.src, s.dst, s.old,
+                             T.mgpu, s.step, float(T.alpha or 0.0), pmax, B, POL=pol, KK=K,
+                             BB=triton.next_power_of_2(B), num_warps=s.policy_warps or _v2_warps(B))
+        else:
+            s._policy_v1(T, l, sc, ranked, pol)
+        T.pos, T.pos2 = T.pos2, T.pos
+        T.last, T.last2 = T.last2, T.last
+        T.hit, T.hit2 = T.hit2, T.hit
+        if pol == 1:
+            T.ema, T.ema2 = T.ema2, T.ema
+        if pol == 2:
+            T.nx, T.nx2 = T.nx2, T.nx
+
+    def _policy_v1(s, T, l, sc, ranked, pol):
+        """The kernels used for the part E results (followup-v3), kept for comparison and exactness tests."""
+        R, K, B, pmax = T.R, s.K, T.B, T.pmax
+        nxrow = s.nxt_gpu[s.step, :, l].contiguous() if pol == 2 else T.nx
+        _policy_b[(R,)](sc, sc.stride(0), ranked, T.pos, T.slot, T.slot.stride(0), T.last, T.hit, T.ema, T.nx, nxrow,
+                        T.pos2, T.last2, T.hit2, T.ema2, T.nx2, s.src, s.dst, s.old, T.mgpu,
+                        s.step, float(T.alpha or 0.0), pmax, B, POL=pol, KK=K, BB=triton.next_power_of_2(B),
+                        num_warps=8)
+        _slotup_b[(R,)](T.slot, T.slot.stride(0), ranked, s.dst, s.old, KK=K)
 
     def ev(s, stream=None):
         if not s.timing:
@@ -294,23 +446,7 @@ class BatchBench2:
             if s.timing:
                 s.evs.append((e0, e1, e2, e3, e4, e5, e4, e4, e4))
             return out.transpose(1, 2).contiguous(), None
-        if T.policy == "allmiss":                 # E3: empty cache every step -> every selected page is fetched
-            T.slot.fill_(-1)
-            T.pos.fill_(-1)
-        pol = POLS[T.policy]
-        nxrow = s.nxt_gpu[s.step, :, l].contiguous() if pol == 2 else T.nx
-        _policy_b[(R,)](sc, sc.stride(0), ranked, T.pos, T.slot, T.slot.stride(0), T.last, T.hit, T.ema, T.nx, nxrow,
-                        T.pos2, T.last2, T.hit2, T.ema2, T.nx2, s.src, s.dst, s.old, T.mgpu,
-                        s.step, float(T.alpha or 0.0), pmax, B, POL=pol, KK=K, BB=triton.next_power_of_2(B),
-                        num_warps=8)
-        _slotup_b[(R,)](T.slot, T.slot.stride(0), ranked, s.dst, s.old, KK=K)
-        T.pos, T.pos2 = T.pos2, T.pos
-        T.last, T.last2 = T.last2, T.last
-        T.hit, T.hit2 = T.hit2, T.hit
-        if pol == 1:
-            T.ema, T.ema2 = T.ema2, T.ema
-        if pol == 2:
-            T.nx, T.nx2 = T.nx2, T.nx
+        s.policy_step(T, l, sc, ranked)
         e3 = s.ev()
         ready = torch.cuda.Event()
         ready.record(main)
@@ -348,10 +484,11 @@ class BatchBench2:
 
 @torch.inference_mode()
 def run(model, prompts, policy, steps, budgets, alpha=0.0, K=64, nxt=None, warmup=8, timing=False,
-        delay_ns_per_byte=0.0, record_scores=False, overlap=False):
+        delay_ns_per_byte=0.0, record_scores=False, overlap=False, policy_impl="v2"):
     """Same interface and outputs as gpu_bench_batch.run, plus per-step miss counts (step_misses [steps]) and
     page-completion flags (page_step [steps]). Latency per step is wall time from the forward call to the token
-    read-out (which synchronises)."""
+    read-out (which synchronises). policy_impl: "v2" (default) or "v1", the kernel used for the part E results; both
+    make the same decisions (tests/test_gpu_bench_batch2.py)."""
     R = len(prompts)
     N = len(prompts[0])
     if any(len(p) != N for p in prompts):
@@ -360,7 +497,7 @@ def run(model, prompts, policy, steps, budgets, alpha=0.0, K=64, nxt=None, warmu
     L = cfg.num_hidden_layers
     if isinstance(budgets, int):
         budgets = [budgets] * L
-    b = BatchBench2(policy, budgets, alpha, K, nxt, timing, delay_ns_per_byte, record_scores, overlap)
+    b = BatchBench2(policy, budgets, alpha, K, nxt, timing, delay_ns_per_byte, record_scores, overlap, policy_impl)
     name = "bench_batch2"
     orig = cfg._attn_implementation
     pmax = (N + steps + 2) // PS + 1

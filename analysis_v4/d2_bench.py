@@ -39,6 +39,7 @@ def main():
     ap.add_argument("--steps", type=int, default=264)
     ap.add_argument("--warmup", type=int, default=8)
     ap.add_argument("--tokens", type=int, default=12288)
+    ap.add_argument("--policy-impl", choices=["v1", "v2"], default="v2", help="gpu_bench_batch2 policy kernel (PR #12)")
     ap.add_argument("--wait-clean", action="store_true")
     ap.add_argument("--wait-max", type=int, default=1800)
     ap.add_argument("--retries", type=int, default=2)
@@ -75,7 +76,8 @@ def main():
     def one(name, steps=a.steps, record=False):
         c = cfgs[name]
         return gb2.run(model, batch_prompts(c["R"]), c["pol"], steps, c["budgets"],
-                       alpha=alpha if c["pol"] == "ema" else 0.0, warmup=a.warmup, record_scores=record)
+                       alpha=alpha if c["pol"] == "ema" else 0.0, warmup=a.warmup, record_scores=record,
+                       policy_impl=a.policy_impl)
 
     prep, checks = {}, {}
     for name, c in cfgs.items():

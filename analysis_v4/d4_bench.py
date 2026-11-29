@@ -36,6 +36,7 @@ def main():
     ap.add_argument("--steps", type=int, default=264)
     ap.add_argument("--warmup", type=int, default=8)
     ap.add_argument("--tokens", type=int, default=16384)
+    ap.add_argument("--policy-impl", choices=["v1", "v2"], default="v2", help="gpu_bench_batch2 policy kernel (PR #12)")
     ap.add_argument("--wait-clean", action="store_true")
     ap.add_argument("--wait-max", type=int, default=1800)
     a = ap.parse_args()
@@ -54,7 +55,7 @@ def main():
     (a.out / "meta.json").write_text(json.dumps(meta, indent=1))
 
     def one(pol, steps=a.steps, nxt=None):
-        kw = dict(K=64, warmup=a.warmup)
+        kw = dict(K=64, warmup=a.warmup, policy_impl=a.policy_impl)
         if pol == "belady":
             return gb2.run(model, P, "belady", steps, 96, nxt=nxt, **kw)
         if pol == "ema":
