@@ -1,4 +1,4 @@
-RUNNING: §8.9.6 restart of the GPU queue (B5 re-measurement next)
+RUNNING: B5 re-measurement (§8.9.3, GPU queue, card 1)
 - 2026-11-29T00:56:53Z 任务书放好，等待启动。
 - 2026-11-29T00:58Z 建分支 evidence-v4（090c793），mini worktree .claude/worktrees/v4，wulab2 /data/weibing/projects/rkv-v4（data、.venv 链到 rank-kv-cache）。
 - 2026-11-29T01:00Z A1 核对通过：8B B=96 LRU 1,511,135、Bélády 982,501、访问 32,997,888（analysis_v4.replay 重放与 results_v2/ext/8b_dev 一致）。
@@ -42,3 +42,4 @@ RUNNING: §8.9.6 restart of the GPU queue (B5 re-measurement next)
 - 2026-11-29T19:17:09Z 8.9.1 完成：排队脚本单实例锁（flock）、每实例各自的暂停列表（RKV_PAUSED_FILE）、own_pids 递归找全后代、暂停后核验状态 T 并在计时中每 60 秒复查（不在 T 就重发 SIGSTOP 并记日志）、计时子进程放独立进程组、trap 先结束并等子进程组退出再恢复、sleep 改为可中断；演练测试 tests/test_gpu_queue_trap.py（假长子进程，子进程存活期间从不恢复）。运行有效性：analysis_v4/run_guard.py（开跑前严格等干净卡，超时不开跑而返回非 0；运行中每 2 秒查卡；记录 CPU 时间、上下文切换、自家暂停对象状态），接入 e_bench（准备、预热、正式运行）、d2_bench、d4_bench、c1b；不干净的尝试进 discarded_runs，重试用尽记缺失并返回非 0；token/rank/模拟器检查失败返回 5；run_b5.sh、run_phase2.sh 上传返回码；队列只在返回 0 且 analysis_v4/check_outputs.py 核对齐全（每格 ≥ 5 个有效轮）后才写 done。
 - 2026-11-29T19:17:09Z 8.9.2 完成：gpu_bench_batch2.pool_step 的命中保护改为只给真实命中的槽置位（未命中写入哑列）；加针对性测试（槽 0 命中 + 同行未命中，槽 0 不被换出）；test_pool_gpu.py 加进 run_b5.sh 和 D2 开跑前的 pytest。
 - 2026-11-29T19:17:09Z 8.9.3 / 8.9.4 脚本改动完成：e_bench --policy-impls v1 v2（同一轮内配对，种子记录）、pool 分支用冻结 P4 参数（写进 meta）；run_b5.sh 按矩阵（4 个配置 × 计时 / 吞吐）；d2_bench 改为 KV 槽位预算、较小 batch 候选、预算外诊断点、两项检查分开、B128 加 3 个 LRU 曲线点。假驱动端到端测试 tests/test_bench_drivers_fake.py。pytest tests validation（CPU）：709 passed，11 skipped（需要卡）。提交 49674ec。
+- 2026-11-29T19:17:19Z 队列按 §8.9 重启（pid 3393207），日志已写规则更改。19:17:51Z B5（重测）开始：卡 1（GPU-7ee1d08f-1ddf-05b7-9480-8047c2574e74），卡上无他人进程；负载 25.4，cpu_contended=true，他人 CPU：joshhan 约 2065%。当时没有 wb-rkv-learn/short 会话，暂停列表为空。
