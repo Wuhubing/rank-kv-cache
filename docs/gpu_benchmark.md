@@ -1,5 +1,8 @@
 # GPU latency benchmark: two-tier Quest KV cache (Colab L4, 2026-11-23)
 
+> **How each speed number was measured** (2026-11-29, evidence-v4 E3): [end-to-end] = wall-clock decode time or throughput of the whole model (per step / per token, tokens/s); [sum of parts] = transfer, compute or policy kernels timed separately and added or subtracted, not end to end; [single-layer cache path] = only one layer's page-fetch path timed; [simulated slow tier] = a delay added on the fetch path to emulate a slower link, not real hardware. "How much faster overall" uses only [end-to-end] numbers.
+> In this file: latency = [end-to-end] per-token wall clock at batch 1; GPU-busy / CUDA-event breakdowns = [sum of parts]; the 12 GB/s zero-copy figure = microbenchmark of the copy alone.
+
 **Summary.** In a real host-offloaded two-tier cache the replacement policy reproduces the
 simulator: LRU and Bélády miss counts match exactly, EMA within 39 of about 45K misses (fp16 trace
 scores). It does not reduce decode latency:

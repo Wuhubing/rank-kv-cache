@@ -1,5 +1,8 @@
 # E: system measurements, redone (fixed batched path, randomised order, ≥ 5 rounds)
 
+> **How each speed number was measured** (2026-11-29, evidence-v4 E3): [end-to-end] = wall-clock decode time or throughput of the whole model (per step / per token, tokens/s); [sum of parts] = transfer, compute or policy kernels timed separately and added or subtracted, not end to end; [single-layer cache path] = only one layer's page-fetch path timed; [simulated slow tier] = a delay added on the fetch path to emulate a slower link, not real hardware. "How much faster overall" uses only [end-to-end] numbers.
+> In this file: E2, E3 (all-miss / no-fetch runs), E5 (measured), the 8B re-run and the "measured step difference" = [end-to-end]; E5 with d > 0 = [simulated slow tier]; E6 and the "policy overhead" column = [sum of parts] (CUDA events, separate runs); D2 shares and "saved transfer" = regression / [sum of parts] estimates.
+
 **Conclusion (0.6B, PCIe RTX 6000 Ada): fewer misses become throughput only in proportion to transfer's share of the step, and
 that share is small.** With batch ≤ 8 the decode step is bound by kernel launches (~33 ms for every policy; even fetching all K pages
 per request and layer costs nothing at batch 1–4). At batch 32 transfer is 11 % of LRU's step (9.0 ms of 77 ms): Bélády, with 37 %

@@ -41,7 +41,10 @@ All 95 % CIs are within ±0.015 of the point estimates. Every non-reference poli
 
 Repeat-miss drop vs LRU at B=96 and equal total slots (the headline for Alloc+EMA): EMA 11.6 %,
 Alloc+EMA 16.6 %, Bélády 41.3 % (`recompute_heldout.py` prints the first two with CIs).
-Per task at B=96: gov_report EMA 0.281 / Alloc+EMA 0.398; qmsum EMA 0.281 / Alloc+EMA 0.412.
+Per task at B=96: gov_report EMA 0.281 / Alloc+EMA 0.398; qmsum EMA 0.281 / Alloc+EMA 0.412 (uniform-budget anchors).
+(2026-11-29, evidence-v4 E2) The allocation-aware oracle was run afterwards (`results_v2/heldout/alloc_oracle/`): against the Bélády with the
+same per-layer budgets, Alloc+EMA closes 35 % [34.9, 36.0] of the gap at B=96 (43 % on the 8B held-out set); within the
+allocation 28 %. The 0.402 above uses the offline optimum with uniform per-layer budgets as its baseline.
 
 ## Dev → held-out
 | B=96 | Dev (14) | Held-out (21) |

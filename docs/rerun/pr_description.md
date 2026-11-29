@@ -39,8 +39,8 @@ Each held-out set was collected once and evaluated once with the preregistered c
 
 **2. "On common hardware these miss and byte savings do not necessarily become latency savings; we characterise when they do."**
 - ✅ **Supported and now measured with batching**: EMA moves 8–11 % fewer bytes (allocation + EMA 11–20 %, Bélády 18–40 %), and
-  measured misses equal the simulator. Batch-1 latency is a tie for every policy (0.6B 30.1–31.0 ms/token at B=80–256; 8B 40.6 ms).
-  With batching (new `gpu_bench_batch.py`, one merged H2D transfer per layer) throughput scales almost linearly; up to batch 24
+  measured misses equal the simulator. [end-to-end] Batch-1 latency is a tie for every policy (0.6B 30.1–31.0 ms/token at B=80–256; 8B 40.6 ms).
+  With batching (new `gpu_bench_batch.py`, one merged H2D transfer per layer) [end-to-end] throughput scales almost linearly; up to batch 24
   EMA reaches 0.90–1.00× LRU (Bélády +0–7 %). At batch 32 on 0.6B the observed difference (EMA +3.4 %,
   allocation + EMA +4.1 %, Bélády +4.8 % tokens/s) comes from LRU's long-tail steps: the median step is the same (92.7–93.0 ms for
   LRU, current score, EMA), so it **cannot be attributed to the policy** (fixed run order, 2 repeats; corrected in followup-v3, R4).

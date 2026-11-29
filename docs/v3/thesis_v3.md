@@ -16,8 +16,10 @@ in part A, `docs/rerun/STATUS_fixes.md`). **Confirmatory** = preregistered held-
 > 2. What limits the policy is the unpredictable part of the next ~16 steps; better importance estimates (true attention) do not
 >    help, and any mismatch between the policy's signal and the selector's makes it worse than random.
 > 3. The savings become wall-clock gains only when transfer is a large share of the decode step: on a PCIe 4 GPU it is ≤ 11 % at
->    batch 32 (0.6B and 8B, pages 16–64, K 64–128), so the EMA gains ≤ 1 % throughput and Bélády 1.5–4 %; with a simulated slower
+>    batch 32 (0.6B and 8B, pages 16–64, K 64–128), so the EMA gains ≤ 1 % throughput and Bélády 1.5–4 % ([end-to-end] throughput); with a [simulated slow tier]
 >    tier (transfer 21–69 % of the step) the gains grow in proportion to the miss reduction (EMA up to +7 %, Bélády +34 %).
+
+> **How each speed number was measured** (2026-11-29, evidence-v4 E3): [end-to-end] = wall-clock decode time or throughput of the whole model (per step / per token, tokens/s); [sum of parts] = transfer, compute or policy kernels timed separately and added or subtracted, not end to end; [single-layer cache path] = only one layer's page-fetch path timed; [simulated slow tier] = a delay added on the fetch path to emulate a slower link, not real hardware. "How much faster overall" uses only [end-to-end] numbers.
 
 ## The six candidate positive conclusions (task section 3)
 | # | Candidate | Verdict | Evidence |
@@ -45,7 +47,7 @@ Not re-run by us; key numbers re-computed from his committed result files. (a) M
 test: EMA G 0.280 [0.276, 0.283], 21/21, allocation + EMA ΔG +0.120 (all three preregistered criteria pass; checked). (b) New
 documents / task, exploratory: NarrativeQA G 0.283 (8/8), truncated GovReport 0.284 (3/3) (checked; some documents overlap our 64K
 dev setting). (c) L4 batched transfer benchmark: ~5.3 µs per page, LRU transfer share saturating at ~14 % of the step at B=96,
-hence step-speedup ceilings of +5.4 % (Bélády), +2.1 % (allocation + EMA), +1.5 % (EMA) — transfer and compute timed separately
+hence step-speedup ceilings of +5.4 % (Bélády), +2.1 % (allocation + EMA), +1.5 % (EMA) — [sum of parts]: transfer and compute timed separately
 and added, not end to end (checked from his CSV). Used next to our part E to explain why the ceiling is the transfer share, not as
 a replacement. (d) Adding the rank term changes 2.93 % of eviction decisions and saves 0.072 % of repeat misses on his 20 dev
 documents (checked), consistent with stage 1–2's post-hoc result and B7.

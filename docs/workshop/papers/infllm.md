@@ -143,7 +143,7 @@ s_b ← s_b · d + Σ_{j=1..l_X} Σ_{i=1..l_bs} attention_score(q_{j+l_P}, k_i)
 
 ### 定位上的注意
 
-- 我们的 score EMA 本质上是"InfLLM 的衰减规则作用于所有驻留 page 的 Quest 分数"，这一点 STATUS_REPORT 已经承认，必须在论文里引 InfLLM App. A。
+- （2026-11-29 修改，evidence-v4 E1）衰减平均的形式不新（必须引 InfLLM App. A 和 CO2）；但 InfLLM 的原规则只给被选中的块更新，在我们的设置里约等于 LRU（G 0.01–0.03）。有效的是每步用选择器自己的分数更新所有缓存 page（含未选中的）。原文："我们的 score EMA 本质上是'InfLLM 的衰减规则作用于所有驻留 page 的 Quest 分数'"。
 - InfLLM 只比了 FIFO 和 Random，没有 Bélády，也没有归一化的 gap。我们的 G 指标和"LRU–Bélády gap"是 InfLLM 没做的部分。
 - InfLLM 的数字（约 2.3% miss）不能和我们直接比：128-token 块、包含编码阶段、单个 GovReport 样本、不同模型。
 

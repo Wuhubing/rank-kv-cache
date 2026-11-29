@@ -114,7 +114,7 @@
 5. **Batch>1 和带宽敏感性。** HiSparse 的核心论点是：batch 大时 IO 占主导（Fig.7 下排），所以 miss 越少越值钱。我们 batch=1 时延迟和 LRU 打平，正好落在"IO 不是瓶颈"的区间。应补 batch 4/8/16 的 TPOT 和 PCIe bytes，至少用模型或 microbench 说明在多大 batch 或多低带宽下，−9–19% 的 bytes 能变成延迟收益。不然审稿人会说"bytes 降了但没用"。
 6. **Policy overhead 分解。** HiSparse 用 no-IO oracle 证明 resolve 机制零成本，FlashOffloading 则批评 HiSparse 的 O(|C|) scan。我们需要分别给出 score-EMA 更新、排序/选 victim 的 kernel 耗时，并做 no-IO 对照，说明 score-EMA 比 LRU 多出的开销。
 7. **多 trace + 置信区间。** HiSparse 只有一条 trace，这是它的弱点。我们已经有 21 篇 held-out 文档，应该把逐文档的 G 分布或 bootstrap CI 作为相对他们的方法学优势突出出来。
-8. **Per-layer budget。** HiSparse 声称跨层协调"adds little"，依据的是 §4.6 的 speculative prefetch 结论，而不是 budget 分配实验。我们的 per-layer allocation 把 G 从 28% 提到 40%，可以直接反驳这个说法，但必须控制总 budget 相同（uniform 对 allocated 的 HBM 总量一致）。
+8. **Per-layer budget。** HiSparse 声称跨层协调"adds little"，依据的是 §4.6 的 speculative prefetch 结论，而不是 budget 分配实验。我们的 per-layer allocation 把 G 从 28% 提到 40%（基准是各层平均分配时的离线最优；以同样分配下的离线最优为基准，held-out 上 0.6B 为 35%、8B 为 43%，`results_v2/heldout/alloc_oracle/`、`results_v2/ext/8b_heldout/alloc_oracle/`；2026-11-29, evidence-v4 E2），可以直接反驳这个说法，但必须控制总 budget 相同（uniform 对 allocated 的 HBM 总量一致）。
 
 **需要 align 的结论**：
 - recency 是很好的 online proxy；
