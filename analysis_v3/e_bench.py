@@ -72,6 +72,8 @@ def main():
     ap.add_argument("--alpha", type=float, help="EMA alpha (default: frozen value for --budget)")
     ap.add_argument("--timing", action="store_true", help="CUDA-event breakdown (E6; adds overhead, separate runs)")
     ap.add_argument("--overlap", action="store_true", help="side-stream fetch (faulted in long runs; off by default)")
+    ap.add_argument("--policy-impl", choices=["v1", "v2"], default="v2",
+                    help="policy kernel: v2 (32-bit keys, one launch; same decisions as v1) or v1 (part E results)")
     ap.add_argument("--wait-clean", action="store_true", help="wait for a card without other processes before each run")
     ap.add_argument("--wait-max", type=int, default=1800)
     ap.add_argument("--retries", type=int, default=2)
@@ -102,7 +104,8 @@ def main():
         P = [p for _, p in reqs_all[:R]]
 
         def one(pol, delay=0.0, steps=a.steps, timing=False, nxt=None):
-            kw = dict(K=a.top_k, warmup=a.warmup, delay_ns_per_byte=delay, timing=timing, overlap=a.overlap)
+            kw = dict(K=a.top_k, warmup=a.warmup, delay_ns_per_byte=delay, timing=timing, overlap=a.overlap,
+                      policy_impl=a.policy_impl)
             if pol == "belady":
                 return gb2.run(model, P, "belady", steps, a.budget, nxt=nxt, **kw)
             if pol == "score":
