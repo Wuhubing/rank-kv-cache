@@ -127,6 +127,34 @@ def d2(a):
         print({k: (round(v, 4) if isinstance(v, float) else v) for k, v in r.items()})
 
 
+def d2curve(a):
+    """LRU batch-throughput curve: per batch, throughput (mean over clean rounds) and median TPOT; linear fit of the median
+    step time on the batch, step(R) = s0 + s1 R, and the predicted relative throughput gain of one more sequence,
+    (R+1)/step(R+1) / (R/step(R)) - 1."""
+    rows = []
+    for d in a.dirs:
+        data = json.loads((Path(d) / "runs.json").read_text())
+        by = defaultdict(list)
+        for r in data["runs"]:
+            if clean(r):
+                by[r["R"]].append(r)
+        Rs = sorted(by)
+        med = [float(np.median(np.concatenate([np.array(r["lat_ms"][WARM:]) for r in by[R]]))) for R in Rs]
+        s1, s0 = np.polyfit(Rs, med, 1)
+        for R, m in zip(Rs, med):
+            tp = float(np.mean([r["tokens_per_s"] for r in by[R]]))
+            pred = lambda x: x / (s0 + s1 * x)  # noqa: E731
+            rows.append(dict(batch=R, rounds=len(by[R]), tokens_per_s=tp, tpot_median_ms=m,
+                             tpot_p99_ms=float(np.percentile(np.concatenate([np.array(r["lat_ms"][WARM:]) for r in by[R]]), 99)),
+                             fit_s0_ms=float(s0), fit_s1_ms_per_seq=float(s1),
+                             predicted_gain_one_more_seq=pred(R + 1) / pred(R) - 1,
+                             peak_decode_gib=max(r["mem_phases"]["decode_steady"] for r in by[R]) / 2**30,
+                             host_gib=max(r["host_bytes"] for r in by[R]) / 2**30))
+    write_csv(a.out / "d2_lru_curve.csv", rows)
+    for r in rows:
+        print({k: (round(v, 4) if isinstance(v, float) else v) for k, v in r.items()})
+
+
 def d2_fit(rs):
     X, Y = [], []
     for r in rs:
@@ -186,12 +214,12 @@ def d4(a):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("cmd", choices=["c2", "d2", "d4"])
+    ap.add_argument("cmd", choices=["c2", "d2", "d2curve", "d4"])
     ap.add_argument("dirs", nargs="+")
     ap.add_argument("--out", type=Path, required=True)
     a = ap.parse_args()
     a.out.mkdir(parents=True, exist_ok=True)
-    dict(c2=c2, d2=d2, d4=d4)[a.cmd](a)
+    dict(c2=c2, d2=d2, d2curve=d2curve, d4=d4)[a.cmd](a)
 
 
 if __name__ == "__main__":
