@@ -1,4 +1,4 @@
-PAUSED: 等 §8.9
+RUNNING: §8.9.6 restart of the GPU queue (B5 re-measurement next)
 - 2026-11-29T00:56:53Z 任务书放好，等待启动。
 - 2026-11-29T00:58Z 建分支 evidence-v4（090c793），mini worktree .claude/worktrees/v4，wulab2 /data/weibing/projects/rkv-v4（data、.venv 链到 rank-kv-cache）。
 - 2026-11-29T01:00Z A1 核对通过：8B B=96 LRU 1,511,135、Bélády 982,501、访问 32,997,888（analysis_v4.replay 重放与 results_v2/ext/8b_dev 一致）。
@@ -37,3 +37,8 @@ PAUSED: 等 §8.9
 - 2026-11-29T18:28:04Z B5 开始：卡 0（GPU-a74391df-5c27-152f-d0c0-6b86f8ea07d3），卡上无他人进程；负载 24.2，cpu_contended=true，他人 CPU 最多：joshhan 2048%。结果将标为"计时时 GPU 独占、CPU 负载约 24，计时偏保守"，不称清洁运行。第一步是在卡上跑 CUDA 测试。
 - 2026-11-29T18:35:11Z 卡 0 上的 CUDA 测试：34 passed，1 deselected（test_overlap_modes_agree[True]，已知竞争错误，按任务书排除）；含 PR #12 的 v1/v2 逐位一致测试、C2 fullgpu、pool 的 GPU 测试。B5 计时运行开始。
 - 2026-11-29T19:03:41Z 用户决定停止 B5（审查 B5_D2_protocol_review.md 的 S1–S5）。已停：e_bench、run_b5.sh、gpu_queue.sh 及 tmux wb-rkv-v4-queue（19:02–19:03Z，SIGTERM）。卡 0 上无我们的进程（显存 12 MiB）；weibing 名下无 SIGSTOP（T）状态的进程，wb-rkv-learn-q2 正常运行。S1 确认：队列日志 18:37:27Z 有 "SIGCONT own pids … queue exit"，此后 B5 仍在计时。已跑的样本（只有 meta.json 和 8B batch16 v1 部分 run 的标准输出，未写出逐步结果）存于 results_v4/b5_void/，标为"作废：运行条件中途改变（S1）"，不进任何表。不重启队列、不跑 GPU 项，等 §8.9。
+- 2026-11-29T19:06:13Z §8.9 已读，开始 8.9.1。18:37:27Z 那次 SIGCONT + 两次 "queue exit" 的原因：18:27:3xZ 重启队列时用 tmux kill-session 停旧实例，旧实例正处于前台 sleep 600（18:27:27 起），bash 把 SIGHUP 的 trap 推迟到 sleep 结束（18:37:27Z）才执行；trap 里 resume_own 读的是新旧实例共用的 results_v4/gpu_queue.paused，里面已是新实例刚暂停的 pid，于是把它们恢复了。两行 "queue exit"：一行来自信号 trap，一行来自 trap 里 exit 触发的 EXIT trap。修法：单实例锁（flock）、每实例各自的暂停列表、sleep 改为后台 + wait（trap 立即执行）、重启时确认旧进程已退出。
+- 2026-11-29T19:17:09Z 8.9.0：作废的 B5 样本移到 out/v4/b5_void_20261129/（只有 meta.json 和部分 stdout，存档在 results_v4/b5_void/），不删。
+- 2026-11-29T19:17:09Z 8.9.1 完成：排队脚本单实例锁（flock）、每实例各自的暂停列表（RKV_PAUSED_FILE）、own_pids 递归找全后代、暂停后核验状态 T 并在计时中每 60 秒复查（不在 T 就重发 SIGSTOP 并记日志）、计时子进程放独立进程组、trap 先结束并等子进程组退出再恢复、sleep 改为可中断；演练测试 tests/test_gpu_queue_trap.py（假长子进程，子进程存活期间从不恢复）。运行有效性：analysis_v4/run_guard.py（开跑前严格等干净卡，超时不开跑而返回非 0；运行中每 2 秒查卡；记录 CPU 时间、上下文切换、自家暂停对象状态），接入 e_bench（准备、预热、正式运行）、d2_bench、d4_bench、c1b；不干净的尝试进 discarded_runs，重试用尽记缺失并返回非 0；token/rank/模拟器检查失败返回 5；run_b5.sh、run_phase2.sh 上传返回码；队列只在返回 0 且 analysis_v4/check_outputs.py 核对齐全（每格 ≥ 5 个有效轮）后才写 done。
+- 2026-11-29T19:17:09Z 8.9.2 完成：gpu_bench_batch2.pool_step 的命中保护改为只给真实命中的槽置位（未命中写入哑列）；加针对性测试（槽 0 命中 + 同行未命中，槽 0 不被换出）；test_pool_gpu.py 加进 run_b5.sh 和 D2 开跑前的 pytest。
+- 2026-11-29T19:17:09Z 8.9.3 / 8.9.4 脚本改动完成：e_bench --policy-impls v1 v2（同一轮内配对，种子记录）、pool 分支用冻结 P4 参数（写进 meta）；run_b5.sh 按矩阵（4 个配置 × 计时 / 吞吐）；d2_bench 改为 KV 槽位预算、较小 batch 候选、预算外诊断点、两项检查分开、B128 加 3 个 LRU 曲线点。假驱动端到端测试 tests/test_bench_drivers_fake.py。pytest tests validation（CPU）：709 passed，11 skipped（需要卡）。提交 49674ec。

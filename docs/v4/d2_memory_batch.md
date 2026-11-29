@@ -23,7 +23,19 @@ B = 128). The answer at 96 (92 per layer) lies inside both grids. The `pool` ent
 separate one-off computation from the G1 precompute (its source is recorded in the JSON); `d2_slots.py` does not generate it.
 Nothing was re-run.
 
-## Planned measurement (adjusted after G1, task "D2 的调整")
+## Measurement as revised by section 8.9.4 (scripts committed in 49674ec)
+- M is a **KV-slot budget** ("batch and measured throughput under a fixed KV-slot budget"); each request also carries ~302 MB of
+  Quest page summaries (8B 16K, `B3.md`), so equal M is not equal total GPU memory. Per-run slot bytes and memory by phase recorded.
+- Every M: each policy at its largest in-budget batch, smaller candidates (LRU's batch and the policy's batch − 1), and
+  out-of-budget diagnostics (LRU at the other policies' batches), all in the same random order; effective throughput under the
+  TPOT cap picks the best measured in-budget candidate whose median TPOT ≤ LRU's.
+- Two checks reported separately: GPU = simulator (LRU / pool exact, EMA ±2 per request and layer, plus per-request totals) and
+  equal misses vs LRU at the same batch and requests (264 and 256 steps). If equal misses do not hold, the page says the tuning
+  equal-miss capacity did not transfer to this load.
+- Pool's discrete saving in D2: 4176 / 4608 = −9.375 % (the G1 interpolated ~11 % was the trigger, reported separately).
+- LRU curves: B96 at 16–40 and B128 at 24 / 28 / 32, for the prediction only.
+
+## Planned measurement (adjusted after G1, task "D2 的调整"; superseded where 8.9.4 differs)
 - LRU batch–throughput curve first: 8B, 16K prompts, batch 16, 20, 24, 28, 32, 36, 40, 5 rounds each (prediction of "one more
   sequence" before the policy runs).
 - Memory budgets M = LRU at 96 slots × {24, 28, 32, 36} sequences and at 128 slots × {24, 28, 32}; each policy at
