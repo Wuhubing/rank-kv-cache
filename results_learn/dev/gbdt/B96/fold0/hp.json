@@ -1,0 +1,27 @@
+{
+ "grid": [
+  {
+   "hp": {
+    "max_leaf_nodes": 31
+   },
+   "agreement": 0.4335569603922075,
+   "fit": {
+    "rows": 500000,
+    "seconds": 130.5
+   }
+  },
+  {
+   "hp": {
+    "max_leaf_nodes": 127
+   },
+   "agreement": 0.43233131208876274,
+   "fit": {
+    "rows": 500000,
+    "seconds": 203.6
+   }
+  }
+ ],
+ "chosen": {
+  "max_leaf_nodes": 31
+ }
+}

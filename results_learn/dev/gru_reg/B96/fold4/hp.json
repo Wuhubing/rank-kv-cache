@@ -1,0 +1,27 @@
+{
+ "grid": [
+  {
+   "hp": {
+    "hidden": 32
+   },
+   "agreement": 0.41679250981576565,
+   "fit": {
+    "rows": 133333,
+    "seconds": 29.9
+   }
+  },
+  {
+   "hp": {
+    "hidden": 64
+   },
+   "agreement": 0.41943521594684385,
+   "fit": {
+    "rows": 133333,
+    "seconds": 58.6
+   }
+  }
+ ],
+ "chosen": {
+  "hidden": 64
+ }
+}
