@@ -54,6 +54,13 @@
     96,
     96
    ]
+  },
+  "pool": {
+   "nominal_B": 116,
+   "slots_per_seq": 4176,
+   "misses": 829751,
+   "alloc": null,
+   "source": "results_v4/g1_cross_request_pool/8b/precompute.pkl (single-request pool, frozen P4 rule for B=128: allrank, alpha 0.5, beta 2.0; 14 dev documents, full length; grid step 4)"
   }
  },
  "lru_slots_per_seq": 4608

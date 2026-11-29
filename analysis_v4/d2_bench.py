@@ -66,6 +66,9 @@ def main():
         cfgs = {"lru": dict(pol="lru", budgets=[TB] * L, slots=L * TB),
                 "ema": dict(pol="ema", budgets=[ema_b] * L, slots=L * ema_b),
                 "alloc_ema": dict(pol="ema", budgets=list(alloc), slots=sum(alloc))}
+        if "pool" in sl["B_pi"]:     # G1 >= 10 % rule: only in the slots file of B = 128
+            pb = sl["B_pi"]["pool"]["nominal_B"]
+            cfgs["pool"] = dict(pol="pool", budgets=[pb] * L, slots=L * pb)
         for c in cfgs.values():
             c["R"] = int(M // (c["slots"] * PAGE))
     split, tok, model, prompts = load_prompts(a.split, "all", 35)
@@ -82,17 +85,34 @@ def main():
     def batch_prompts(R):
         return [reqs[i % len(reqs)][1] for i in range(R)]
 
+    p4 = json.loads(Path("splits/heldout_frozen_v3.json").read_text())["models"]["8b"]["budgets"][str(TB)]["p4"]["kw"]
+
     def one(name, steps=a.steps, record=False):
         c = cfgs[name]
-        return gb2.run(model, batch_prompts(c["R"]), c["pol"], steps, c["budgets"],
-                       alpha=alpha if c["pol"] == "ema" else 0.0, warmup=a.warmup, record_scores=record,
-                       policy_impl=a.policy_impl)
+        al = alpha if c["pol"] == "ema" else (p4["alpha"] if c["pol"] == "pool" else 0.0)
+        return gb2.run(model, batch_prompts(c["R"]), c["pol"], steps, c["budgets"], alpha=al, warmup=a.warmup,
+                       record_scores=record, policy_impl=a.policy_impl, pool_beta=p4["beta"])
 
     prep, checks = {}, {}
     for name, c in cfgs.items():
-        res = one(name, record=(c["pol"] == "ema"))
+        res = one(name, record=(c["pol"] in ("ema", "pool")))
         bad, maxdiff = 0, 0
-        for r in range(c["R"]):
+        if c["pol"] == "pool":
+            from analysis_v3 import c4_alloc as c4
+            Tn = len(res["scores"])
+            for r in range(c["R"]):
+                pm = max(len(res["scores"][t][l][r]) for t in range(Tn) for l in range(L))
+                S = np.full((Tn, L, pm), np.nan, np.float32)
+                for t in range(Tn):
+                    for l in range(L):
+                        row = res["scores"][t][l][r]
+                        S[t, l, :len(row)] = row
+                ref, _ = c4.pool_run(res["ranks"][:, r], S, c["slots"], "ema", alpha=p4["alpha"], signal="allrank",
+                                     beta=p4["beta"])
+                d = abs(int(res["misses"][r].sum()) - ref)
+                maxdiff = max(maxdiff, d)
+                bad += d > 0
+        for r in range(c["R"] if c["pol"] != "pool" else 0):
             for l in range(L):
                 R_ = res["ranks"][:, r, l]
                 if c["pol"] == "lru":
