@@ -4,9 +4,11 @@
 # Every 10 minutes: look for a card (not card 2) with NO compute process; log one line to results_v4/gpu_queue.log.
 # Order (8.1 #3): D3 -> B5 -> D4 -> D2 -> C2 -> C1b -> hand over to rkv-pr10 (GPU_TURN) -> C3 -> G5. Done items are recorded
 # in results_v4/gpu_queue.done (one per line); the queue resumes from the first item not in it.
-# Collection items (D3 collection) need a clean card only; timing items also need a host 1-minute load < 4. For timing items,
-# processes of weibing's own CPU sessions wb-rkv-learn-* / wb-rkv-short-* may be SIGSTOPped for the run and are SIGCONTed
-# afterwards (trap on exit); nothing of any other user is ever touched. If the load is still >= 4 after pausing, keep waiting.
+# Every item needs a clean card (no other process; card 2 never used); one card at a time. Section 8.8 (2026-11-29): the
+# host-load < 4 condition for timing items is dropped. For timing items the processes of weibing's own CPU sessions
+# wb-rkv-learn-* / wb-rkv-short-* are SIGSTOPped for the run and SIGCONTed afterwards (trap on exit); nothing of any other user
+# is ever touched. Each run records load and the top other-user CPU processes (e_bench.gpu_state: cpu_contended, top_other_cpu);
+# the item start / end lines here record them too. Results under CPU contention are reported as conservative, not "clean".
 # Item start / end lines go to results_v4/gpu_queue_status.log (mirrored into STATUS.md from the mini).
 # Stops at 2026-12-10T00:00Z; items not done by then are written up as "not done: no clean card before the deadline".
 set -u
@@ -54,6 +56,7 @@ pause_own() {
 trap 'resume_own; log "queue exit"; exit' EXIT INT TERM HUP
 
 load1() { cut -d' ' -f1 /proc/loadavg; }
+top_others() { ps -eo user:32,pcpu --sort=-pcpu --no-headers | awk '$1 != "weibing"' | head -3 | awk '{printf "%s:%s%% ", $1, $2}'; }
 card_procs() {   # "idx:count" for every card
   local map; map=$(nvidia-smi --query-gpu=index,uuid --format=csv,noheader)
   local apps; apps=$(nvidia-smi --query-compute-apps=gpu_uuid,pid --format=csv,noheader)
@@ -89,6 +92,7 @@ run_item() {   # $1 item, $2 card
 }
 
 log "queue start; items: $ITEMS; done so far: $(tr '\n' ' ' < $DONE)"
+log "rules: section 8.8 (2026-11-29) - timing items no longer require host load < 4; clean card, not card 2, one card at a time, own CPU jobs paused; per-run cpu_contended and top other-user CPU recorded"
 while true; do
   [ $(date +%s) -ge $DEADLINE ] && { log "deadline reached; not done: $(for i in $ITEMS; do grep -qx $i $DONE || echo -n "$i "; done)"; st "DEADLINE"; break; }
   it=$(next_item)
@@ -103,16 +107,14 @@ while true; do
   fi
   cp=$(card_procs | tr '\n' ' '); L=$(load1); c=$(clean_card)
   if [ -z "$c" ]; then log "procs[$cp] load=$L next=$it decision=wait (no clean card)"; sleep 600; continue; fi
-  if is_timing $it; then
-    if awk "BEGIN{exit !($L >= 4)}"; then
-      pause_own; sleep 90; L=$(load1)
-      if awk "BEGIN{exit !($L >= 4)}"; then resume_own; log "procs[$cp] load=$L next=$it card=$c decision=wait (load >= 4 after pausing own jobs)"; sleep 600; continue; fi
-    fi
+  if is_timing $it; then   # section 8.8: no host-load condition; pause our own CPU jobs for the run
+    pause_own; sleep 30; L=$(load1)
   fi
   log "procs[$cp] load=$L next=$it card=$c decision=run"
-  st "$it start card=$c uuid=$(nvidia-smi -i $c --query-gpu=uuid --format=csv,noheader) load=$L"
+  st "$it start card=$c uuid=$(nvidia-smi -i $c --query-gpu=uuid --format=csv,noheader) load=$L cpu_contended=$(awk "BEGIN{print ($L >= 4) ? \"true\" : \"false\"}") top_other_cpu=[$(top_others)]"
   run_item $it $c; rc=$?
   resume_own
-  st "$it end rc=$rc"
+  L=$(load1)
+  st "$it end rc=$rc load=$L cpu_contended=$(awk "BEGIN{print ($L >= 4) ? \"true\" : \"false\"}") top_other_cpu=[$(top_others)]"
   [ $rc -eq 0 ] && echo $it >> $DONE || { log "$it failed rc=$rc; will retry at next check"; sleep 600; }
 done

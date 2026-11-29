@@ -161,7 +161,8 @@ def main():
                                                  decode_warmup=res["peak_decode_warmup"],
                                                  decode_steady=res["peak_decode_steady"]),
                                  host_bytes=res["host_bytes"], waited_s=waited, attempt=attempt,
-                                 before=before, after=after))
+                                 before=before, after=after,
+                                 cpu_contended=bool(before["cpu_contended"] or after["cpu_contended"])))
                 print(f"round {rnd} {name} R={R} median {runs[-1]['median_ms']:.1f} ms {runs[-1]['tokens_per_s']:.1f} tok/s "
                       f"others {before['other_pids']} {after['other_pids']}", flush=True)
                 del res

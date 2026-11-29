@@ -130,3 +130,11 @@ def test_claims_numbers_match_the_main_table_csv():
     """Section 8.3 #1: the main-table numbers quoted in CLAIMS.md and A1.md are the CSV's (generated blocks up to date)."""
     from analysis_v4 import claims_numbers
     assert claims_numbers.main(["--check"]) == 0
+
+
+def test_top_other_cpu_excludes_me_and_has_no_command_lines():
+    from analysis_v3.e_bench import top_other_cpu
+    rows = top_other_cpu(n=5, me="nobody-such-user")
+    assert all(set(r) == {"user", "pcpu"} for r in rows)
+    import getpass
+    assert all(r["user"] != getpass.getuser() for r in top_other_cpu(n=5))

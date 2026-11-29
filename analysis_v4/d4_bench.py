@@ -100,7 +100,8 @@ def main():
                                  median_ms=float(np.median(lat[a.warmup:]) * 1e3),
                                  ranks_equal_prep=bool(np.array_equal(res["ranks"], prep["ranks"])),
                                  tokens_equal_prep=res["gen"] == prep["gen"], interferer_pid=proc.pid,
-                                 interferer_alive=proc.poll() is None, before=before, after=after))
+                                 interferer_alive=proc.poll() is None, before=before, after=after,
+                                 cpu_contended=bool(before["cpu_contended"] or after["cpu_contended"])))
                 print(f"round {rnd} level {name} {pol} median {runs[-1]['median_ms']:.1f} ms "
                       f"{runs[-1]['tokens_per_s']:.1f} tok/s others {before['other_pids']} {after['other_pids']}",
                       flush=True)

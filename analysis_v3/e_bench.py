@@ -32,6 +32,24 @@ import numpy as np
 from analysis_v2.s7_bench import cut, frozen, load_prompts
 
 
+def top_other_cpu(n=3, me=None):
+    """evidence-v4 section 8.8: the n processes of *other* users with the highest %CPU (user name and %CPU only, no command line)."""
+    import getpass
+    me = me or getpass.getuser()
+    out = subprocess.run(["ps", "-eo", "user:32,pcpu", "--sort=-pcpu", "--no-headers"], capture_output=True, text=True).stdout
+    rows = []
+    for line in out.splitlines():
+        parts = line.split()
+        if len(parts) == 2 and parts[0] != me:
+            try:
+                rows.append(dict(user=parts[0], pcpu=float(parts[1])))
+            except ValueError:
+                continue
+        if len(rows) >= n:
+            break
+    return rows
+
+
 def gpu_state():
     dev = os.environ.get("CUDA_VISIBLE_DEVICES", "0")
     q = subprocess.run(["nvidia-smi", "-i", dev, "--query-gpu=index,uuid,temperature.gpu,clocks.sm,clocks.mem,power.draw",
@@ -40,8 +58,10 @@ def gpu_state():
                           capture_output=True, text=True).stdout.strip()
     idx, uuid, temp, sm, mem, pw = [x.strip() for x in q.split(",")]
     pids = [int(l.split(",")[0]) for l in apps.splitlines() if l.strip()]
+    load = os.getloadavg()[0]
     return dict(index=idx, uuid=uuid, temp_c=float(temp), sm_mhz=float(sm), mem_mhz=float(mem), power_w=float(pw),
-                loadavg1=os.getloadavg()[0], other_pids=[p for p in pids if p != os.getpid()],
+                loadavg1=load, other_pids=[p for p in pids if p != os.getpid()],
+                top_other_cpu=top_other_cpu(), cpu_contended=load >= 4,     # section 8.8 (2026-11-29)
                 time=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()))
 
 
@@ -154,7 +174,8 @@ def main():
                                                      migration=res.get("peak_migration"), decode_start=res["mem_start"],
                                                      decode_warmup=res["peak_decode_warmup"],
                                                      decode_steady=res["peak_decode_steady"]),
-                                     waited_s=waited, attempt=attempt, before=before, after=after))
+                                     waited_s=waited, attempt=attempt, before=before, after=after,
+                                     cpu_contended=bool(before["cpu_contended"] or after["cpu_contended"])))
                     print(f"R={R} round={rnd} {pol} delay={delay} median {runs[-1]['median_ms']:.1f} ms "
                           f"{runs[-1]['tokens_per_s']:.1f} tok/s misses {runs[-1]['misses']} load {before['loadavg1']:.1f} "
                           f"others {before['other_pids']} {after['other_pids']}", flush=True)
