@@ -1,0 +1,121 @@
+{
+ "B": 96,
+ "K": 64,
+ "n_docs": 14,
+ "docs": [
+  "gov_report/0708332f2b27ef8843c261a207213212e80322ad79286259",
+  "gov_report/217e94f10e4c8ed084bf7e22681c4bbd75d5aa35d3480edd",
+  "gov_report/2ffa8e41905ff69637e32b478476fd68758395f1ac7d3dcd",
+  "gov_report/37467ea4bcf78ffd3bd34e630bc61477f73142fa0dce8cd5",
+  "gov_report/41203c9bcb9e82d6bfa289c0641ca1ef08073d52ceeec7f5",
+  "gov_report/5ff322b828f3adf54570798244cb178e360f53f0d6bbaf80",
+  "gov_report/6d5ca6fc8b8c5d3fedeec78b574fa9f418e57fec837cff3a",
+  "gov_report/8ea6dbec3f301d7d0fc538441e0a776832f777a928c44666",
+  "gov_report/cbdd4b937972c65f6d9de2ef403bbacbc169a5155ecef22a",
+  "gov_report/f205ea85a60f0353bd98268ae9f5f6ae702788629c9061be",
+  "qmsum/4629a555e4748fcf19fce224d09b3c75040d4c1fa89c0bfb",
+  "qmsum/975d4e997974135de214468ed968e79573563f68e352716a",
+  "qmsum/cb5b1672ca426597251b6def8cbab8ec5249c9662a0c9888",
+  "qmsum/fb7891826fb3f47e3750d45365e8c0c97e23613752335cc0"
+ ],
+ "steps": {
+  "gov_report/0708332f2b27ef8843c261a207213212e80322ad79286259": 950,
+  "gov_report/217e94f10e4c8ed084bf7e22681c4bbd75d5aa35d3480edd": 837,
+  "gov_report/2ffa8e41905ff69637e32b478476fd68758395f1ac7d3dcd": 498,
+  "gov_report/37467ea4bcf78ffd3bd34e630bc61477f73142fa0dce8cd5": 814,
+  "gov_report/41203c9bcb9e82d6bfa289c0641ca1ef08073d52ceeec7f5": 803,
+  "gov_report/5ff322b828f3adf54570798244cb178e360f53f0d6bbaf80": 677,
+  "gov_report/6d5ca6fc8b8c5d3fedeec78b574fa9f418e57fec837cff3a": 939,
+  "gov_report/8ea6dbec3f301d7d0fc538441e0a776832f777a928c44666": 594,
+  "gov_report/cbdd4b937972c65f6d9de2ef403bbacbc169a5155ecef22a": 753,
+  "gov_report/f205ea85a60f0353bd98268ae9f5f6ae702788629c9061be": 902,
+  "qmsum/4629a555e4748fcf19fce224d09b3c75040d4c1fa89c0bfb": 612,
+  "qmsum/975d4e997974135de214468ed968e79573563f68e352716a": 724,
+  "qmsum/cb5b1672ca426597251b6def8cbab8ec5249c9662a0c9888": 904,
+  "qmsum/fb7891826fb3f47e3750d45365e8c0c97e23613752335cc0": 768
+ },
+ "accesses": 19308800,
+ "lru": {
+  "misses": 1165712,
+  "miss_rate": 0.060372058336095456
+ },
+ "belady": {
+  "misses": 746734,
+  "miss_rate": 0.03867324743122307
+ },
+ "ema_lodo": {
+  "G": 0.278520590579935,
+  "G_lo": 0.2740900170637114,
+  "G_hi": 0.2826770050047381,
+  "misses": 1049018,
+  "miss_rate": 0.05432849270798807,
+  "docs_better_than_lru": 14
+ },
+ "lodo_chosen": {
+  "gov_report/0708332f2b27ef8843c261a207213212e80322ad79286259": "ema:0.5",
+  "gov_report/217e94f10e4c8ed084bf7e22681c4bbd75d5aa35d3480edd": "ema:0.5",
+  "gov_report/2ffa8e41905ff69637e32b478476fd68758395f1ac7d3dcd": "ema:0.5",
+  "gov_report/37467ea4bcf78ffd3bd34e630bc61477f73142fa0dce8cd5": "ema:0.5",
+  "gov_report/41203c9bcb9e82d6bfa289c0641ca1ef08073d52ceeec7f5": "ema:0.5",
+  "gov_report/5ff322b828f3adf54570798244cb178e360f53f0d6bbaf80": "ema:0.5",
+  "gov_report/6d5ca6fc8b8c5d3fedeec78b574fa9f418e57fec837cff3a": "ema:0.5",
+  "gov_report/8ea6dbec3f301d7d0fc538441e0a776832f777a928c44666": "ema:0.5",
+  "gov_report/cbdd4b937972c65f6d9de2ef403bbacbc169a5155ecef22a": "ema:0.5",
+  "gov_report/f205ea85a60f0353bd98268ae9f5f6ae702788629c9061be": "ema:0.5",
+  "qmsum/4629a555e4748fcf19fce224d09b3c75040d4c1fa89c0bfb": "ema:0.5",
+  "qmsum/975d4e997974135de214468ed968e79573563f68e352716a": "ema:0.5",
+  "qmsum/cb5b1672ca426597251b6def8cbab8ec5249c9662a0c9888": "ema:0.5",
+  "qmsum/fb7891826fb3f47e3750d45365e8c0c97e23613752335cc0": "ema:0.5"
+ },
+ "ema_fixed": {
+  "ema:0.3": {
+   "G": 0.2693745256314174,
+   "G_lo": 0.2645232714980326,
+   "G_hi": 0.2742088071247989,
+   "misses": 1052850,
+   "miss_rate": 0.05452695144182963,
+   "docs_better_than_lru": 14
+  },
+  "ema:0.5": {
+   "G": 0.278520590579935,
+   "G_lo": 0.2740900170637114,
+   "G_hi": 0.2826770050047381,
+   "misses": 1049018,
+   "miss_rate": 0.05432849270798807,
+   "docs_better_than_lru": 14
+  },
+  "ema:0.7": {
+   "G": 0.2674698910205309,
+   "G_lo": 0.2638836601594851,
+   "G_hi": 0.2707918908552897,
+   "misses": 1053648,
+   "miss_rate": 0.05456827974809413,
+   "docs_better_than_lru": 14
+  },
+  "ema:0.9": {
+   "G": 0.19548043095341522,
+   "G_lo": 0.19060318318227137,
+   "G_hi": 0.20056298715469845,
+   "misses": 1083810,
+   "miss_rate": 0.05613036542923434,
+   "docs_better_than_lru": 14
+  }
+ },
+ "reference": {
+  "G": 0.279,
+  "source": "README \u00a76/\u00a78, docs/STATUS_REPORT.md \u00a79.4, docs/results/longctx_dev/summary.csv"
+ },
+ "wall_seconds": 35.79832410812378,
+ "primary": {
+  "config": "ema:0.5",
+  "G": 0.278520590579935,
+  "G_lo": 0.2740900170637114,
+  "G_hi": 0.2826770050047381,
+  "misses": 1049018,
+  "miss_rate": 0.05432849270798807,
+  "docs_better_than_lru": 14
+ },
+ "diff_vs_reference": -0.0004794094200650245,
+ "within_tolerance_0.01": true,
+ "lodo_diff_vs_reference": -0.0004794094200650245
+}
