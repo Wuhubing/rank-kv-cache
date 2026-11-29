@@ -1,4 +1,4 @@
-WAITING-GPU: B5 (queue wb-rkv-v4-queue, deadline 2026-12-10T00:00Z)
+RUNNING: B5 (GPU queue, card 0, CPU-contended per §8.8)
 - 2026-11-29T00:56:53Z 任务书放好，等待启动。
 - 2026-11-29T00:58Z 建分支 evidence-v4（090c793），mini worktree .claude/worktrees/v4，wulab2 /data/weibing/projects/rkv-v4（data、.venv 链到 rank-kv-cache）。
 - 2026-11-29T01:00Z A1 核对通过：8B B=96 LRU 1,511,135、Bélády 982,501、访问 32,997,888（analysis_v4.replay 重放与 results_v2/ext/8b_dev 一致）。
@@ -33,3 +33,5 @@ WAITING-GPU: B5 (queue wb-rkv-v4-queue, deadline 2026-12-10T00:00Z)
 - 2026-11-29T12:18:49Z 队列轮到 B5：暂停自己的 wb-rkv-learn/short 进程 90 s 后负载仍 33.3 ≥ 4，已恢复（SIGCONT），继续等。D3 回放（CPU，6 进程）启动。
 - 2026-11-29T12:33:16Z D3 完成（回放 CPU 6 进程，约 12 分钟）：真实注意力选页时，用真实注意力换出比 LRU 少 9.9% 重复未命中（B=96，G 0.309，14/14），反向对照（换出用 Quest 分数）−11.6%（G −0.36，0/14）；预期在两个方向上都成立。LRU 未命中率 19.3%（Quest 下 6.0%），EMA 的 LODO α=0。docs/v4/D3.md。
 - 2026-11-29T15:33:59Z 队列检查（12:30–15:33Z）：卡 0、1、3 时常空闲，但暂停自己的进程后负载仍 28–39 ≥ 4，B5 继续等。
+- 2026-11-29T18:27:33Z 按 §8.8 修改：计时类项去掉"整机负载 < 4"条件（卡干净、不用卡 2、一次一张卡、暂停自己的 CPU 任务不变）；e_bench.gpu_state 每个 run 前后记录负载、占 CPU 最多的他人进程（用户名 + %CPU）和 cpu_contended（D2/D4/C1b 同样）；队列重启，gpu_queue.log 已写明规则更改。
+- 2026-11-29T18:28:04Z B5 开始：卡 0（GPU-a74391df-5c27-152f-d0c0-6b86f8ea07d3），卡上无他人进程；负载 24.2，cpu_contended=true，他人 CPU 最多：joshhan 2048%。结果将标为"计时时 GPU 独占、CPU 负载约 24，计时偏保守"，不称清洁运行。第一步是在卡上跑 CUDA 测试。
