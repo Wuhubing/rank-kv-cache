@@ -315,7 +315,7 @@ class BTier2:
 
 class BatchBench2:
     def __init__(s, policy, budgets, alpha, K, nxt=None, timing=False, delay_ns_per_byte=0.0, record_scores=False,
-                 overlap=False, policy_impl="v1", policy_warps=None):
+                 overlap=False, policy_impl="v2", policy_warps=None):
         if policy_impl not in ("v1", "v2"):
             raise ValueError(f"policy_impl must be v1 or v2, got {policy_impl!r}")
         s.policy, s.budgets, s.alpha, s.K, s.timing = policy, budgets, alpha, K, timing
