@@ -70,6 +70,8 @@ def main():
     ap.add_argument("--warmup", type=int, default=8)
     ap.add_argument("--tokens", type=int, default=16384)
     ap.add_argument("--policy-impl", choices=["v1", "v2"], default="v2")
+    ap.add_argument("--p4-model", choices=["06b", "8b"], default="8b",
+                    help="model key of the frozen P4 parameters in splits/heldout_frozen_v3.json (run-4090: 06b for Qwen3-0.6B)")
     ap.add_argument("--wait-clean", action="store_true")
     ap.add_argument("--wait-max", type=int, default=1800)
     ap.add_argument("--retries", type=int, default=2)
@@ -85,7 +87,7 @@ def main():
     alpha_f, _ = frozen(a.frozen)
     alpha = alpha_f[TB]
     assert abs(alpha - sl["alpha"]) < 1e-12
-    p4 = json.loads(Path("splits/heldout_frozen_v3.json").read_text())["models"]["8b"]["budgets"][str(TB)]["p4"]["kw"]
+    p4 = json.loads(Path("splits/heldout_frozen_v3.json").read_text())["models"][a.p4_model]["budgets"][str(TB)]["p4"]["kw"]
     pol = {"lru": dict(pol="lru", budgets=[TB] * L)}
     if not a.lru_curve:
         pol["ema"] = dict(pol="ema", budgets=[sl["B_pi"]["ema"]["nominal_B"]] * L)
