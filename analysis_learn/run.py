@@ -172,7 +172,8 @@ def ablate_job(a):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("cmd", choices=["fold", "ablate"])
+    ap.add_argument("cmd", choices=["fold", "ablate", "importance", "cheapfit"],
+                    help="importance / cheapfit: analysis_learn.cheap (L5), run through this module so the queue counts them")
     ap.add_argument("--data", required=True)
     ap.add_argument("--cache", required=True)
     ap.add_argument("--out", required=True)
@@ -183,7 +184,12 @@ def main():
     ap.add_argument("--groups", nargs="+", default=list(ALL))
     ap.add_argument("--h", type=int, default=F.H)
     ap.add_argument("--tag", default="")
+    ap.add_argument("--k", type=int, default=8)
+    ap.add_argument("--kind", choices=["lin", "mlp"], default="lin")
     a = ap.parse_args()
+    if a.cmd in ("importance", "cheapfit"):
+        from analysis_learn import cheap
+        return (cheap.importance if a.cmd == "importance" else cheap.fit)(a)
     (fold_job if a.cmd == "fold" else ablate_job)(a)
 
 
