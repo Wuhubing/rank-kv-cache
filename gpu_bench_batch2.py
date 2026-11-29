@@ -109,7 +109,7 @@ def _policy_b(sc_ptr, sc_stride, rk_ptr, pos_ptr, slot_ptr, slot_stride, last_pt
     tl.store(hit2 + i, hit_f, mask=vi)
     tl.store(last2 + i, last_f.to(tl.int64), mask=vi)
     if POL == 1:
-        zr = (tl.load(sc_ptr + rk) - kth) / den
+        zr = (scr - kth) / den
         mv = m2 & miss[:, None]
         isv = tl.sum(mv.to(tl.int32), 0) > 0
         ema_f = tl.where(isv, tl.sum(tl.where(mv, zr[:, None], 0.0), 0), ema)
@@ -150,7 +150,11 @@ def _policy_v2(sc_ptr, sc_stride, rk_ptr, pos_ptr, slot_ptr, slot_stride, last_p
       * the slot-table update of _slotup_b (evicted pages -> -1, selected pages -> their slot) is done at the end of
         the same program: request r only touches row r, evicted pages are never selected pages, and the update
         depends on reductions over all loads of the row, so no other ordering is needed;
-      * Belady's next-use row is read through a stride instead of a contiguous copy.
+      * Belady's next-use row is read through a stride instead of a contiguous copy, and next uses are int32
+        (they are step indices);
+      * EMA: the scores of the selected pages are loaded once, first; top and kth (the scores of ranked[0] and
+        ranked[K-1]) are their max and min, which are the same float32 values because ranked is sorted by
+        descending score. This removes two dependent scalar loads.
     """
     r = tl.program_id(0)
     sc_ptr += r * sc_stride
@@ -162,6 +166,13 @@ def _policy_v2(sc_ptr, sc_stride, rk_ptr, pos_ptr, slot_ptr, slot_stride, last_p
     vi = i < B
     k = tl.arange(0, KK)
     rk = tl.load(rk_ptr + k).to(tl.int32)
+    if POL == 1:
+        # scores of the selected pages, loaded first so their latency overlaps the rest; ranked is sorted by
+        # descending score, so its first and last scores (_policy_b's top and kth) are the max and min of these
+        scr = tl.load(sc_ptr + rk)
+        top = tl.max(scr, 0)
+        kth = tl.min(scr, 0)
+        den = top - kth + 1e-6
     pos = tl.load(pos_ptr + off + i, mask=vi, other=-1).to(tl.int32)
     occ = pos >= 0
     pg = tl.where(occ, pos, 0)
@@ -173,15 +184,12 @@ def _policy_v2(sc_ptr, sc_stride, rk_ptr, pos_ptr, slot_ptr, slot_stride, last_p
     m_hit = (hs[:, None] == i[None, :]) & ishit[:, None]                      # [KK, BB]
     sel = tl.max(m_hit.to(tl.int32), 0) > 0
     if POL == 1:
-        top = tl.load(sc_ptr + tl.load(rk_ptr))
-        kth = tl.load(sc_ptr + tl.load(rk_ptr + KK - 1))
-        den = top - kth + 1e-6
         ema = tl.load(ema_ptr + off + i, mask=vi, other=0.0)
         z = (tl.load(sc_ptr + pg, mask=vi & occ, other=0.0) - kth) / den
         ema = tl.where(occ, alpha * ema + (1 - alpha) * z, ema)
         prim = ema
     elif POL == 2:
-        nx = tl.load(nx_ptr + off + i, mask=vi, other=0)
+        nx = tl.load(nx_ptr + off + i, mask=vi, other=0).to(tl.int32)
         prim = -(nx.to(tl.float32))
     else:
         prim = tl.zeros([BB], dtype=tl.float32)
@@ -212,9 +220,9 @@ def _policy_v2(sc_ptr, sc_stride, rk_ptr, pos_ptr, slot_ptr, slot_stride, last_p
         ema_f = tl.where(isv, tl.sum(tl.where(mv, zr[:, None], 0.0), 0), ema)
         tl.store(ema2 + off + i, ema_f, mask=vi)
     if POL == 2:
-        nr = tl.load(nxrow_ptr + k)
+        nr = tl.load(nxrow_ptr + k).to(tl.int32)
         nx_f = tl.where(touched, tl.sum(tl.where(m2, nr[:, None], 0), 0), nx)
-        tl.store(nx2 + off + i, nx_f, mask=vi)
+        tl.store(nx2 + off + i, nx_f.to(tl.int64), mask=vi)
     oldp = tl.where(miss & (old >= 0), old, pmax)
     tl.store(src_ptr + r * KK + k, tl.where(miss, rk, -1))
     tl.store(dst_ptr + r * KK + k, tgt)
