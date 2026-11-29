@@ -9,3 +9,4 @@ WAITING-GPU: B5
 - 2026-11-29T01:41Z 第 2 阶段开始。所有卡（0、1、3；卡 2 不用）都有他人进程，整机负载 24（要求 < 4）。B5 开始计等待；每 30 分钟查一次（mini 后台轮询）。
 - 2026-11-29T01:45Z D2 第 1 步（CPU，8B 调参记录）：EMA 需每层 92 槽位（3312/序列），分配 + EMA 3240/序列（LRU 3456）；96 槽位重算分配与冻结分配一致。
 - 2026-11-29T01:49Z 第 2 阶段代码提交：C2 fullgpu 模式 + 测试、C1b、D2、D3 选择器 + 测试、D4（bb694bd）。
+- 2026-11-29T02:05Z 按任务书"B5 追加"：origin/perf/policy-kernel（PR #12）已合并进 evidence-v4（b2c58c8；gpu_bench_batch2.py 冲突两边都保留：v2 kernel + C2 fullgpu），未向 perf/policy-kernel 推送；CPU 测试 607 passed。B5 运行脚本 runs/run_b5.sh（v1/v2 交替；计时 8B b16/12K b32、0.6B b32；吞吐 0.6B b16/32、8B b16），GPU 测试在卡上第一步跑。仍在等卡。
