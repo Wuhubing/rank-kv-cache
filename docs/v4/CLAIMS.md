@@ -97,6 +97,8 @@ the v2 kernel of PR #12 awaits B5 on a clean card).
 | G4 | Host reads dominate PCIe traffic per token; the EMA cuts them by ~10 % | measurement (existing runs) | LRU 6.5–10.6 MiB read vs 112 / 144 KiB written per token; EMA 0.87–0.91×, allocation + EMA 0.80–0.87× | `docs/v4/g4_bytes_per_token.md`, `results_v4/g4_bytes_per_token/`@8367567 | `python -m analysis_v4.g4_bytes` |
 | D2-1 | Slots needed by the 8B policies to match LRU's misses | tuning-stage analysis | 96: EMA 92/layer (−4.2 %), allocation + EMA −6.25 %; 128: EMA 121 (−5.5 %), allocation + EMA −11.8 %, pool 116 (−9.4 %) | `docs/v4/d2_memory_batch.md`, `results_v4/d2_memory_batch/slots/`@8367567 | `python -m analysis_v4.d2_slots data/8b_dev --target-b {96,128}` |
 
+| C4f | The online ghost-list reallocator (dev only) had a capacity error; fixed, it reaches 78 % of the offline allocation's gain at B = 96 on both models (was 79 %) and 59 % / 57 % at B = 128 (was 59 % / 56 %); no held-out result used it | tuning-stage analysis (post hoc fix) | overflow in 676 / 421 of 1 008 runs, ≤ 8 pages; ΔG ≤ 0.002 | `docs/v4/c4_online_fix.md`, `results_v4/c4_online_fix/` | `python -m analysis_v4.c4_alloc_fixed replay ...`; `python -m analysis_v3.c4_alloc summarize` |
+
 Not yet measured (GPU queue, deadline 2026-12-10T00:00Z): D3, B5, D4, D2 steps 2–4, C2, C1b, C3, G5 (pages state what is prepared).
 
 ## Not claimed
