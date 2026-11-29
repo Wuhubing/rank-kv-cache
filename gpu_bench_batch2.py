@@ -23,6 +23,10 @@ Slow tier (E5, simulation): delay_ns_per_byte > 0 adds a GPU spin on the side st
 (missed bytes of the layer) x delay_ns_per_byte, read on the GPU (no sync). The effective bandwidth is then
 1 / (1/bw_link + delay) and is reported as simulated.
 Keys and tie-breaking as kvpolicy.py: (prim, last, hit, -page).
+"pool" (evidence-v4 D2 / G1): one slot pool per request shared by all layers (total = sum of the per-layer budgets), the
+frozen P4 rule of analysis_v3.c4_alloc.pool_run: evict the smallest (v + beta * m_layer, last use u = t*L + l, layer, page),
+v = EMA (alpha) of the page's percentile score within its layer, m_layer = running miss rate. Written in torch (float64 keys, so
+the decisions equal the replay exactly); slower than the fused kernels of the other policies (not tuned).
 "fullgpu" (evidence-v4 C2): every page stays on the GPU (no host tier, no policy, no fetch, no write-back); the
 selection (Quest scores + top-K) and attention over the K selected pages + the tail are the same code as the offloaded
 policies, so ranks and tokens are identical; it measures what offloading itself costs. Misses are 0.
@@ -41,7 +45,7 @@ from transformers import AttentionInterface
 from gpu_bench import LenCache, _HostPtr
 
 PS = 16
-POLS = {"lru": 0, "ema": 1, "belady": 2, "nofetch": 0, "allmiss": 0, "fullgpu": 0}
+POLS = {"lru": 0, "ema": 1, "belady": 2, "nofetch": 0, "allmiss": 0, "fullgpu": 0, "pool": 0}
 
 
 @triton.jit
@@ -305,7 +309,7 @@ class BTier2:
                 s.vh = torch.empty_like(s.kh).pin_memory()
             s.lo = torch.zeros((R, kvh, pmax, dim), dtype=torch.float32, device=dev)
             s.hi = torch.zeros_like(s.lo)
-            nslot = R * pmax if full else R * B
+            nslot = R * pmax if full else (0 if policy == "pool" else R * B)   # pool: shared storage, set by run()
             s.sk = torch.zeros((nslot, kvh, PS, dim), dtype=dtype, device=dev)   # zeros: "nofetch" reads them
             s.sv = torch.zeros_like(s.sk)
         z = lambda dt, v: torch.full((R, B), v, dtype=dt, device=dev)  # noqa: E731
@@ -328,6 +332,7 @@ class BatchBench2:
             raise ValueError(f"policy_impl must be v1 or v2, got {policy_impl!r}")
         s.policy, s.budgets, s.alpha, s.K, s.timing = policy, budgets, alpha, K, timing
         s.policy_impl = policy_impl
+        s.pool, s.pool_beta = None, 0.5
         s.policy_warps = policy_warps
         s.nxt = nxt
         s.tiers, s.step, s.rec, s.evs = {}, 0, None, []
@@ -365,6 +370,73 @@ class BatchBench2:
             T.ema, T.ema2 = T.ema2, T.ema
         if pol == 2:
             T.nx, T.nx2 = T.nx2, T.nx
+
+    def pool_step(s, T, l, sc, ranked):
+        """The shared per-request pool (policy "pool"): updates the pool state, writes s.src (missed page or -1) and s.dst
+        (slot in the request's pool) for the gather, adds the misses to T.mgpu. Same rules and order as pool_run."""
+        P = s.pool
+        R, K = ranked.shape
+        L, tot = P["L"], P["total"]
+        a, beta = float(T.alpha), float(s.pool_beta)
+        u = s.step * L + l
+        n = sc.shape[1]
+        dev = sc.device
+        ar = torch.arange(R, device=dev)[:, None]
+        lay, pg, v, last = P["layer"], P["page"], P["v"], P["last"]
+        scd = sc.double()
+        srt = scd.sort(dim=1).values
+        # rule 3: every resident page of layer l, percentile signal, before eviction
+        occ_l = lay == l
+        sp = scd.gather(1, pg.clamp(0, n - 1))
+        lo = torch.searchsorted(srt, sp, right=False).double()
+        hi = torch.searchsorted(srt, sp, right=True).double()
+        x = (lo + 0.5 * (hi - lo - 1)) / (n - 1) if n > 1 else torch.ones_like(sp)
+        v.copy_(torch.where(occ_l, a * v + (1 - a) * x, v))
+        tab = P["table"][:, l]                                   # [R, pmax+1] view
+        ssel = tab.gather(1, ranked)
+        hit = ssel >= 0
+        miss = ~hit
+        nmiss = miss.sum(1)
+        # slot order: free slots (by index), then eviction candidates by key, then protected (hits of this layer)
+        prot = torch.zeros_like(occ_l)
+        prot.scatter_(1, ssel.clamp_min(0), hit)
+        group = torch.where(lay < 0, 0, torch.where(prot, 2, 1))
+        keyv = v + beta * P["m"].gather(1, lay.clamp_min(0))
+        order = torch.arange(tot, device=dev).expand(R, tot)
+        for key in (pg, lay, last, keyv):                         # least significant first, stable
+            k_ = torch.where(group == 1, key.to(torch.float64), torch.zeros_like(keyv)).gather(1, order)
+            order = order.gather(1, k_.sort(dim=1, stable=True).indices)
+        order = order.gather(1, group.gather(1, order).sort(dim=1, stable=True).indices)
+        take = order[:, :K]                                      # first nmiss[r] of these receive the missed pages
+        use = torch.arange(K, device=dev)[None, :] < nmiss[:, None]
+        # victims: occupied slots among the taken ones -> clear their table entries
+        vic = use & (lay.gather(1, take) >= 0)
+        vl, vp = lay.gather(1, take), pg.gather(1, take)
+        rr = ar.expand(R, K)
+        P["table"][rr[vic], vl[vic], vp[vic]] = -1
+        # missed pages, in ranked order, to the taken slots
+        mo = (~miss).to(torch.int8).sort(dim=1, stable=True).indices
+        mpages = ranked.gather(1, mo)
+        xs = None
+        if True:
+            spm = scd.gather(1, mpages)
+            lo2 = torch.searchsorted(srt, spm, right=False).double()
+            hi2 = torch.searchsorted(srt, spm, right=True).double()
+            xs = (lo2 + 0.5 * (hi2 - lo2 - 1)) / (n - 1) if n > 1 else torch.ones_like(spm)
+        sl = take[use]
+        rs = rr[use]
+        mp = mpages[use]
+        lay[rs, sl] = l
+        pg[rs, sl] = mp
+        v[rs, sl] = xs[use]
+        P["table"][rs, l, mp] = sl
+        # last use of every selected page
+        ssel2 = P["table"][:, l].gather(1, ranked)
+        last.scatter_(1, ssel2, torch.full_like(ssel2, u))
+        P["m"][:, l] = 0.99 * P["m"][:, l] + 0.01 * (nmiss.double() / K)
+        s.src.copy_(torch.where(use, mpages, -1).to(s.src.dtype))
+        s.dst.copy_(torch.where(use, take, 0).to(s.dst.dtype))
+        T.mgpu += nmiss
 
     def _policy_v1(s, T, l, sc, ranked, pol):
         """The kernels used for the part E results (followup-v3), kept for comparison and exactness tests."""
@@ -446,7 +518,10 @@ class BatchBench2:
             if s.timing:
                 s.evs.append((e0, e1, e2, e3, e4, e5, e4, e4, e4))
             return out.transpose(1, 2).contiguous(), None
-        s.policy_step(T, l, sc, ranked)
+        if T.policy == "pool":
+            s.pool_step(T, l, sc, ranked)
+        else:
+            s.policy_step(T, l, sc, ranked)
         e3 = s.ev()
         ready = torch.cuda.Event()
         ready.record(main)
@@ -484,7 +559,7 @@ class BatchBench2:
 
 @torch.inference_mode()
 def run(model, prompts, policy, steps, budgets, alpha=0.0, K=64, nxt=None, warmup=8, timing=False,
-        delay_ns_per_byte=0.0, record_scores=False, overlap=False, policy_impl="v2"):
+        delay_ns_per_byte=0.0, record_scores=False, overlap=False, policy_impl="v2", pool_beta=0.5):
     """Same interface and outputs as gpu_bench_batch.run, plus per-step miss counts (step_misses [steps]) and
     page-completion flags (page_step [steps]). Latency per step is wall time from the forward call to the token
     read-out (which synchronises). policy_impl: "v2" (default) or "v1", the kernel used for the part E results; both
@@ -498,6 +573,7 @@ def run(model, prompts, policy, steps, budgets, alpha=0.0, K=64, nxt=None, warmu
     if isinstance(budgets, int):
         budgets = [budgets] * L
     b = BatchBench2(policy, budgets, alpha, K, nxt, timing, delay_ns_per_byte, record_scores, overlap, policy_impl)
+    b.pool_beta = pool_beta
     name = "bench_batch2"
     orig = cfg._attn_implementation
     pmax = (N + steps + 2) // PS + 1
@@ -520,6 +596,22 @@ def run(model, prompts, policy, steps, budgets, alpha=0.0, K=64, nxt=None, warmu
                 kvh, _, dim = kf.shape
                 if r == 0:
                     b.tiers[l] = BTier2(R, kvh, dim, pmax, budgets[l], kf.dtype, policy, alpha)
+                    if policy == "pool":
+                        tot = int(sum(budgets))
+                        if b.pool is None:
+                            dv = "cuda"
+                            b.pool = dict(L=L, total=tot,
+                                          sk=torch.zeros((R * tot, kvh, PS, dim), dtype=kf.dtype, device=dv),
+                                          layer=torch.full((R, tot), -1, dtype=torch.long, device=dv),
+                                          page=torch.full((R, tot), -1, dtype=torch.long, device=dv),
+                                          v=torch.zeros((R, tot), dtype=torch.float64, device=dv),
+                                          last=torch.full((R, tot), -1, dtype=torch.long, device=dv),
+                                          table=torch.full((R, L, pmax + 1), -1, dtype=torch.long, device=dv),
+                                          m=torch.zeros((R, L), dtype=torch.float64, device=dv))
+                            b.pool["sv"] = torch.zeros_like(b.pool["sk"])
+                        Tn = b.tiers[l]
+                        Tn.sk, Tn.sv, Tn.B = b.pool["sk"], b.pool["sv"], tot
+                        Tn.slot = b.pool["table"][:, l]
                     b.tiers[l].tk = torch.empty((R, kvh, N % PS, dim), dtype=kf.dtype, device="cuda")
                     b.tiers[l].tv = torch.empty_like(b.tiers[l].tk)
                 T = b.tiers[l]
