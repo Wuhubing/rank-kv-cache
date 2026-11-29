@@ -23,6 +23,8 @@ Slow tier (E5, simulation): delay_ns_per_byte > 0 adds a GPU spin on the side st
 (missed bytes of the layer) x delay_ns_per_byte, read on the GPU (no sync). The effective bandwidth is then
 1 / (1/bw_link + delay) and is reported as simulated.
 Keys and tie-breaking as kvpolicy.py: (prim, last, hit, -page).
+Policy kernel: v2 (_policy_v2, default) makes exactly the decisions of v1 (_policy_b + _slotup_b, used for the part E
+results) with 32-bit comparisons and one launch per layer; see _policy_v2 and analysis_v3/policy_kernel_bench.py.
 """
 import time
 
@@ -283,7 +285,7 @@ def _v2_warps(B):
     """Warps for _policy_v2: the B x B comparison needs more threads as B grows, or it spills registers (B=192 with
     4 warps took 10x longer than with 8 on an RTX 6000 Ada, analysis_v3/policy_kernel_bench.py)."""
     bb = triton.next_power_of_2(B)
-    return 4 if bb <= 128 else 8 if bb <= 256 else 16
+    return 4 if bb <= 128 else 8
 
 
 class BTier2:
@@ -450,10 +452,11 @@ class BatchBench2:
 
 @torch.inference_mode()
 def run(model, prompts, policy, steps, budgets, alpha=0.0, K=64, nxt=None, warmup=8, timing=False,
-        delay_ns_per_byte=0.0, record_scores=False, overlap=False):
+        delay_ns_per_byte=0.0, record_scores=False, overlap=False, policy_impl="v2"):
     """Same interface and outputs as gpu_bench_batch.run, plus per-step miss counts (step_misses [steps]) and
     page-completion flags (page_step [steps]). Latency per step is wall time from the forward call to the token
-    read-out (which synchronises)."""
+    read-out (which synchronises). policy_impl: "v2" (default) or "v1", the kernel used for the part E results; both
+    make the same decisions (tests/test_gpu_bench_batch2.py)."""
     R = len(prompts)
     N = len(prompts[0])
     if any(len(p) != N for p in prompts):
@@ -462,7 +465,7 @@ def run(model, prompts, policy, steps, budgets, alpha=0.0, K=64, nxt=None, warmu
     L = cfg.num_hidden_layers
     if isinstance(budgets, int):
         budgets = [budgets] * L
-    b = BatchBench2(policy, budgets, alpha, K, nxt, timing, delay_ns_per_byte, record_scores, overlap)
+    b = BatchBench2(policy, budgets, alpha, K, nxt, timing, delay_ns_per_byte, record_scores, overlap, policy_impl)
     name = "bench_batch2"
     orig = cfg._attn_implementation
     pmax = (N + steps + 2) // PS + 1
