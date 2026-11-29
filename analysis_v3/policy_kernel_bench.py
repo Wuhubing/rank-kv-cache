@@ -30,7 +30,7 @@ def synth_scores(R, n_pages, steps, seed=0, rho=0.9):
 
 def make_bench(policy, R, B, K, pmax, alpha, impl, next_use=None):
     name, _, warps = impl.partition("w")       # "v2w8": implementation v2 with 8 warps
-    b = gb2.BatchBench2(policy, [B], alpha, K, policy_impl=name, policy_warps=int(warps or 4))
+    b = gb2.BatchBench2(policy, [B], alpha, K, policy_impl=name, policy_warps=int(warps) if warps else None)
     T = gb2.BTier2(R, 1, 16, pmax, B, torch.bfloat16, policy, alpha, host=False)
     b.tiers[0] = T
     b.src = torch.empty((R, K), dtype=torch.int32, device="cuda")

@@ -109,7 +109,7 @@ def _policy_b(sc_ptr, sc_stride, rk_ptr, pos_ptr, slot_ptr, slot_stride, last_pt
     tl.store(hit2 + i, hit_f, mask=vi)
     tl.store(last2 + i, last_f.to(tl.int64), mask=vi)
     if POL == 1:
-        zr = (scr - kth) / den
+        zr = (tl.load(sc_ptr + rk) - kth) / den
         mv = m2 & miss[:, None]
         isv = tl.sum(mv.to(tl.int32), 0) > 0
         ema_f = tl.where(isv, tl.sum(tl.where(mv, zr[:, None], 0.0), 0), ema)
@@ -214,7 +214,7 @@ def _policy_v2(sc_ptr, sc_stride, rk_ptr, pos_ptr, slot_ptr, slot_stride, last_p
     tl.store(hit2 + off + i, hit_f.to(tl.int64), mask=vi)
     tl.store(last2 + off + i, last_f.to(tl.int64), mask=vi)
     if POL == 1:
-        zr = (tl.load(sc_ptr + rk) - kth) / den
+        zr = (scr - kth) / den
         mv = m2 & miss[:, None]
         isv = tl.max(mv.to(tl.int32), 0) > 0
         ema_f = tl.where(isv, tl.sum(tl.where(mv, zr[:, None], 0.0), 0), ema)
@@ -279,6 +279,13 @@ def _spin(cnt_ptr, prev_ptr, R, ns_per_miss):
                                         is_pure=False, pack=1)
 
 
+def _v2_warps(B):
+    """Warps for _policy_v2: the B x B comparison needs more threads as B grows, or it spills registers (B=192 with
+    4 warps took 10x longer than with 8 on an RTX 6000 Ada, analysis_v3/policy_kernel_bench.py)."""
+    bb = triton.next_power_of_2(B)
+    return 4 if bb <= 128 else 8 if bb <= 256 else 16
+
+
 class BTier2:
     def __init__(s, R, kvh, dim, pmax, B, dtype, policy, alpha, host=True):
         """host=False allocates only the policy state (slot table and per-slot arrays), for policy microbenchmarks."""
@@ -306,7 +313,7 @@ class BTier2:
 
 class BatchBench2:
     def __init__(s, policy, budgets, alpha, K, nxt=None, timing=False, delay_ns_per_byte=0.0, record_scores=False,
-                 overlap=False, policy_impl="v1", policy_warps=4):
+                 overlap=False, policy_impl="v1", policy_warps=None):
         if policy_impl not in ("v1", "v2"):
             raise ValueError(f"policy_impl must be v1 or v2, got {policy_impl!r}")
         s.policy, s.budgets, s.alpha, s.K, s.timing = policy, budgets, alpha, K, timing
@@ -338,7 +345,7 @@ class BatchBench2:
             _policy_v2[(R,)](sc, sc.stride(0), ranked, T.pos, T.slot, T.slot.stride(0), T.last, T.hit, T.ema, T.nx,
                              nxrow, nxrow.stride(0), T.pos2, T.last2, T.hit2, T.ema2, T.nx2, s.src, s.dst, s.old,
                              T.mgpu, s.step, float(T.alpha or 0.0), pmax, B, POL=pol, KK=K,
-                             BB=triton.next_power_of_2(B), num_warps=s.policy_warps)
+                             BB=triton.next_power_of_2(B), num_warps=s.policy_warps or _v2_warps(B))
         else:
             s._policy_v1(T, l, sc, ranked, pol)
         T.pos, T.pos2 = T.pos2, T.pos
