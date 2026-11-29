@@ -3,7 +3,7 @@
   python -m analysis_learn.queue JOBS.txt --workers 11 [--max-load 44]
 
 JOBS.txt: one job per line, `<done-marker path> <command ...>`; a job whose marker exists is skipped (resumable).
-A new job starts only when fewer than --workers jobs run, the 1-minute load average is <= --max-load, and the STOP
+At most one job starts per pass (--gap seconds apart, so the load average reflects it). A new job starts only when fewer than --workers jobs run, the 1-minute load average is <= --max-load, and the STOP
 file of rank-kv-cache is absent; with the STOP file present no new job starts and the runner exits after the
 running jobs end. Each command runs under `nice -n 10` with one BLAS/OpenMP/torch thread and CUDA hidden.
 """
@@ -23,6 +23,7 @@ def main():
     ap.add_argument("--workers", type=int, default=11)
     ap.add_argument("--max-load", type=float, default=44.0)
     ap.add_argument("--logdir", type=Path, default=Path("logs/jobs"))
+    ap.add_argument("--gap", type=float, default=75.0, help="seconds between passes (at most one start per pass)")
     a = ap.parse_args()
     a.logdir.mkdir(parents=True, exist_ok=True)
     env = dict(os.environ, CUDA_VISIBLE_DEVICES="", OMP_NUM_THREADS="1", MKL_NUM_THREADS="1",
@@ -55,8 +56,8 @@ def main():
             p = subprocess.Popen(["nice", "-n", "10"] + shlex.split(cmd), stdout=log, stderr=subprocess.STDOUT, env=env)
             running[p] = (marker, cmd, time.time())
             print(time.strftime("%FT%TZ", time.gmtime()), "START", p.pid, cmd, "->", log.name, flush=True)
-            time.sleep(2)
-        time.sleep(20)
+            break                       # one start per pass: the 1-minute load average must see it first
+        time.sleep(a.gap)
     print(time.strftime("%FT%TZ", time.gmtime()), "ALL DONE", "failed:", len(failed), flush=True)
     for c in failed:
         print("FAILED", c, flush=True)
