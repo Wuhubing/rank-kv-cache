@@ -1,0 +1,16 @@
+v1: 35 documents
+8b: 35 documents
+64k: 14 documents
+ruler: 14 documents
+scbench: 14 documents
+longbench_v1: 60 documents
+v3: 21 documents
+v3_8b: 21 documents
+pr9_longctx_v2: 11 documents
+documents 225; pairs with any shared 8-gram 3383; duplicates 52; test-vs-tuning duplicates 0
+{'group_a': '64k:exploratory', 'group_b': 'pr9_longctx_v2:external', 'duplicate_pairs': 7}
+{'group_a': 'longbench_v1:test', 'group_b': 'v1:test', 'duplicate_pairs': 1}
+{'group_a': 'longbench_v1:tuning', 'group_b': 'longbench_v1:tuning', 'duplicate_pairs': 2}
+{'group_a': 'ruler:exploratory', 'group_b': 'ruler:exploratory', 'duplicate_pairs': 21}
+{'group_a': 'v3:test', 'group_b': 'v3_8b:test', 'duplicate_pairs': 21}
+max containment between different sets (non-duplicate): 0.039746066795473364

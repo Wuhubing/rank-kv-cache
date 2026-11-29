@@ -74,7 +74,7 @@ def b2():
         for ctx in (16384, 32768):
             P = ctx // PS
             quest = 2 * (P * c["Hq"] * c["d"] * 2)              # FLOPs: q*min, q*max per page, head, dim (MAC = 2 FLOPs)
-            attn = 2 * ((K * PS + PS) * c["Hq"] * c["d"] * 2)     # FLOPs: QK^T and PV over K pages + current page
+            attn = 2 * ((K * PS + PS // 2) * c["Hq"] * c["d"] * 2)  # FLOPs: QK^T and PV over K pages + the partial current page (8 tokens on average, as in results_v2/gpu/flops.csv)
             ema, pl = EMA_OPS * B, PL_OPS * B
             for R in (1, 32):
                 rows.append(dict(model=name, context=ctx, batch=R, pages=P,

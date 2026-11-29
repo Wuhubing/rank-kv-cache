@@ -87,11 +87,13 @@ percentile; selected-only α ∈ {{0, 0.3, 0.5, 0.7, 0.9}}; Holt 4 α × 5 β ×
 {chr(10).join(out)}
 
 ## Reading
-- Memory matters: the current score alone loses about a sixth of the EMA's reduction on both models.
-- Updating only the selected pages is far worse than LRU: the information is in the scores of the resident pages that
-  were *not* selected on this step.
-- The signal normalisation matters less: the raw score and the percentile rank are within about half a point of z.
-- A trend term adds nothing useful: Holt in PRR's form is within ±0.2 point of the EMA, the textbook form is worse.
+- Memory matters: the current score alone loses 14 % (0.6B) / 18 % (8B) of the score EMA's reduction at B = 96 and 19 % / 33 % at
+  B = 128 (−1.6 / −2.0 and −2.6 / −4.2 points).
+- Updating only the selected pages is far worse than LRU (−68 % / −86 % at B = 96): the information is in the current scores of
+  the resident pages that were *not* selected on this step.
+- The signal normalisation matters less: the raw score and the percentile rank are 0.3–0.9 points below z.
+- A trend term adds almost nothing: Holt in PRR's form is +0.1 to +0.3 points above the EMA (CI excludes 0, at the cost of a
+  second state value and a 3-parameter grid), the textbook form is 0.4–0.9 points worse.
 
 ## Sources
 0.6B: `results_v2/dev/s4/misses.csv.gz` (score, EMA raw / percentile / z, PRR Holt), `results_v2/dev/fixes/misses.csv.gz`

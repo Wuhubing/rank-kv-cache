@@ -1,0 +1,61 @@
+scope,config,B,equal_to_replication_v2
+all layers (main-table scope),lru,96,True
+all layers (main-table scope),lru,128,True
+all layers (main-table scope),belady,96,True
+all layers (main-table scope),belady,128,True
+all layers (main-table scope),score,96,True
+all layers (main-table scope),score,128,True
+all layers (main-table scope),ema_z:0.0,96,True
+all layers (main-table scope),ema_z:0.0,128,True
+all layers (main-table scope),ema_z:0.1,96,True
+all layers (main-table scope),ema_z:0.1,128,True
+all layers (main-table scope),ema_z:0.2,96,True
+all layers (main-table scope),ema_z:0.2,128,True
+all layers (main-table scope),ema_z:0.3,96,True
+all layers (main-table scope),ema_z:0.3,128,True
+all layers (main-table scope),ema_z:0.4,96,True
+all layers (main-table scope),ema_z:0.4,128,True
+all layers (main-table scope),ema_z:0.5,96,True
+all layers (main-table scope),ema_z:0.5,128,True
+all layers (main-table scope),ema_z:0.6,96,True
+all layers (main-table scope),ema_z:0.6,128,True
+all layers (main-table scope),ema_z:0.7,96,True
+all layers (main-table scope),ema_z:0.7,128,True
+all layers (main-table scope),ema_z:0.8,96,True
+all layers (main-table scope),ema_z:0.8,128,True
+all layers (main-table scope),ema_z:0.9,96,True
+all layers (main-table scope),ema_z:0.9,128,True
+all layers (main-table scope),ema_z:0.95,96,True
+all layers (main-table scope),ema_z:0.95,128,True
+all layers (main-table scope),ema_z:0.99,96,True
+all layers (main-table scope),ema_z:0.99,128,True
+layers 2+ (scope a of 09_arkvale_full),lru,96,True
+layers 2+ (scope a of 09_arkvale_full),lru,128,True
+layers 2+ (scope a of 09_arkvale_full),belady,96,True
+layers 2+ (scope a of 09_arkvale_full),belady,128,True
+layers 2+ (scope a of 09_arkvale_full),score,96,True
+layers 2+ (scope a of 09_arkvale_full),score,128,True
+layers 2+ (scope a of 09_arkvale_full),ema_z:0.0,96,True
+layers 2+ (scope a of 09_arkvale_full),ema_z:0.0,128,True
+layers 2+ (scope a of 09_arkvale_full),ema_z:0.1,96,True
+layers 2+ (scope a of 09_arkvale_full),ema_z:0.1,128,True
+layers 2+ (scope a of 09_arkvale_full),ema_z:0.2,96,True
+layers 2+ (scope a of 09_arkvale_full),ema_z:0.2,128,True
+layers 2+ (scope a of 09_arkvale_full),ema_z:0.3,96,True
+layers 2+ (scope a of 09_arkvale_full),ema_z:0.3,128,True
+layers 2+ (scope a of 09_arkvale_full),ema_z:0.4,96,True
+layers 2+ (scope a of 09_arkvale_full),ema_z:0.4,128,True
+layers 2+ (scope a of 09_arkvale_full),ema_z:0.5,96,True
+layers 2+ (scope a of 09_arkvale_full),ema_z:0.5,128,True
+layers 2+ (scope a of 09_arkvale_full),ema_z:0.6,96,True
+layers 2+ (scope a of 09_arkvale_full),ema_z:0.6,128,True
+layers 2+ (scope a of 09_arkvale_full),ema_z:0.7,96,True
+layers 2+ (scope a of 09_arkvale_full),ema_z:0.7,128,True
+layers 2+ (scope a of 09_arkvale_full),ema_z:0.8,96,True
+layers 2+ (scope a of 09_arkvale_full),ema_z:0.8,128,True
+layers 2+ (scope a of 09_arkvale_full),ema_z:0.9,96,True
+layers 2+ (scope a of 09_arkvale_full),ema_z:0.9,128,True
+layers 2+ (scope a of 09_arkvale_full),ema_z:0.95,96,True
+layers 2+ (scope a of 09_arkvale_full),ema_z:0.95,128,True
+layers 2+ (scope a of 09_arkvale_full),ema_z:0.99,96,True
+layers 2+ (scope a of 09_arkvale_full),ema_z:0.99,128,True
