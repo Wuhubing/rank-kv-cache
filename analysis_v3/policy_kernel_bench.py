@@ -96,8 +96,31 @@ def run_one(policy, R, B, K, n_pages, steps, alpha, impls, check, reps):
             gpu.append(e0.elapsed_time(e1) * 1e3 / steps)
             host.append((h1 - h0) * 1e6 / steps)
         res[i] = dict(gpu_us_per_call=float(np.median(gpu)), host_us_per_call=float(np.median(host)),
-                      misses=int(T.mgpu.sum()))
+                      misses=int(T.mgpu.sum()), kernels_us=kernel_times(policy, R, B, K, pmax, alpha, i, nu,
+                                                                        sc_all, ranked_all))
     return res
+
+
+def kernel_times(policy, R, B, K, pmax, alpha, impl, nu, sc_all, ranked_all):
+    """Device time per call of every kernel launched by policy_step (torch.profiler), in microseconds. Unlike the
+    event interval above, this excludes the gaps in which the GPU waits for the host to launch the next kernel."""
+    from torch.profiler import ProfilerActivity, profile
+    b, T = make_bench(policy, R, B, K, pmax, alpha, impl, nu)
+    steps = sc_all.shape[0]
+    torch.cuda.synchronize()
+    with profile(activities=[ProfilerActivity.CUDA]) as prof:
+        for t in range(steps):
+            b.step = t
+            b.policy_step(T, 0, sc_all[t], ranked_all[t])
+        torch.cuda.synchronize()
+    out = {}
+    for ev in prof.key_averages():
+        dt = getattr(ev, "device_time_total", None)
+        if dt is None:
+            dt = ev.cuda_time_total
+        if dt > 0 and ev.key not in ("cudaDeviceSynchronize",):
+            out[ev.key[:60]] = round(dt / steps, 2)
+    return out
 
 
 def main():
