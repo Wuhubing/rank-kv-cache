@@ -62,6 +62,10 @@ def importance(a):
 def fit(a):
     base, out = _paths(a)
     held, val, train = RUN.split(14, a.fold)
+    for _ in range(120):                       # the fold's importance job may still be running
+        if (out / "IMP_DONE").exists():
+            break
+        time.sleep(30)
     rank = json.loads((out / "importance.json").read_text())["ranking"]
     cols = [F.COLS.index(c) for c in rank[:a.k]]
     data = [D.load(Path(a.cache) / f"B{a.B}" / "r0" / f"{i:02d}.npz") for i in train]
