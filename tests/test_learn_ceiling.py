@@ -185,3 +185,16 @@ def test_tie_aware_rank_targets(trace):
         r = d["mid"] == i
         if tie[r].min() == 0:
             assert d["logd"][r][tie[r] == 1].min() > d["logd"][r][tie[r] == 0].max()
+
+
+def test_explicit_columns_cheap_models(trace):
+    pytest.importorskip("torch")
+    from analysis_learn import cheap
+    d, doc = D.collect_doc(trace, B, sample=1.0)
+    cols = [F.COLS.index(c) for c in ("age", "z", "zh62", "ns_+1")]
+    for hp, n in ((dict(hidden=1, depth=0), 5), (dict(hidden=32, depth=1), 32 * 4 + 65)):
+        m = M.Model("mlp", "cls", hp, seed=0, cols=cols).fit(d)
+        assert m.n_params() == n and len(m.prep.cols) == 4
+        assert sum(c["misses"] for c in F.replay(doc, B, scorer=m.scorer()).values()) >= sum(kp_misses(trace, "belady"))
+        assert np.allclose(M.Model.loads(m.dumps()).keep_batched(d), m.keep_batched(d))
+    assert cheap.col_cost("pw") == 35 and cheap.col_cost("top") == 0

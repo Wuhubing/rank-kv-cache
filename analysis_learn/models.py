@@ -97,10 +97,10 @@ class Prep:
 class Model:
     """kind in gbdt|mlp|gru|set; target in reg|cls|rank; groups: feature groups used; h: g1 history length."""
 
-    def __init__(self, kind, target="reg", hp=None, groups=ALL, h=F.H, seed=0, threads=1):
+    def __init__(self, kind, target="reg", hp=None, groups=ALL, h=F.H, seed=0, threads=1, cols=None):
         self.kind, self.target, self.hp, self.groups, self.h, self.seed = kind, target, dict(hp or {}), tuple(groups), h, seed
         self.threads = threads
-        self.cols = F.columns(self.groups, h)
+        self.cols = F.columns(self.groups, h) if cols is None else list(cols)
         self.log = []
 
     # ------------------------------------------------------------------ training
@@ -208,7 +208,7 @@ class Model:
                 w = hp["hidden"]
             return nn.Sequential(*layers, nn.Linear(w, 1))
         if self.kind == "gru":
-            seq = "g1" in self.groups
+            seq = "g1" in self.groups and self.cols == F.columns(self.groups, self.h)
             net = GRUNet(nin, self.h if seq else 0, hp["hidden"])
             if seq:
                 a = len(F.columns([g for g in self.groups if g < "g1"], self.h))
