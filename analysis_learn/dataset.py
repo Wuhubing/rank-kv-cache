@@ -82,6 +82,10 @@ def main():
     paths = doc_paths(a.data)
     idx = a.docs if a.docs else range(len(paths))
     jobs = [(paths[i], a.B, a.out / f"{i:02d}.npz", a.sample, a.seed + i) for i in idx]
+    if a.procs == 1:                      # no pool: one process
+        for j in jobs:
+            print(json.dumps(_job(j)), flush=True)
+        return
     with Pool(a.procs) as pool:
         for r in pool.imap_unordered(_job, jobs):
             print(json.dumps(r), flush=True)
