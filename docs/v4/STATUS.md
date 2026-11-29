@@ -1,4 +1,4 @@
-DONE
+WAITING-GPU: C2
 - 2026-11-29T00:56:53Z 任务书放好，等待启动。
 - 2026-11-29T00:58Z 建分支 evidence-v4（090c793），mini worktree .claude/worktrees/v4，wulab2 /data/weibing/projects/rkv-v4（data、.venv 链到 rank-kv-cache）。
 - 2026-11-29T01:00Z A1 核对通过：8B B=96 LRU 1,511,135、Bélády 982,501、访问 32,997,888（analysis_v4.replay 重放与 results_v2/ext/8b_dev 一致）。
@@ -20,3 +20,4 @@ DONE
 - 2026-11-29T07:41Z GPU 等待满 6 小时（01:41–07:41Z，每 30 分钟查一次，卡 0/1/3 一直被他人占用、负载 24–50）。B5、C2、C1b、D2 第 2–4 步、D3、D4、C3 按规则跳过，写明"未做，原因"（不算 BLOCKED）；G5 可选未做。PR #11/#12 未留言（没有新测量）。
 - 2026-11-29T07:50Z 最终 pytest tests validation（CPU）：679 passed, 11 skipped（CUDA 测试）。wulab2 无 wb-rkv-v4 会话、无本任务进程；rkv-v4 占 379 MB（数据保留）。
 - 2026-11-29T07:55Z PR #13 opened (evidence-v4 → mechanism-v3); REPORT.md written. DONE.
+- 2026-11-29T08:05Z 收回 DONE：完成标准第 4 条要求的 CUDA 测试还没在卡上跑，6 小时等待的理解也未定。改按"每项依次各等 6 小时"：B5 已等满（01:41–07:41Z）跳过；C2 自 07:41Z 计等待（期限 13:41Z）。有卡时先跑 CUDA 测试，再按 C2 → C1b → D2 → D3 → D4 顺序做。
