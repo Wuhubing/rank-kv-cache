@@ -1,4 +1,4 @@
-RUNNING: D3 (GPU queue, card 0)
+WAITING-GPU: B5 (queue; D3 collected, D3 replay running on CPU)
 - 2026-11-29T00:56:53Z 任务书放好，等待启动。
 - 2026-11-29T00:58Z 建分支 evidence-v4（090c793），mini worktree .claude/worktrees/v4，wulab2 /data/weibing/projects/rkv-v4（data、.venv 链到 rank-kv-cache）。
 - 2026-11-29T01:00Z A1 核对通过：8B B=96 LRU 1,511,135、Bélády 982,501、访问 32,997,888（analysis_v4.replay 重放与 results_v2/ext/8b_dev 一致）。
@@ -29,3 +29,5 @@ RUNNING: D3 (GPU queue, card 0)
 - 2026-11-29T10:30:36Z GPU 队列检查：09:13–10:23Z 共 8 次，每次都没有干净的卡（卡 2 在 10:23Z 空闲，但按规定不用），负载 36.7–44.4。
 - 2026-11-29T10:32:23Z C3 运行脚本 runs/run_c3.sh 补上（64K 组 14 条提示截成 24K/32K，batch 14）并接入队列；队列 10:31:57Z 重启（进度保留）。仍无干净的卡（10:31Z：卡 0/1/3 各有进程，卡 2 空闲不用，负载 42.2）。
 - 2026-11-29T12:02:01Z D3 开始（队列）：卡 0（GPU-a74391df-5c27-152f-d0c0-6b86f8ea07d3），卡上无其他进程；采集类不要求负载 < 4（当时 53.3）。先跑默认路径逐位核对（2 篇），再采集 14 篇调参文档（--selector true-attn）。
+- 2026-11-29T12:17:17Z D3 采集结束（卡 0，12:02–12:17Z，约 15 分钟，3.2 GB 在 data/dev_trueattn_sel）。默认路径核对：2 篇调参文档 ranked、scores、生成 token 与 data/dev 逐位相同（DEFAULT PATH IDENTICAL: True）。14/14 篇真实注意力选页记录采完。卡上运行期间无他人进程。
+- 2026-11-29T12:18:49Z 队列轮到 B5：暂停自己的 wb-rkv-learn/short 进程 90 s 后负载仍 33.3 ≥ 4，已恢复（SIGCONT），继续等。D3 回放（CPU，6 进程）启动。
