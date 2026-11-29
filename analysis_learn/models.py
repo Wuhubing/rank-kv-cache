@@ -29,7 +29,7 @@ GRIDS = {
 }
 CAP_ROWS = {"gbdt": 1_500_000, "mlp": 1_500_000, "gru": 400_000}
 CAP_MOMENTS = 30_000
-EPOCHS = {"mlp": 3, "gru": 2, "set": 4}
+EPOCHS = {"mlp": 3, "gru": 2, "set": 8}
 ALL = ("g0", "g1", "g2", "g3", "g4")
 
 
