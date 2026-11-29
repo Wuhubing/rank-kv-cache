@@ -1,4 +1,4 @@
-RUNNING: B5 re-measurement (§8.9.3, GPU queue, card 1)
+WAITING-GPU: B5 (re-measurement from scratch under §8.10; queue wb-rkv-v4-queue, deadline 2026-12-10T00:00Z)
 - 2026-11-29T00:56:53Z 任务书放好，等待启动。
 - 2026-11-29T00:58Z 建分支 evidence-v4（090c793），mini worktree .claude/worktrees/v4，wulab2 /data/weibing/projects/rkv-v4（data、.venv 链到 rank-kv-cache）。
 - 2026-11-29T01:00Z A1 核对通过：8B B=96 LRU 1,511,135、Bélády 982,501、访问 32,997,888（analysis_v4.replay 重放与 results_v2/ext/8b_dev 一致）。
@@ -43,3 +43,8 @@ RUNNING: B5 re-measurement (§8.9.3, GPU queue, card 1)
 - 2026-11-29T19:17:09Z 8.9.2 完成：gpu_bench_batch2.pool_step 的命中保护改为只给真实命中的槽置位（未命中写入哑列）；加针对性测试（槽 0 命中 + 同行未命中，槽 0 不被换出）；test_pool_gpu.py 加进 run_b5.sh 和 D2 开跑前的 pytest。
 - 2026-11-29T19:17:09Z 8.9.3 / 8.9.4 脚本改动完成：e_bench --policy-impls v1 v2（同一轮内配对，种子记录）、pool 分支用冻结 P4 参数（写进 meta）；run_b5.sh 按矩阵（4 个配置 × 计时 / 吞吐）；d2_bench 改为 KV 槽位预算、较小 batch 候选、预算外诊断点、两项检查分开、B128 加 3 个 LRU 曲线点。假驱动端到端测试 tests/test_bench_drivers_fake.py。pytest tests validation（CPU）：709 passed，11 skipped（需要卡）。提交 49674ec。
 - 2026-11-29T19:17:19Z 队列按 §8.9 重启（pid 3393207），日志已写规则更改。19:17:51Z B5（重测）开始：卡 1（GPU-7ee1d08f-1ddf-05b7-9480-8047c2574e74），卡上无他人进程；负载 25.4，cpu_contended=true，他人 CPU：joshhan 约 2065%。当时没有 wb-rkv-learn/short 会话，暂停列表为空。
+- 2026-11-29T22:29Z §8.10 已读。核查确认：B5 的暂停名单在 19:17Z 定下时为空，20:35Z 新开的 wb-rkv-learn-fix-queue（10 个 CPU 作业）不在名单里；19:47Z 起卡 1 有他人进程，B5 一直在等卡（ema/v1、score/v1 两格因重试用尽记为缺失）。19:47Z 之后没有有效计时。
+- 2026-11-29T22:30Z §8.10 第 1–5 条完成（提交 404d11d）：暂停改由驱动在每次计时运行（含紧挨着的预热运行）期间进行（analysis_v4/run_guard.Pauser；第 1 条允许的"按每次计时运行"写法）：卡核实干净后才暂停，运行结束（含异常、SIGTERM/SIGHUP）立即恢复；准备运行、等卡、两次运行之间不暂停；每次暂停前重新扫描 wb-rkv-learn-* / wb-rkv-short-* 会话的全部后代，暂停后核验 T，运行中每 60 秒复查（含新出现的会话和进程，重发 SIGSTOP）；暂停/恢复带时间和 pid 写入驱动日志，每个 run 记录 own_pause 历史和 own_paused_all_stopped（True/False，或 "no own processes" / "not paused (not a timing run)"，不再是 None）。队列不再自己暂停，trap 仍先结束计时子进程组再按 RKV_PAUSED_FILE 恢复。新测试 tests/test_pause_per_run.py（测量开始后才出现的自家进程在下一次计时前被暂停；运行中出现的在下一次复查时被暂停；等卡期间不暂停、运行一结束就恢复；异常时恢复；准备运行不暂停），演练测试按新分工更新。pytest tests validation（CPU）：713 passed，11 skipped。
+- 2026-11-29T22:30:12Z 结束当前 B5 这一项（第 7 条允许）：队列先结束计时子进程组再退出（日志一次 "queue exit"），卡 1 上无我们的进程，我们名下无 T 状态进程。第一次用 pgrep -f 结束时误匹配到了执行命令的远端 shell，没有结束队列；随后按确切 pid 结束。
+- §8.10 第 6 条的处理：19:18–19:47Z 的 27 次有效运行（0.6B batch 16，round 0–2 的部分格）有效，但 e_bench 只在一个 batch 全部跑完后才把逐步数据写盘，这些运行的逐步数据只在进程内存中，结束进程后无法恢复；日志里只有中位步长和吞吐（存档 results_v4/b5_partial_20261129/）。因此 B5 按 §8.9.3 从头重测，这 27 次不进任何表。
+- 2026-11-29T22:30:38Z 队列按 §8.10 重启（pid 113165），gpu_queue.log 已写"rules: section 8.10"。当时 4 张卡各有 2 个他人进程，B5 等卡。

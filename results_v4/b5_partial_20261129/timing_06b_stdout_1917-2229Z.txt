@@ -1,0 +1,29 @@
+R=16 round=0 score/v2 delay=0.0 median 46.9 ms 336.5 tok/s misses 147228 load 28.8 monitor [] own-paused-stopped None
+R=16 round=0 ema/v1 delay=0.0 median 48.9 ms 320.8 tok/s misses 145451 load 29.6 monitor [] own-paused-stopped None
+R=16 round=0 lru/v2 delay=0.0 median 70.5 ms 224.9 tok/s misses 156618 load 29.3 monitor [] own-paused-stopped None
+R=16 round=0 lru/v1 delay=0.0 median 73.0 ms 217.5 tok/s misses 156618 load 30.2 monitor [] own-paused-stopped None
+R=16 round=0 alloc_ema/v1 delay=0.0 median 72.6 ms 218.5 tok/s misses 140985 load 28.6 monitor [] own-paused-stopped None
+R=16 round=0 score/v1 delay=0.0 median 49.6 ms 318.3 tok/s misses 147228 load 30.2 monitor [] own-paused-stopped None
+R=16 round=0 belady/v2 delay=0.0 median 72.7 ms 218.7 tok/s misses 117308 load 29.1 monitor [] own-paused-stopped None
+R=16 round=0 pool/torch delay=0.0 median 98.3 ms 160.7 tok/s misses 141884 load 29.3 monitor [] own-paused-stopped None
+R=16 round=0 belady/v1 delay=0.0 median 51.5 ms 306.0 tok/s misses 117308 load 30.7 monitor [] own-paused-stopped None
+R=16 round=0 alloc_ema/v2 delay=0.0 median 49.0 ms 154.5 tok/s misses 140985 load 28.2 monitor [] own-paused-stopped None
+R=16 round=0 ema/v2 delay=0.0 median 48.4 ms 328.0 tok/s misses 145451 load 26.8 monitor [] own-paused-stopped None
+R=16 round=1 ema/v2 delay=0.0 median 48.8 ms 325.1 tok/s misses 145451 load 27.9 monitor [] own-paused-stopped None
+R=16 round=1 lru/v1 delay=0.0 median 47.8 ms 326.4 tok/s misses 156618 load 26.5 monitor [] own-paused-stopped None
+R=16 round=1 alloc_ema/v2 delay=0.0 median 52.6 ms 301.7 tok/s misses 140985 load 26.2 monitor [] own-paused-stopped None
+R=16 round=1 pool/torch delay=0.0 median 101.3 ms 156.9 tok/s misses 141884 load 25.9 monitor [] own-paused-stopped None
+R=16 round=1 score/v2 delay=0.0 median 48.3 ms 324.4 tok/s misses 147228 load 26.0 monitor [] own-paused-stopped None
+R=16 round=1 alloc_ema/v1 delay=0.0 median 47.6 ms 291.2 tok/s misses 140985 load 27.0 monitor [] own-paused-stopped None
+R=16 round=1 lru/v2 delay=0.0 median 46.7 ms 340.8 tok/s misses 156618 load 27.9 monitor [] own-paused-stopped None
+R=16 round=1 score/v1 delay=0.0 median 44.2 ms 357.1 tok/s misses 147228 load 28.5 monitor [] own-paused-stopped None
+R=16 round=1 ema/v1 delay=0.0 median 54.4 ms 281.9 tok/s misses 145451 load 28.5 monitor [] own-paused-stopped None
+R=16 round=1 belady/v2 delay=0.0 median 71.7 ms 222.6 tok/s misses 117308 load 29.3 monitor [] own-paused-stopped None
+R=16 round=1 belady/v1 delay=0.0 median 54.1 ms 292.9 tok/s misses 117308 load 29.0 monitor [] own-paused-stopped None
+R=16 round=2 lru/v1 delay=0.0 median 72.9 ms 217.2 tok/s misses 156618 load 28.2 monitor [] own-paused-stopped None
+R=16 round=2 pool/torch delay=0.0 median 140.1 ms 125.5 tok/s misses 141884 load 28.0 monitor [] own-paused-stopped None
+R=16 round=2 alloc_ema/v1 delay=0.0 median 49.8 ms 318.4 tok/s misses 140985 load 28.3 monitor [] own-paused-stopped None
+R=16 round=2 alloc_ema/v2 delay=0.0 median 50.2 ms 315.9 tok/s misses 140985 load 29.8 monitor [] own-paused-stopped None
+R=16 round=2 belady/v1 delay=0.0 median 54.8 ms 287.2 tok/s misses 117308 load 30.2 monitor [] own-paused-stopped None
+R=16 round=2 ema/v1: no clean attempt left; cell missing
+R=16 round=2 score/v1: no clean attempt left; cell missing
