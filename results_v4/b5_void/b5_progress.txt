@@ -1,0 +1,2 @@
+2026-11-29T18:28:04Z start card=0 GPU-a74391df-5c27-152f-d0c0-6b86f8ea07d3
+2026-11-29T18:35:11Z gpu pytest: 34 passed, 1 deselected in 425.03s (0:07:05)

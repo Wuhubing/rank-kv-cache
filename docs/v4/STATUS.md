@@ -1,4 +1,4 @@
-RUNNING: B5 (GPU queue, card 0, CPU-contended per §8.8)
+PAUSED: 等 §8.9
 - 2026-11-29T00:56:53Z 任务书放好，等待启动。
 - 2026-11-29T00:58Z 建分支 evidence-v4（090c793），mini worktree .claude/worktrees/v4，wulab2 /data/weibing/projects/rkv-v4（data、.venv 链到 rank-kv-cache）。
 - 2026-11-29T01:00Z A1 核对通过：8B B=96 LRU 1,511,135、Bélády 982,501、访问 32,997,888（analysis_v4.replay 重放与 results_v2/ext/8b_dev 一致）。
@@ -36,3 +36,4 @@ RUNNING: B5 (GPU queue, card 0, CPU-contended per §8.8)
 - 2026-11-29T18:27:33Z 按 §8.8 修改：计时类项去掉"整机负载 < 4"条件（卡干净、不用卡 2、一次一张卡、暂停自己的 CPU 任务不变）；e_bench.gpu_state 每个 run 前后记录负载、占 CPU 最多的他人进程（用户名 + %CPU）和 cpu_contended（D2/D4/C1b 同样）；队列重启，gpu_queue.log 已写明规则更改。
 - 2026-11-29T18:28:04Z B5 开始：卡 0（GPU-a74391df-5c27-152f-d0c0-6b86f8ea07d3），卡上无他人进程；负载 24.2，cpu_contended=true，他人 CPU 最多：joshhan 2048%。结果将标为"计时时 GPU 独占、CPU 负载约 24，计时偏保守"，不称清洁运行。第一步是在卡上跑 CUDA 测试。
 - 2026-11-29T18:35:11Z 卡 0 上的 CUDA 测试：34 passed，1 deselected（test_overlap_modes_agree[True]，已知竞争错误，按任务书排除）；含 PR #12 的 v1/v2 逐位一致测试、C2 fullgpu、pool 的 GPU 测试。B5 计时运行开始。
+- 2026-11-29T19:03:41Z 用户决定停止 B5（审查 B5_D2_protocol_review.md 的 S1–S5）。已停：e_bench、run_b5.sh、gpu_queue.sh 及 tmux wb-rkv-v4-queue（19:02–19:03Z，SIGTERM）。卡 0 上无我们的进程（显存 12 MiB）；weibing 名下无 SIGSTOP（T）状态的进程，wb-rkv-learn-q2 正常运行。S1 确认：队列日志 18:37:27Z 有 "SIGCONT own pids … queue exit"，此后 B5 仍在计时。已跑的样本（只有 meta.json 和 8B batch16 v1 部分 run 的标准输出，未写出逐步结果）存于 results_v4/b5_void/，标为"作废：运行条件中途改变（S1）"，不进任何表。不重启队列、不跑 GPU 项，等 §8.9。
