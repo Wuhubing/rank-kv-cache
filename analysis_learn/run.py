@@ -47,7 +47,15 @@ def split(n_docs, fold):
 
 
 def name_of(model, target):
-    return model if (model == "gbdt" and target == "reg") or (model == "set") else f"{model}_{target}"
+    if model == "set":
+        return "set_tie" if target == "tie" else "set"
+    return model if model == "gbdt" and target == "reg" else f"{model}_{target}"
+
+
+def model_target(model, target):
+    if model == "set":
+        return "ranktie" if target == "tie" else "rank"
+    return target
 
 
 def stop_requested():
@@ -83,7 +91,7 @@ def fold_job(a):
     r0 = {i: D.load(cache / f"B{a.B}" / "r0" / f"{i:02d}.npz") for i in train}
     tr10 = D.concat([r0[i] for i in train if i not in val])
     va = D.concat([r0[i] for i in val])
-    target = "rank" if a.model == "set" else a.target
+    target = model_target(a.model, a.target)
     grid = []
     for hp in GRIDS[a.model]:
         m = Model(a.model, target, hp, a.groups, a.h, seed=0).fit(tr10, cap_scale=1 / 3)
@@ -146,7 +154,7 @@ def ablate_job(a):
     data = [D.load(cache / f"B{a.B}" / "r0" / f"{i:02d}.npz") for i in train]
     for r in (1, 2):
         data += [D.load(cache / name / f"B{a.B}" / f"fold{a.fold}" / f"r{r}" / f"{i:02d}.npz") for i in train]
-    target = "rank" if a.model == "set" else a.target
+    target = model_target(a.model, a.target)
     t0 = time.time()
     agg = D.concat(data)
     del data
@@ -170,7 +178,7 @@ def main():
     ap.add_argument("--out", required=True)
     ap.add_argument("--B", type=int, required=True)
     ap.add_argument("--model", choices=sorted(GRIDS), required=True)
-    ap.add_argument("--target", choices=["reg", "cls"], default="reg")
+    ap.add_argument("--target", choices=["reg", "cls", "tie"], default="reg", help="tie: M4 with tie-aware targets")
     ap.add_argument("--fold", type=int, required=True)
     ap.add_argument("--groups", nargs="+", default=list(ALL))
     ap.add_argument("--h", type=int, default=F.H)

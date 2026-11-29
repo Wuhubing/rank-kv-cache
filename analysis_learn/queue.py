@@ -15,6 +15,25 @@ import time
 from pathlib import Path
 
 STOP = "/data/weibing/projects/rank-kv-cache/STOP"
+PATTERN = ("analysis_learn.run", "analysis_learn.dataset")
+
+
+def live_jobs():
+    """Command lines of this user's running analysis_learn job processes (from any queue)."""
+    out = []
+    uid = os.getuid()
+    for pid in os.listdir("/proc") if os.path.isdir("/proc") else []:
+        if not pid.isdigit():
+            continue
+        try:
+            if os.stat(f"/proc/{pid}").st_uid != uid:
+                continue
+            cmd = open(f"/proc/{pid}/cmdline", "rb").read().replace(b"\0", b" ").decode().strip()
+        except OSError:
+            continue
+        if any(f"-m {p} " in cmd for p in PATTERN) and not cmd.startswith(("nice", "bash", "sh ")):
+            out.append(cmd)
+    return out
 
 
 def main():
@@ -28,13 +47,17 @@ def main():
     a.logdir.mkdir(parents=True, exist_ok=True)
     env = dict(os.environ, CUDA_VISIBLE_DEVICES="", OMP_NUM_THREADS="1", MKL_NUM_THREADS="1",
                OPENBLAS_NUM_THREADS="1", PYTHONUNBUFFERED="1")
-    todo = []
-    for line in a.jobs.read_text().splitlines():
-        if line.strip() and not line.startswith("#"):
-            marker, cmd = line.split(None, 1)
-            todo.append((marker, cmd))
+    def read():
+        out = []
+        for line in a.jobs.read_text().splitlines():
+            if line.strip() and not line.startswith("#"):
+                marker, cmd = line.split(None, 1)
+                out.append((marker, cmd))
+        return out
     running = {}
     failed = []
+    started = set()
+    todo = read()
     while todo or running:
         for p in [p for p in running if p.poll() is not None]:
             marker, cmd, t0 = running.pop(p)
@@ -44,17 +67,18 @@ def main():
             if not ok:
                 failed.append(cmd)
         stop = os.path.exists(STOP)
-        if stop:
-            todo = []
-        while todo and len(running) < a.workers and os.getloadavg()[0] <= a.max_load:
+        live = live_jobs()
+        todo = [] if stop else [(m, c) for m, c in read() if c not in started and not Path(m).exists()
+                                and not any(c.split(None, 1)[1] in x for x in live)]
+        while todo and len(live) < a.workers and os.getloadavg()[0] <= a.max_load:
             marker, cmd = todo.pop(0)
-            if Path(marker).exists():
-                continue
+            started.add(cmd)
             log = open(a.logdir / (marker.replace("/", "_").strip("_") + ".log"), "w")
             log.write(cmd + "\n")
             log.flush()
             p = subprocess.Popen(["nice", "-n", "10"] + shlex.split(cmd), stdout=log, stderr=subprocess.STDOUT, env=env)
             running[p] = (marker, cmd, time.time())
+            live.append(cmd)
             print(time.strftime("%FT%TZ", time.gmtime()), "START", p.pid, cmd, "->", log.name, flush=True)
             break                       # one start per pass: the 1-minute load average must see it first
         time.sleep(a.gap)

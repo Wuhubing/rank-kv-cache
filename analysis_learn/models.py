@@ -7,7 +7,9 @@
   M4  set    Transformer encoder over the candidate set (one token per          target: rank -- listwise softmax over the
              candidate, features as M2, no positional encoding)                         candidates of a moment; the
                                                                                        offline optimum's victims should get
-                                                                                       the lowest keep (PARROT-style)
+                                                                                       the lowest keep (PARROT-style);
+                                                                                       ranktie -- the same with every
+                                                                                       equally optimal victim as target
 Neural inputs: per-column clipping to the 0.1/99.9 % quantiles of the training rows, then standardisation. The grids
 (GRIDS) are small and fixed; analysis_learn.run picks one point per fold on an inner validation split of the training
 documents by `agreement` (share of the offline optimum's victims the model also evicts).
@@ -42,6 +44,26 @@ def agreement(keep, d):
     rank = np.arange(len(m)) - start[m]
     chosen = rank < d["mom"][m, 2]
     return float((chosen & (d["bel"][order] == 1)).sum() / max(d["mom"][:, 2].sum(), 1))
+
+
+def rank_targets(d, idx, tie=False):
+    """Targets of the listwise loss for rows idx (whole moments). tie=False: the offline optimum's victims (ties among
+    equally distant candidates broken by page id, as kvpolicy Belady). tie=True: every candidate whose capped label
+    log1p(min(d, 1024)) is >= that of the n-th victim -- all evictions that are equally optimal at this moment."""
+    if not tie:
+        return d["bel"][idx].astype(np.float32)
+    mid, lg = d["mid"][idx], d["logd"][idx]
+    order = np.lexsort((-lg, mid))
+    m = mid[order]
+    first = np.r_[True, m[1:] != m[:-1]]
+    start = np.maximum.accumulate(np.where(first, np.arange(len(m)), 0))
+    rank = np.arange(len(m)) - start
+    n = d["mom"][m, 2]
+    thr = {}
+    sel = rank == n - 1
+    thr = dict(zip(m[sel], lg[order][sel]))
+    t = np.array([thr.get(x, -np.inf) for x in mid], np.float32)
+    return (lg >= t).astype(np.float32)
 
 
 def sample_rows(d, cap, rng):
@@ -138,7 +160,7 @@ class Model:
     def _fit_set(self, A, d, idx, opt, E, rng):
         import torch
         mid = d["mid"][idx]
-        bel = torch.from_numpy(d["bel"][idx].astype(np.float32))
+        bel = torch.from_numpy(rank_targets(d, idx, tie=self.target == "ranktie"))
         bounds = np.flatnonzero(np.diff(mid)) + 1
         starts = np.concatenate([[0], bounds])
         ends = np.concatenate([bounds, [len(mid)]])

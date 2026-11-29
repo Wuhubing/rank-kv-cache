@@ -26,9 +26,9 @@ REF = {"lru": "LRU", "ema_z:0.5": "score EMA (α 0.5)", "pow_norm_kth:1.0": "nor
        "belady": "offline optimum"}
 LEARN = {"mlp_reg": "M2 MLP (regression)", "mlp_cls": "M2 MLP (16-step classification)",
          "gbdt": "M1 boosted trees (all groups)", "gru_reg": "M3 GRU (regression)", "gru_cls": "M3 GRU (classification)",
-         "set": "M4 candidate-set Transformer (rank)"}
+         "set": "M4 candidate-set Transformer (rank)", "set_tie": "M4 candidate-set Transformer (rank, tie-aware)"}
 ORDER = ["lru", "ema_z:0.5", "pow_norm_kth:1.0", "v3_linear", "v3_gbdt", "gbdt", "mlp_reg", "mlp_cls", "gru_reg",
-         "gru_cls", "set", "belady"]
+         "gru_cls", "set", "set_tie", "belady"]
 LABEL = dict(REF, **LEARN, v3_linear="13-feature linear (v3, DAgger)", v3_gbdt="boosted trees (v3, 15 features)")
 
 

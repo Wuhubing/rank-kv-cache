@@ -140,7 +140,7 @@ def test_split_holds_out_two_documents():
 
 
 @pytest.mark.parametrize("kind,target", [("gbdt", "reg"), ("mlp", "reg"), ("mlp", "cls"), ("gru", "reg"),
-                                         ("gru", "cls"), ("set", "rank")])
+                                         ("gru", "cls"), ("set", "rank"), ("set", "ranktie")])
 def test_models_fit_replay_and_roundtrip(trace, kind, target, monkeypatch):
     pytest.importorskip("sklearn")
     pytest.importorskip("torch")
@@ -173,3 +173,15 @@ def test_group_subsets_change_inputs(trace):
     assert len(m.prep.cols) == len(F.GROUPS["g0"]) + len(F.GROUPS["g2"])
     m16 = M.Model("mlp", "reg", dict(hidden=8, depth=1), groups=("g0", "g1"), h=16, seed=0)
     assert len(m16.cols) == 7 + 32
+
+
+def test_tie_aware_rank_targets(trace):
+    d, _ = D.collect_doc(trace, B, sample=1.0)
+    idx = np.arange(len(d["logd"]))
+    strict = M.rank_targets(d, idx)
+    tie = M.rank_targets(d, idx, tie=True)
+    assert (tie >= strict).all() and tie.sum() > strict.sum()      # superset of the Belady victims
+    for i in range(len(d["mom"])):                                   # every target is at least as far as each non-target
+        r = d["mid"] == i
+        if tie[r].min() == 0:
+            assert d["logd"][r][tie[r] == 1].min() > d["logd"][r][tie[r] == 0].max()
