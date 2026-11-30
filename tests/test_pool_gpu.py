@@ -32,3 +32,17 @@ def test_pool_equals_replay(model, budgets, beta, N):  # noqa: F811
         ref, _ = c4.pool_run(R, S, sum(budgets), "ema", alpha=0.5, signal="allrank", beta=beta)
         assert int(pool["misses"][r].sum()) == ref
     assert pool["step_misses"].sum() == pool["misses"].sum()
+
+
+def test_run_releases_its_gpu_memory(model):  # noqa: F811
+    """After run() returns, nothing of the run stays allocated (the attention registry used to keep the pool's state)."""
+    import gc
+    P = prompts(3, 2048, seed=5)
+    gc.collect()
+    torch.cuda.empty_cache()
+    base = torch.cuda.memory_allocated()
+    for pol, kw in (("pool", dict(alpha=0.5, pool_beta=2.0, record_scores=True)), ("lru", {}), ("ema", dict(alpha=0.5))):
+        gb2.run(model, P, pol, 24, [72, 72], **kw)
+        gc.collect()
+        torch.cuda.empty_cache()
+        assert torch.cuda.memory_allocated() - base < 8 * 2**20, pol

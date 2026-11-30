@@ -561,6 +561,10 @@ class BatchBench2:
 
 
 @torch.inference_mode()
+def _released_attn(*args, **kwargs):
+    raise RuntimeError("gpu_bench_batch2: attention called after its run ended")
+
+
 def run(model, prompts, policy, steps, budgets, alpha=0.0, K=64, nxt=None, warmup=8, timing=False,
         delay_ns_per_byte=0.0, record_scores=False, overlap=False, policy_impl="v2", pool_beta=0.5):
     """Same interface and outputs as gpu_bench_batch.run, plus per-step miss counts (step_misses [steps]) and
@@ -702,4 +706,9 @@ def run(model, prompts, policy, steps, budgets, alpha=0.0, K=64, nxt=None, warmu
         torch.cuda.synchronize()
         b.keep = []
         b.tiers.clear()
+        # The AttentionInterface registry holds b.attn (and so b) until the next run registers its own; without this the
+        # pool's per-request state (~9 GiB at 8B batch 35) stayed allocated into the next run (evidence-v4 D2, 2026-11-30).
+        if "name" in locals():
+            AttentionInterface.register(name, _released_attn)
+        b.__dict__.clear()
         torch.cuda.empty_cache()
