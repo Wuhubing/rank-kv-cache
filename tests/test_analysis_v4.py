@@ -138,3 +138,11 @@ def test_top_other_cpu_excludes_me_and_has_no_command_lines():
     assert all(set(r) == {"user", "pcpu"} for r in rows)
     import getpass
     assert all(r["user"] != getpass.getuser() for r in top_other_cpu(n=5))
+
+
+def test_write_csv_keeps_keys_missing_from_the_first_row(tmp_path):
+    import csv
+    from analysis_v4.common import write_csv
+    write_csv(tmp_path / "x.csv", [dict(a=1, v1=2.0), dict(a=2, v2=3.0)])
+    rows = list(csv.DictReader(open(tmp_path / "x.csv")))
+    assert list(rows[0]) == ["a", "v1", "v2"] and rows[1]["v2"] == "3"

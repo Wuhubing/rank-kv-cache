@@ -137,7 +137,7 @@ def with_ci(pol, lru, opt, comp, acc, idx):
 def write_csv(path, rows, header=None):
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    header = header or list(rows[0].keys())
+    header = header or list(dict.fromkeys(k for r in rows for k in r))   # all keys, first-seen order (never drop a column)
     with open(path, "w", newline="") as f:
         w = csv.DictWriter(f, fieldnames=header, extrasaction="ignore")
         w.writeheader()

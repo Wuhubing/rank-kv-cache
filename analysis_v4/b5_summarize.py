@@ -155,7 +155,10 @@ def conditions(name, b):
                 monitor_foreign_seen=sum(bool(r.get("monitor_foreign_pids")) for r in runs),
                 lru_tps_cv_v1=float(np.std(lru_tps["v1"]) / np.mean(lru_tps["v1"])) if lru_tps["v1"] else float("nan"),
                 lru_tps_cv_v2=float(np.std(lru_tps["v2"]) / np.mean(lru_tps["v2"])) if lru_tps["v2"] else float("nan"),
-                checks_failed=len(b.get("check_failures", [])))
+                checks_failed=len(b.get("check_failures", [])),
+                second_card_job_runs=(sum(bool(r.get("second_card_job_present")) for r in runs)
+                                      if any("second_card_job_present" in r for r in runs) else "not recorded"),
+                first_run=min(r["before"]["time"] for r in runs), last_run=max(r["after"]["time"] for r in runs))
 
 
 def netgain(trows, prows):
@@ -202,11 +205,19 @@ def main():
                     tr, v = tput_rows(name, b)
                     TP += tr
                     V21 += v
+    MEM = []
+    keys = [k for k in (PH[0] if PH else {}) if k.startswith("mem_")]
+    grp = defaultdict(list)
+    for x in PH:
+        grp[x["config"], x["R"], x["policy"], x["impl"]].append(x)
+    for (c, R, pol, impl), xs in sorted(grp.items()):
+        MEM.append(dict(config=c, R=R, policy=pol, impl=impl, rounds=len(xs), **{k: float(np.max([x[k] for x in xs])) for k in keys}))
     a.out.mkdir(parents=True, exist_ok=True)
     for f, rows in (("policy_phase.csv", T), ("phases_per_round.csv", PH), ("throughput.csv", TP), ("v2_vs_v1.csv", V21),
-                    ("conditions.csv", CO), ("netgain.csv", netgain(TP, T))):
-        if rows:
-            write_csv(a.out / f, rows)
+                    ("conditions.csv", CO), ("netgain.csv", netgain(TP, T)),
+                    ("memory_by_phase.csv", MEM)):
+        if rows:      # union of keys in first-seen order (rows differ: v1 rows have minus_lru_v1_*, v2 rows minus_lru_v2_*)
+            write_csv(a.out / f, rows, header=list(dict.fromkeys(k for r in rows for k in r)))
     for r in T:
         print({k: (round(v, 3) if isinstance(v, float) else v) for k, v in r.items()})
     for r in CO:
