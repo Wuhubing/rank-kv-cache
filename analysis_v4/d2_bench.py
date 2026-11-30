@@ -121,7 +121,17 @@ def main():
     def prompts_for(R):
         return [reqs[i % len(reqs)][1] for i in range(R)]
 
+    def free():
+        """Drop unreachable tensors (reference cycles keep a previous run's buffers alive) before the next run; b128_m32's
+        preparation ran out of memory at batch 32 right after batch 35 / 36 had fit (2026-11-30)."""
+        import gc
+        gc.collect()
+        torch.cuda.empty_cache()
+
     def one(name, steps=a.steps, record=False):
+        free()
+        print(f"[mem] before {name}: allocated {torch.cuda.memory_allocated() / 2**30:.2f} GiB, reserved "
+              f"{torch.cuda.memory_reserved() / 2**30:.2f} GiB", flush=True)
         c = cfgs[name]
         p = pol[c["policy"]]
         al = alpha if p["pol"] == "ema" else (p4["alpha"] if p["pol"] == "pool" else 0.0)
