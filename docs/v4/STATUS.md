@@ -53,3 +53,4 @@ RUNNING: B5 re-measurement (§8.9.3 / §8.10, GPU queue, card 3)
 - 原因（用假会话复现）：Pauser 把 tmux 窗格的根进程（run_fix.sh 的 bash）也停了，tmux 服务器发现窗格根进程停止后会对该窗格的整个进程组发 SIGCONT，把同组的学习任务进程一起恢复。只停窗格根以下的后代则保持 T。
 - 2026-11-30T04:38Z 修正（提交 7c8a4b2）：只暂停窗格根的后代，窗格根只记录状态（等待中的 shell，几乎不占 CPU）；暂停没有保持住的计时运行判为不干净并重试；加真实 tmux 窗格的测试；假驱动测试不再碰真实进程。pytest tests validation（CPU）715 passed，11 skipped。测试和修正期间我们名下没有进程被留在 T 状态。
 - 2026-11-30T04:38:31Z 结束当前 B5 这一项（那 6 次运行暂停无效，作废，标准输出存档于 results_v4/b5_partial_20261129/），04:38:58Z 队列重启（pid 1777041），04:38:59Z B5 重新开始（卡 3，负载 42.7，cpu_contended=true，他人 CPU：joshhan 约 1947%）。04:40Z 起每次计时前学习任务的后代进程均为 T，own-paused-stopped=True。
+- 2026-11-30T10:43:53Z B5 进展：计时运行三组全部完成且返回 0（timing_06b 04:39–06:59Z，timing_8b16 至 08:51Z，timing_8b32 至 10:43Z），开始吞吐运行。
