@@ -560,11 +560,11 @@ class BatchBench2:
         return out.transpose(1, 2).contiguous(), None
 
 
-@torch.inference_mode()
 def _released_attn(*args, **kwargs):
     raise RuntimeError("gpu_bench_batch2: attention called after its run ended")
 
 
+@torch.inference_mode()
 def run(model, prompts, policy, steps, budgets, alpha=0.0, K=64, nxt=None, warmup=8, timing=False,
         delay_ns_per_byte=0.0, record_scores=False, overlap=False, policy_impl="v2", pool_beta=0.5):
     """Same interface and outputs as gpu_bench_batch.run, plus per-step miss counts (step_misses [steps]) and
