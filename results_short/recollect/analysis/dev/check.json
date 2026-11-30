@@ -1,0 +1,24 @@
+{
+  "result_dir": "/data/weibing/projects/rkv-short/recollect/dev",
+  "split": "development",
+  "documents": 20,
+  "rows": 71120,
+  "rows_equal_stored": 71120,
+  "rows_equal_hist": 814,
+  "mean_set_overlap_hist": 0.8341817,
+  "repeat_misses": {
+    "B128": {
+      "LRU": 83862,
+      "current score": 70375,
+      "score EMA": 68258,
+      "Belady": 29359
+    },
+    "B256": {
+      "LRU": 2390,
+      "current score": 1499,
+      "score EMA": 1432,
+      "Belady": 0
+    }
+  },
+  "by_layer_rows": 4480
+}

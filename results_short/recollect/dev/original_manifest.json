@@ -1,0 +1,162 @@
+{
+  "seed": 20261119,
+  "prior_development_ids": [
+    "1d46294ee8fcc0a64828778b04198fcbe4f75841775e1205",
+    "4bd6930b3b65caf89aa127d679a80294f31f9cfa7cdab703",
+    "5b978c8d5792b07ad99da0fc2639c6046051e9c29825ad25",
+    "cbc3f7193f9fa873108c6ccc73a558eb1d2a97b249a1f930",
+    "e6030e255f6b8c70f7b3c9faf0320d4f7729b4eddacf727f"
+  ],
+  "reserved_development_ids": [
+    "gov_report/eaf2acd9c4a757fefc0b0933bd274cccefa900eb9790f6aa",
+    "gov_report/f328905600a19b088f0d4e91dc305b59262a8f2b4b77682e",
+    "gov_report/666d82617c32878d418693bdd0e7f4ff8716b26017869185",
+    "gov_report/051da025ed4174d751c0be47d05cce6cf5d36d4d7e0897bc",
+    "gov_report/79efb6240ef8486e6a6eeb17feafaae41d5cbd53412d244e",
+    "gov_report/7a1cc68b12da91958bd7ebe2c25c69bae3cf95aee04b5e52",
+    "gov_report/0a835927d5d2333bd2525d5f599e81781d951896cc64ad49",
+    "gov_report/f5b4cea3bba6c3989d58b4ea14b70c27bd7507269c704764",
+    "gov_report/ba50360a6669fb0e2fbd41a020483b9bab271b5ce69b5c87",
+    "gov_report/c2a4cfdac819a761d81184d9708cd683900944d37dbc8696",
+    "multifieldqa_en/13b04172d2261a0c9545a0e3670c1c43105ccab41ce1a726",
+    "multifieldqa_en/40a85211345155859f3d2f7268da928f516a65ac6f8c6e08",
+    "multifieldqa_en/67dd297408f3d52f22ede88df0b62644dac86da77f009e71",
+    "multifieldqa_en/7a503a81877d3baca86f8d7179209e4899823433ab3326f3",
+    "multifieldqa_en/048c12357868d908dfb979ef3c5c6cf7f6d85053acf1cac4",
+    "multifieldqa_en/a40877e222497d3ff2efbeb1926e20600f8aac947820063c",
+    "multifieldqa_en/cd0ecda68ad8031330b971fbfdd3794916e815109f004d3b",
+    "multifieldqa_en/4214e20df9d299bae4fb9ba8d1b4792d516812e86960009c",
+    "multifieldqa_en/aeb6cb26b11fc386727a529761d9d233ec7ba8dea9800b0f",
+    "multifieldqa_en/583c9765ccee578fbc4e86090b48ca54163aa00fd5911cfe"
+  ],
+  "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+  "dataset_revision": "5e628be450b7e67fb7ae6e201bd6d8f7056f7672",
+  "gpu": "NVIDIA A100-SXM4-80GB",
+  "dtype": "torch.bfloat16",
+  "page_size": 16,
+  "top_k": 64,
+  "max_new_tokens": 128,
+  "policy": "LRU with full selection rank after equal last-step and hit state",
+  "development": [
+    {
+      "request_id": "gov_report/eaf2acd9c4a757fefc0b0933bd274cccefa900eb9790f6aa",
+      "source_sha256": "4eebd0a3e62d7d300f18b1b62f0caf71bf26a0a19a07ead0d4ba25b03663f95b",
+      "length_band_start": 4096,
+      "prompt_tokens": 7570
+    },
+    {
+      "request_id": "gov_report/f328905600a19b088f0d4e91dc305b59262a8f2b4b77682e",
+      "source_sha256": "2ad256009f6054d82d35f9facd986f4348fb11122708a3aa498a4a6f731e0e12",
+      "length_band_start": 4096,
+      "prompt_tokens": 7246
+    },
+    {
+      "request_id": "gov_report/666d82617c32878d418693bdd0e7f4ff8716b26017869185",
+      "source_sha256": "c0d5a150d5de2e0ff24ed6cd45b7c0948f4953db998dabe37e1204ca2e36fd25",
+      "length_band_start": 4096,
+      "prompt_tokens": 7003
+    },
+    {
+      "request_id": "gov_report/051da025ed4174d751c0be47d05cce6cf5d36d4d7e0897bc",
+      "source_sha256": "685424d709aa1a57cb3bb04ab1d69ff397009043cd8febc43fcdb3bc0c228cf4",
+      "length_band_start": 4096,
+      "prompt_tokens": 7102
+    },
+    {
+      "request_id": "gov_report/79efb6240ef8486e6a6eeb17feafaae41d5cbd53412d244e",
+      "source_sha256": "db6123ff16831685f6d4264cea4b1a5069b4a0bd0c377235e78c4fb7e10e7d1d",
+      "length_band_start": 4096,
+      "prompt_tokens": 7249
+    },
+    {
+      "request_id": "gov_report/7a1cc68b12da91958bd7ebe2c25c69bae3cf95aee04b5e52",
+      "source_sha256": "ec39a31e38257afbb124a209a635e09f4d67734ecf64a72d59fad231bc45b354",
+      "length_band_start": 8192,
+      "prompt_tokens": 11267
+    },
+    {
+      "request_id": "gov_report/0a835927d5d2333bd2525d5f599e81781d951896cc64ad49",
+      "source_sha256": "5f5ee4ced69a80eccf9fb1dd8b8f575c28a1c668409f9891ca3fb96983efc2d6",
+      "length_band_start": 8192,
+      "prompt_tokens": 10650
+    },
+    {
+      "request_id": "gov_report/f5b4cea3bba6c3989d58b4ea14b70c27bd7507269c704764",
+      "source_sha256": "60880b7d8e435bf77561ad9885a6eb3d9ad20fbb563917b044d21346cbb511eb",
+      "length_band_start": 8192,
+      "prompt_tokens": 12230
+    },
+    {
+      "request_id": "gov_report/ba50360a6669fb0e2fbd41a020483b9bab271b5ce69b5c87",
+      "source_sha256": "dc44216c6ebcfbfb8870ff6aa90fde623ca5bc21edf462abf671d98fd041796b",
+      "length_band_start": 8192,
+      "prompt_tokens": 10858
+    },
+    {
+      "request_id": "gov_report/c2a4cfdac819a761d81184d9708cd683900944d37dbc8696",
+      "source_sha256": "bbd99b0f2df8faa8fc41e4d718d7fb84dc3ffb7ad031c0936bbb70c155424930",
+      "length_band_start": 8192,
+      "prompt_tokens": 12331
+    },
+    {
+      "request_id": "multifieldqa_en/13b04172d2261a0c9545a0e3670c1c43105ccab41ce1a726",
+      "source_sha256": "6173dc1018c1d60a6a8a45969649140aab4f5b4f228e4bf852ca429b4156a5ea",
+      "length_band_start": 4096,
+      "prompt_tokens": 7470
+    },
+    {
+      "request_id": "multifieldqa_en/40a85211345155859f3d2f7268da928f516a65ac6f8c6e08",
+      "source_sha256": "2813d0060b8ec79c25980d68810e247e8a546724861590bb6c944bd922ca259a",
+      "length_band_start": 4096,
+      "prompt_tokens": 5756
+    },
+    {
+      "request_id": "multifieldqa_en/67dd297408f3d52f22ede88df0b62644dac86da77f009e71",
+      "source_sha256": "7e14df744e6680c361e46777f08370b117779c26ca63e4d62b9b438cf1dcce25",
+      "length_band_start": 4096,
+      "prompt_tokens": 4918
+    },
+    {
+      "request_id": "multifieldqa_en/7a503a81877d3baca86f8d7179209e4899823433ab3326f3",
+      "source_sha256": "bc0017e0caf0e3b62895e24f87c082c420bc5f7cc792f6e13fdf926f248216c3",
+      "length_band_start": 4096,
+      "prompt_tokens": 6332
+    },
+    {
+      "request_id": "multifieldqa_en/048c12357868d908dfb979ef3c5c6cf7f6d85053acf1cac4",
+      "source_sha256": "ded4172ba47405d18a5b01ea8805aa38f1ee24b5914a9f8fa25222b0aad78301",
+      "length_band_start": 4096,
+      "prompt_tokens": 5748
+    },
+    {
+      "request_id": "multifieldqa_en/a40877e222497d3ff2efbeb1926e20600f8aac947820063c",
+      "source_sha256": "f3382d86b04c6573f3c760dfe11cce8849cf1a4464decde375b9c25618997351",
+      "length_band_start": 8192,
+      "prompt_tokens": 9430
+    },
+    {
+      "request_id": "multifieldqa_en/cd0ecda68ad8031330b971fbfdd3794916e815109f004d3b",
+      "source_sha256": "f292d65338aa055302336d93417b5431d2390c7a891ac5f95699de9808ed45bd",
+      "length_band_start": 8192,
+      "prompt_tokens": 9055
+    },
+    {
+      "request_id": "multifieldqa_en/4214e20df9d299bae4fb9ba8d1b4792d516812e86960009c",
+      "source_sha256": "89c056c586d3282840033a4561c8bb9e88a78d200967d1b170c7680c8b5a474b",
+      "length_band_start": 8192,
+      "prompt_tokens": 9966
+    },
+    {
+      "request_id": "multifieldqa_en/aeb6cb26b11fc386727a529761d9d233ec7ba8dea9800b0f",
+      "source_sha256": "fd464adbaedb95a80e895a15ce6dd4b83cb637879b73947f574fd393b1c3b1be",
+      "length_band_start": 8192,
+      "prompt_tokens": 8799
+    },
+    {
+      "request_id": "multifieldqa_en/583c9765ccee578fbc4e86090b48ca54163aa00fd5911cfe",
+      "source_sha256": "88dfc020cee354b22825b028d76eb98678e61b4c20a9a115c720574446e2abbd",
+      "length_band_start": 8192,
+      "prompt_tokens": 11429
+    }
+  ]
+}

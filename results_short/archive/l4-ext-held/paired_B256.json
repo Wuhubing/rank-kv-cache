@@ -1,0 +1,80 @@
+{
+  "documents": 40,
+  "strata": {
+    "gov_report/4096": 10,
+    "gov_report/8192": 10,
+    "multifieldqa_en/4096": 10,
+    "multifieldqa_en/8192": 10
+  },
+  "budget": 256,
+  "pairs": [
+    {
+      "baseline": "LRU",
+      "policy": "current score",
+      "unit": "repeat misses, summed over 28 layers per document",
+      "baseline_total": 6204,
+      "policy_total": 3920,
+      "numerator_saved": 2284,
+      "denominator": 6204,
+      "relative_drop": 0.36814958091553834,
+      "ci_low": 0.3174229890677552,
+      "ci_high": 0.4258877422579735,
+      "wins": 20,
+      "ties": 14,
+      "losses": 6,
+      "point_gt_10pct": true,
+      "ci_low_gt_10pct": true
+    },
+    {
+      "baseline": "LRU",
+      "policy": "score EMA",
+      "unit": "repeat misses, summed over 28 layers per document",
+      "baseline_total": 6204,
+      "policy_total": 3768,
+      "numerator_saved": 2436,
+      "denominator": 6204,
+      "relative_drop": 0.39264990328820115,
+      "ci_low": 0.34437442155228964,
+      "ci_high": 0.4485202973649977,
+      "wins": 22,
+      "ties": 15,
+      "losses": 3,
+      "point_gt_10pct": true,
+      "ci_low_gt_10pct": true
+    },
+    {
+      "baseline": "LRU",
+      "policy": "Belady",
+      "unit": "repeat misses, summed over 28 layers per document",
+      "baseline_total": 6204,
+      "policy_total": 109,
+      "numerator_saved": 6095,
+      "denominator": 6204,
+      "relative_drop": 0.9824306898774984,
+      "ci_low": 0.9716410837498463,
+      "ci_high": 0.9956372830460359,
+      "wins": 24,
+      "ties": 16,
+      "losses": 0,
+      "point_gt_10pct": true,
+      "ci_low_gt_10pct": true
+    },
+    {
+      "baseline": "current score",
+      "policy": "score EMA",
+      "unit": "repeat misses, summed over 28 layers per document",
+      "baseline_total": 3920,
+      "policy_total": 3768,
+      "numerator_saved": 152,
+      "denominator": 3920,
+      "relative_drop": 0.03877551020408163,
+      "ci_low": 0.023749013327734818,
+      "ci_high": 0.05589655014211137,
+      "wins": 20,
+      "ties": 17,
+      "losses": 3,
+      "point_gt_10pct": false,
+      "ci_low_gt_10pct": false
+    }
+  ]
+}
