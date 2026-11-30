@@ -1,4 +1,4 @@
-WAITING-GPU: B5 (re-measurement from scratch under §8.10; queue wb-rkv-v4-queue, deadline 2026-12-10T00:00Z)
+RUNNING: B5 re-measurement (§8.9.3 / §8.10, GPU queue, card 3)
 - 2026-11-29T00:56:53Z 任务书放好，等待启动。
 - 2026-11-29T00:58Z 建分支 evidence-v4（090c793），mini worktree .claude/worktrees/v4，wulab2 /data/weibing/projects/rkv-v4（data、.venv 链到 rank-kv-cache）。
 - 2026-11-29T01:00Z A1 核对通过：8B B=96 LRU 1,511,135、Bélády 982,501、访问 32,997,888（analysis_v4.replay 重放与 results_v2/ext/8b_dev 一致）。
@@ -49,3 +49,7 @@ WAITING-GPU: B5 (re-measurement from scratch under §8.10; queue wb-rkv-v4-queue
 - §8.10 第 6 条的处理：19:18–19:47Z 的 27 次有效运行（0.6B batch 16，round 0–2 的部分格）有效，但 e_bench 只在一个 batch 全部跑完后才把逐步数据写盘，这些运行的逐步数据只在进程内存中，结束进程后无法恢复；日志里只有中位步长和吞吐（存档 results_v4/b5_partial_20261129/）。因此 B5 按 §8.9.3 从头重测，这 27 次不进任何表。
 - 2026-11-29T22:30:38Z 队列按 §8.10 重启（pid 113165），gpu_queue.log 已写"rules: section 8.10"。当时 4 张卡各有 2 个他人进程，B5 等卡。
 - 2026-11-30T02:01:51Z 队列检查 22:30–02:00Z：4 张卡一直各有 2 个他人进程，B5 等卡。
+- 2026-11-30T04:30:50Z B5 在卡 3（GPU-850490f2-9baf-0ef9-bf4e-a84a10d01f50）开始；卡上测试 37 passed / 1 deselected。但暂停没有生效：SIGSTOP 之后学习任务的进程仍是 S/R，own-paused-stopped=False（6 次运行，04:32–04:38Z）。
+- 原因（用假会话复现）：Pauser 把 tmux 窗格的根进程（run_fix.sh 的 bash）也停了，tmux 服务器发现窗格根进程停止后会对该窗格的整个进程组发 SIGCONT，把同组的学习任务进程一起恢复。只停窗格根以下的后代则保持 T。
+- 2026-11-30T04:38Z 修正（提交 7c8a4b2）：只暂停窗格根的后代，窗格根只记录状态（等待中的 shell，几乎不占 CPU）；暂停没有保持住的计时运行判为不干净并重试；加真实 tmux 窗格的测试；假驱动测试不再碰真实进程。pytest tests validation（CPU）715 passed，11 skipped。测试和修正期间我们名下没有进程被留在 T 状态。
+- 2026-11-30T04:38:31Z 结束当前 B5 这一项（那 6 次运行暂停无效，作废，标准输出存档于 results_v4/b5_partial_20261129/），04:38:58Z 队列重启（pid 1777041），04:38:59Z B5 重新开始（卡 3，负载 42.7，cpu_contended=true，他人 CPU：joshhan 约 1947%）。04:40Z 起每次计时前学习任务的后代进程均为 T，own-paused-stopped=True。
