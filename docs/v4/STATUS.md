@@ -1,4 +1,4 @@
-RUNNING: B5 re-measurement (§8.9.3 / §8.10, GPU queue, card 3)
+RUNNING: D4 (GPU queue, card 0); second card: D2 preparation (card 1)
 - 2026-11-29T00:56:53Z 任务书放好，等待启动。
 - 2026-11-29T00:58Z 建分支 evidence-v4（090c793），mini worktree .claude/worktrees/v4，wulab2 /data/weibing/projects/rkv-v4（data、.venv 链到 rank-kv-cache）。
 - 2026-11-29T01:00Z A1 核对通过：8B B=96 LRU 1,511,135、Bélády 982,501、访问 32,997,888（analysis_v4.replay 重放与 results_v2/ext/8b_dev 一致）。
@@ -61,3 +61,7 @@ RUNNING: B5 re-measurement (§8.9.3 / §8.10, GPU queue, card 3)
   - G5 没有拆：G5 还没有运行脚本（可选项，排最后），没有可拆的正确性测试。
   - 主卡元数据：run_guard 的每次运行记录 second_card_job_before/after（GPU2 锁持有者 + wb-rkv-gpu2-* 会话）和 second_card_job_present。主目录 14:04Z 更新到 b6f4499（B5 正在跑的计时子进程不受影响：Python 已载入，run_b5.sh 未改；改动只增加记录字段，不改有效性规则）。B5 中在这之前开始的运行没有这个字段，按时间判断：tput_8b16（13:13Z 起）从 13:55:08Z 起与 rkv-pr10 在卡 1 的重新采集同时进行（卡 3 计时，卡 1 是第二张卡），结果页环境说明里写明。
   - 测试：tests/test_run_guard.py（记录第二卡任务）、tests/test_bench_drivers_fake.py（--prep-only 存盘后 --prep-from 复用、不跑准备运行；参数不同则不复用）。pytest tests validation（CPU）717 passed，11 skipped。
+- 2026-11-30T17:25:03Z B5 完成：rc=0，check_outputs 完整（4 组配置 × 计时/吞吐，每格 5 轮，v1/v2 同轮配对，P4 每轮一次），卡 3（GPU-850490f2-9baf-0ef9-bf4e-a84a10d01f50），04:38:59–17:25:03Z（12 小时 46 分），输出 out/v4/b5 5.7 MB。440 次保留运行自家任务全部为 T；13 次因卡上出现他人进程作废重跑，0 格缺失。计时运行负载 34.0–47.7（他人约 2000% CPU 的作业），全部 cpu_contended=true，结果页写明"不是清洁运行，计时偏保守"及各项偏差方向。17:25:03Z 队列接着在卡 0 开始 D4。
+- B5 汇总：analysis_v4/b5_summarize.py → results_v4/b5/*.csv；结果页 docs/v4/B5_results.md 由 analysis_v4/b5_page.py 从 CSV 生成（含 §8.9.5 要求的运行条件、负载范围、自家任务暂停核验、cpu_contended、第二卡任务、偏差方向）。发现并修正：analysis_v4/common.write_csv 只用第一行的列名，v2 行的"减 LRU"列被丢掉；改为取所有行的列并加测试（pytest 718 passed，11 skipped）。
+- 2026-11-30T17:33:55Z 已在 PR #12 留 v1/v2 对比（https://github.com/Wuhubing/rank-kv-cache/pull/12#issuecomment-7286498089，未改 PR #12 描述），在 PR #11 留 R11-7 补充回复（https://github.com/Wuhubing/rank-kv-cache/pull/11#issuecomment-7286498993），只用这次重测的数据。
+- 失误记录：生成汇总时一次 rsync 把改过的 b5 脚本、common.py 和测试也同步进了第二卡的 checkout（D2 准备正在从那里运行）；d2_bench / run_guard 没变，正在跑的任务不受影响；随即用 git checkout 恢复到 b6f4499。
