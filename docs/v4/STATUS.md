@@ -54,3 +54,10 @@ RUNNING: B5 re-measurement (§8.9.3 / §8.10, GPU queue, card 3)
 - 2026-11-30T04:38Z 修正（提交 7c8a4b2）：只暂停窗格根的后代，窗格根只记录状态（等待中的 shell，几乎不占 CPU）；暂停没有保持住的计时运行判为不干净并重试；加真实 tmux 窗格的测试；假驱动测试不再碰真实进程。pytest tests validation（CPU）715 passed，11 skipped。测试和修正期间我们名下没有进程被留在 T 状态。
 - 2026-11-30T04:38:31Z 结束当前 B5 这一项（那 6 次运行暂停无效，作废，标准输出存档于 results_v4/b5_partial_20261129/），04:38:58Z 队列重启（pid 1777041），04:38:59Z B5 重新开始（卡 3，负载 42.7，cpu_contended=true，他人 CPU：joshhan 约 1947%）。04:40Z 起每次计时前学习任务的后代进程均为 T，own-paused-stopped=True。
 - 2026-11-30T10:43:53Z B5 进展：计时运行三组全部完成且返回 0（timing_06b 04:39–06:59Z，timing_8b16 至 08:51Z，timing_8b32 至 10:43Z），开始吞吐运行。
+- 2026-11-30T14:05Z §8.11 已读并执行（不打断 B5，主队列未重启）：
+  - 第二张卡的锁 GPU2_LOCK 在 13:55:08Z 已由 rkv-pr10 取得（`rkv-pr10 1 2026-11-30T13:55:08Z`，会话 wb-rkv-collect2-pr10，卡 1），按优先顺序先给它。
+  - 拆出来的非计时工作：D2 的准备运行（每个配置一次的不计时运行 + 检查 (a) GPU=模拟器、(b) 同 batch 下与 LRU 的 miss 比较）。d2_bench 新增 --prep-only（只跑准备运行并存盘）和 --prep-from（计时时直接用；参数必须完全一致，否则不用；某配置存下的 token/rank 与计时运行不一致时，在主卡上重新准备，不信任拷贝）。runs/run_phase2.sh 的 D2 在 out/v4/d2_prep/<name>/prep.json 存在时自动加 --prep-from。第二卡上的准备运行不以卡是否干净为有效条件（不计时；他人进程照记），开始前卡必须没有任何进程（§8.11 #2）。
+  - runs/gpu2_prep.sh 在 tmux wb-rkv-gpu2-d2prep 里运行（独立 checkout /data/weibing/projects/rkv-v4-gpu2，不改主队列正在用的代码目录），每 10 分钟检查一次：锁空出、且有一张不是卡 2、不是主卡、没有任何进程的卡时取锁（mkdir，owner 行），先跑卡上测试，再跑全部 9 组 D2 准备，结束和收到信号时删锁；日志 results_v4/gpu2.log（等待期间每 10 分钟记一次锁的持有者）。14:00:33Z 开始等待。
+  - G5 没有拆：G5 还没有运行脚本（可选项，排最后），没有可拆的正确性测试。
+  - 主卡元数据：run_guard 的每次运行记录 second_card_job_before/after（GPU2 锁持有者 + wb-rkv-gpu2-* 会话）和 second_card_job_present。主目录 14:04Z 更新到 b6f4499（B5 正在跑的计时子进程不受影响：Python 已载入，run_b5.sh 未改；改动只增加记录字段，不改有效性规则）。B5 中在这之前开始的运行没有这个字段，按时间判断：tput_8b16（13:13Z 起）从 13:55:08Z 起与 rkv-pr10 在卡 1 的重新采集同时进行（卡 3 计时，卡 1 是第二张卡），结果页环境说明里写明。
+  - 测试：tests/test_run_guard.py（记录第二卡任务）、tests/test_bench_drivers_fake.py（--prep-only 存盘后 --prep-from 复用、不跑准备运行；参数不同则不复用）。pytest tests validation（CPU）717 passed，11 skipped。
