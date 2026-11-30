@@ -168,7 +168,7 @@ def main():
 
 Full tables (all policies, net gain, memory by phase): {link}.
 """)
-    (a.dir / "pr11_r11-7_comment.md").write_text(f"""**Supplementary reply to R11-7 (kernel timing, memory by phase, net gain)** — the timing runs that were not done in PR #11 were
+    (a.dir / "pr11_r11-7_comment.md").write_text(f"""**Supplementary reply to Xiaoyang Wu's review, R11-7 (kernel timing, memory by phase, net gain)** — the timing runs that were not done in PR #11 were
 re-measured in evidence-v4 (B5) with v1 and v2 paired in every round.
 
 {p['env']}
@@ -186,6 +186,12 @@ policy mean step, 95 % CI over rounds):
 
 Policy-phase and throughput tables for all policies: {link}.
 """)
+    for fn in ("pr11_r11-7_comment.md", "pr12_v1_v2_comment.md"):    # PR readers do not know the task book or agent names
+        t = (a.dir / fn).read_text()
+        for old, new in (("(section 8.10: sessions", "(sessions"), ("Second card (section 8.11): ", "Second card: "),
+                         ("rkv-pr10's re-collection", "another untimed data-collection job of ours")):
+            t = t.replace(old, new)
+        (a.dir / fn).write_text(t)
     print(f"wrote {a.page}, {a.dir}/pr11_r11-7_comment.md, {a.dir}/pr12_v1_v2_comment.md")
 
 
