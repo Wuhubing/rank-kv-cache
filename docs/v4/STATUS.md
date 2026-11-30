@@ -1,4 +1,4 @@
-RUNNING: D4 (GPU queue, card 0); second card: D2 preparation (card 1)
+RUNNING: D2 (GPU queue, card 0)
 - 2026-11-29T00:56:53Z 任务书放好，等待启动。
 - 2026-11-29T00:58Z 建分支 evidence-v4（090c793），mini worktree .claude/worktrees/v4，wulab2 /data/weibing/projects/rkv-v4（data、.venv 链到 rank-kv-cache）。
 - 2026-11-29T01:00Z A1 核对通过：8B B=96 LRU 1,511,135、Bélády 982,501、访问 32,997,888（analysis_v4.replay 重放与 results_v2/ext/8b_dev 一致）。
@@ -65,3 +65,7 @@ RUNNING: D4 (GPU queue, card 0); second card: D2 preparation (card 1)
 - B5 汇总：analysis_v4/b5_summarize.py → results_v4/b5/*.csv；结果页 docs/v4/B5_results.md 由 analysis_v4/b5_page.py 从 CSV 生成（含 §8.9.5 要求的运行条件、负载范围、自家任务暂停核验、cpu_contended、第二卡任务、偏差方向）。发现并修正：analysis_v4/common.write_csv 只用第一行的列名，v2 行的"减 LRU"列被丢掉；改为取所有行的列并加测试（pytest 718 passed，11 skipped）。
 - 2026-11-30T17:33:55Z 已在 PR #12 留 v1/v2 对比（https://github.com/Wuhubing/rank-kv-cache/pull/12#issuecomment-7286498089，未改 PR #12 描述），在 PR #11 留 R11-7 补充回复（https://github.com/Wuhubing/rank-kv-cache/pull/11#issuecomment-7286498993），只用这次重测的数据。
 - 失误记录：生成汇总时一次 rsync 把改过的 b5 脚本、common.py 和测试也同步进了第二卡的 checkout（D2 准备正在从那里运行）；d2_bench / run_guard 没变，正在跑的任务不受影响；随即用 git checkout 恢复到 b6f4499。
+- 2026-11-30T19:35:04Z D4 完成：rc=0，check_outputs 完整，卡 0（GPU-a74391df-5c27-152f-d0c0-6b86f8ea07d3），17:25:03–19:35:04Z（2 小时 10 分；其中 C1b PCIe 测量先跑，rc=0，峰值 26.29 GB/s）。19:35:04Z 队列在卡 0 开始 D2。
+- 第二张卡 D2 准备：b128_m32 两次显存不足（18:25Z 在 ema@32、20:30Z 在 pool@34）。原因：gpu_bench_batch2.run 把 b.attn 注册进 transformers 的 AttentionInterface，注册表一直持有上一轮的 bench 对象，pool 的每请求状态（约 8–9 GiB）要到下一轮重新注册才释放；在 8B batch 32–36 时下一轮就装不下。计时轮次按随机顺序跑配置，主卡 D2 到 b128_m32 时同样会出错，而 D2 失败会整项重跑。
+- 修正（cf88854、7664f06、1856892）：d2_bench 每次运行前 gc + empty_cache 并记录显存；run() 结束时把注册表换成占位函数并清空 bench 对象（只改运行结束后的清理，不改计时部分）；新 GPU 测试检查 pool / LRU / EMA 运行后不留显存。第一版把辅助函数插在 @torch.inference_mode() 和 run() 之间，8 个 GPU 测试失败，已改正；卡 1 上 GPU 测试 35 passed / 1 deselected，CPU 718 passed / 11 skipped。修正后 b128_m32 准备在卡 1 重跑通过（12 个配置前显存都回到 15.27 GiB），9 组 D2 准备全部完成（out/v4/d2_prep，2.0 GB），21:31:17Z 释放锁。新增 runs/gpu2_run.sh（第二卡单条非计时命令）。
+- 2026-11-30T21:32Z 主目录更新到 1856892。D2 正在跑的子进程（curve b128，21:25Z 起，旧代码已载入）不受影响；之后每组新开进程，用修正后的代码（这是项中途的代码变化：只影响运行结束后的显存释放；不改会使 D2 在 b128_m32 失败后整项重跑）。run_phase2.sh 未变。
