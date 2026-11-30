@@ -89,3 +89,19 @@ def test_d2_configs_budget_candidates_and_diagnostics():
     assert c["lru@33"]["in_budget"] is False and "out of budget" in c["lru@33"]["role"]
     assert c["lru@34"]["in_budget"] is False
     assert all(v["in_budget"] for k, v in c.items() if not k.startswith("lru@3") or k == "lru@32")
+
+
+def test_second_card_job_is_recorded(tmp_path, monkeypatch):
+    """Section 8.11 #4: every guarded run records whether a second-card job of ours (GPU2 lock) was running."""
+    from analysis_v4 import run_guard as rg
+    lock = tmp_path / "GPU2_LOCK"
+    monkeypatch.setenv("RKV_GPU2_LOCK", str(lock))
+    st = lambda: {"other_pids": [], "cpu_contended": False}  # noqa: E731
+    _, rec = rg.guarded(lambda: 1, st, wait_max=1, poll=0.05, probe=lambda: [])
+    assert rec["second_card_job_present"] in (False, True)     # True only if a real wb-rkv-gpu2-* session exists
+    assert rec["second_card_job_before"]["lock_owner"] is None
+    lock.mkdir()
+    (lock / "owner").write_text("rkv-pr10 1 2026-11-30T14:00:00Z\n")
+    _, rec = rg.guarded(lambda: 1, st, wait_max=1, poll=0.05, probe=lambda: [])
+    assert rec["second_card_job_present"] is True
+    assert rec["second_card_job_before"]["lock_owner"].startswith("rkv-pr10 1")

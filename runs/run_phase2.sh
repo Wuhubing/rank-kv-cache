@@ -26,10 +26,11 @@ if [[ $STEP == all || $STEP == d2 ]]; then
   r=$?; log "d2 gpu pytest rc=$r: $(tail -n 1 logs_v4/d2_gpu_pytest.txt)"; [ $r -ne 0 ] && exit 2
   SL=results_v4/d2_memory_batch/slots
   D2="python -m analysis_v4.d2_bench --wait-clean --wait-max 1800 --retries 2 --rounds 5"
-  $D2 --slots $SL/slots.json --target-b 96 --lru-curve 16 20 24 28 32 36 40 --out out/v4/d2/lru_curve_b96 > logs_v4/d2_curve_b96.txt 2>&1; r=$?; note $r; log "d2 curve b96 rc=$r"
-  $D2 --slots $SL/slots_B128.json --target-b 128 --lru-curve 24 28 32 --out out/v4/d2/lru_curve_b128 > logs_v4/d2_curve_b128.txt 2>&1; r=$?; note $r; log "d2 curve b128 rc=$r"
-  for M in 24 28 32 36; do $D2 --slots $SL/slots.json --target-b 96 --lru-batch $M --out out/v4/d2/b96_m$M > logs_v4/d2_b96_m$M.txt 2>&1; r=$?; note $r; log "d2 b96 m$M rc=$r"; done
-  for M in 24 28 32; do $D2 --slots $SL/slots_B128.json --target-b 128 --lru-batch $M --out out/v4/d2/b128_m$M > logs_v4/d2_b128_m$M.txt 2>&1; r=$?; note $r; log "d2 b128 m$M rc=$r"; done
+  pf() { [ -f out/v4/d2_prep/$1/prep.json ] && echo "--prep-from out/v4/d2_prep/$1"; }   # section 8.11: second-card preparation
+  $D2 --slots $SL/slots.json --target-b 96 --lru-curve 16 20 24 28 32 36 40 $(pf lru_curve_b96) --out out/v4/d2/lru_curve_b96 > logs_v4/d2_curve_b96.txt 2>&1; r=$?; note $r; log "d2 curve b96 rc=$r"
+  $D2 --slots $SL/slots_B128.json --target-b 128 --lru-curve 24 28 32 $(pf lru_curve_b128) --out out/v4/d2/lru_curve_b128 > logs_v4/d2_curve_b128.txt 2>&1; r=$?; note $r; log "d2 curve b128 rc=$r"
+  for M in 24 28 32 36; do $D2 --slots $SL/slots.json --target-b 96 --lru-batch $M $(pf b96_m$M) --out out/v4/d2/b96_m$M > logs_v4/d2_b96_m$M.txt 2>&1; r=$?; note $r; log "d2 b96 m$M rc=$r"; done
+  for M in 24 28 32; do $D2 --slots $SL/slots_B128.json --target-b 128 --lru-batch $M $(pf b128_m$M) --out out/v4/d2/b128_m$M > logs_v4/d2_b128_m$M.txt 2>&1; r=$?; note $r; log "d2 b128 m$M rc=$r"; done
 fi
 if [[ $STEP == all || $STEP == d3 ]]; then
   # default-path check: 2 dev documents with the default selector, compared bit for bit with data/dev

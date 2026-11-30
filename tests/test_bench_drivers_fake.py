@@ -148,3 +148,40 @@ def test_d2_bench_checks_and_records(monkeypatch, tmp_path):
     assert "main" in roles and any("out of budget" in x for x in roles)
     assert runs["equal_miss"] and all("miss_rate_timed" in v for v in runs["equal_miss"].values())
     assert {r["config"] for r in runs["runs"] if r["round"] == 0} == set(meta["configs"])
+
+
+def test_d2_prep_on_second_card_then_reused(monkeypatch, tmp_path):
+    """Section 8.11: --prep-only saves the untimed preparation runs and checks; --prep-from reuses them (same arguments),
+    skipping the preparation runs; different arguments -> not reused."""
+    from analysis_v4 import d2_bench as d2
+    state = install_fakes(monkeypatch)
+    monkeypatch.setattr(d2, "gpu_state", state)
+    monkeypatch.setattr(d2, "load_prompts", lambda split, sub, n: (None, None, FakeModel, [(f"r{i}", [1] * 40) for i in range(3)]))
+    monkeypatch.setattr(d2, "frozen", lambda f: ({96: 0.6}, {}))
+    slots = tmp_path / "slots.json"
+    slots.write_text(json.dumps(dict(target_lru_B=96, layers=L, alpha=0.6,
+                                     B_pi={"ema": dict(nominal_B=60, slots_per_seq=120), "alloc+ema": dict(alloc=[64, 64])})))
+    base = ["d2_bench", "--slots", str(slots), "--target-b", "96", "--lru-batch", "2", "--steps", "12", "--warmup", "2",
+            "--tokens", "8", "--wait-clean"]
+    prep = tmp_path / "prep"
+    monkeypatch.setattr(sys, "argv", base + ["--out", str(prep), "--prep-only"])
+    CALLS.clear()
+    d2.main()
+    n_prep = len(CALLS)
+    saved = json.loads((prep / "prep.json").read_text())
+    assert n_prep == len(saved["prep_misses"]) and not (prep / "runs.json").exists()
+    out = tmp_path / "timed"
+    monkeypatch.setattr(sys, "argv", base + ["--out", str(out), "--rounds", "1", "--prep-from", str(prep)])
+    CALLS.clear()
+    d2.main()
+    runs = json.loads((out / "runs.json").read_text())
+    full_steps = [c for c in CALLS if c["steps"] == 12]
+    assert len(full_steps) == len(saved["prep_misses"])          # only the timed runs, no preparation runs
+    assert all(v.startswith("second card") for v in runs["prep_source"].values())
+    assert all(r["tokens_equal_prep"] and r["ranks_equal_prep"] for r in runs["runs"])
+    assert runs["equal_miss"] and runs["checks"] == saved["checks"]
+    out2 = tmp_path / "timed2"                                       # different --steps: saved preparation not used
+    monkeypatch.setattr(sys, "argv", [x if x != "12" else "14" for x in base] + ["--out", str(out2), "--rounds", "1",
+                                                                                  "--prep-from", str(prep)])
+    d2.main()
+    assert all(v == "this card" for v in json.loads((out2 / "runs.json").read_text())["prep_source"].values())

@@ -21,6 +21,8 @@ batch needs more (recorded). Policy kernel: --policy-impl (default v2); the pool
 """
 import argparse
 import json
+import os
+import time
 from pathlib import Path
 
 import numpy as np
@@ -73,6 +75,11 @@ def main():
     ap.add_argument("--wait-clean", action="store_true")
     ap.add_argument("--wait-max", type=int, default=1800)
     ap.add_argument("--retries", type=int, default=2)
+    ap.add_argument("--prep-only", action="store_true",
+                    help="section 8.11: run only the (untimed) preparation runs and checks (a), (b); save them in --out for "
+                         "--prep-from (meant for the second card)")
+    ap.add_argument("--prep-from", type=Path, help="reuse preparation runs saved by --prep-only (same arguments required); "
+                    "a config whose saved tokens / ranks differ from the timed runs is re-prepared on this card")
     a = ap.parse_args()
     import torch
     import gpu_bench_batch2 as gb2
@@ -128,7 +135,11 @@ def main():
         recs = []
         for attempt in range(a.retries + 1):
             try:
-                res, rec = rg.guarded(fn, gpu_state, wait_max=wait_cap, pause=pause)
+                if a.prep_only:     # section 8.11 #6: untimed second-card work runs to the end; other processes only recorded
+                    res, rec = rg.guarded(fn, gpu_state, wait_max=0, probe=lambda: [], pause=False)
+                    rec["clean"], rec["note"] = True, "untimed preparation run (second card): other processes recorded, not a validity condition"
+                else:
+                    res, rec = rg.guarded(fn, gpu_state, wait_max=wait_cap, pause=pause)
             except rg.UncleanCard as e:
                 res, rec = None, dict(clean=False, error=str(e))
             rec["attempt"] = attempt
@@ -139,15 +150,35 @@ def main():
             torch.cuda.empty_cache()
         return None, None, recs
 
-    prep, checks, prep_misses, discarded, missing = {}, {}, {}, [], []
-    for name, c in cfgs.items():
+    prep, checks, prep_misses, discarded, missing, prep_source = {}, {}, {}, [], [], {}
+    FP_KEYS = ("slots", "target_b", "lru_batch", "lru_curve", "split", "frozen", "steps", "warmup", "tokens", "policy_impl")
+    fingerprint = {k: meta["args"][k] for k in FP_KEYS}
+    if a.prep_from:
+        pf = a.prep_from / "prep.json"
+        saved = json.loads(pf.read_text()) if pf.exists() else None
+        if saved and saved["fingerprint"] == fingerprint:
+            for name in cfgs:
+                if name in saved["prep_misses"] and (a.prep_from / f"prep_{name}.npz").exists():
+                    z = np.load(a.prep_from / f"prep_{name}.npz")
+                    prep[name] = dict(ranks=z["ranks"].astype(np.int64), gen=json.loads(str(z["gen"])))
+                    checks[name], prep_misses[name] = saved["checks"][name], saved["prep_misses"][name]
+                    prep_source[name] = f"second card ({saved['card']}, {saved['time']})"
+                    if not checks[name]["gpu_equals_simulator"]:
+                        exit_code = max(exit_code, 5)
+            print(f"prep from {a.prep_from}: {sorted(prep)}", flush=True)
+        else:
+            print(f"prep from {a.prep_from}: not usable (missing or different arguments); preparing here", flush=True)
+
+    def do_prep(name):
+        nonlocal exit_code, discarded
+        c = cfgs[name]
         p = pol[c["policy"]]
         res, rec, bad = guarded(lambda: one(name, record=(p["pol"] in ("ema", "pool"))), pause=False)
         discarded += [dict(phase="prep", config=name, **b) for b in bad]
         if res is None:
             missing.append(dict(phase="prep", config=name))
             exit_code = max(exit_code, 4)
-            continue
+            return False
         R = c["R"]
         diff_layer, diff_req, outside = 0, [], 0
         if p["pol"] == "pool":
@@ -197,6 +228,27 @@ def main():
         print(f"prep {name}: R={R} misses {int(res['misses'].sum())} outside={outside}", flush=True)
         del res
         torch.cuda.empty_cache()
+        prep_source[name] = "this card"
+        return True
+    for name in cfgs:
+        if name not in prep:
+            do_prep(name)
+    if a.prep_only:
+        import subprocess as _sp
+        card = _sp.run(["nvidia-smi", "-i", os.environ.get("CUDA_VISIBLE_DEVICES", "0"), "--query-gpu=index,uuid",
+                        "--format=csv,noheader"], capture_output=True, text=True).stdout.strip()
+        for name, v in prep.items():
+            np.savez_compressed(a.out / f"prep_{name}.npz", ranks=np.asarray(v["ranks"]).astype(np.int32),
+                                gen=json.dumps(v["gen"]))
+        (a.out / "prep.json").write_text(json.dumps(dict(fingerprint=fingerprint, card=card,
+                                                         time=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+                                                         checks=checks, prep_misses=prep_misses, missing=missing,
+                                                         discarded_runs=discarded), default=str))
+        meta["end"], meta["exit_code"], meta["prep_only"] = gpu_state(), exit_code, True
+        (a.out / "meta.json").write_text(json.dumps(meta, indent=1, default=str))
+        if exit_code:
+            raise SystemExit(exit_code)
+        return
     equal_miss = {}                            # (b) equal misses vs LRU at the same batch (same request list)
     for name, c in cfgs.items():
         ref = f"lru@{c['R']}"
@@ -229,6 +281,13 @@ def main():
             n = len(lat) - a.warmup
             tok_ok = res["gen"] == prep[name]["gen"]
             rank_ok = bool(np.array_equal(res["ranks"], prep[name]["ranks"]))
+            if not (tok_ok and rank_ok) and prep_source.get(name, "").startswith("second card"):
+                old = prep_source[name]                # section 8.11: re-prepare on this card instead of trusting the copy
+                del prep[name]
+                if do_prep(name):
+                    prep_source[name] = f"this card (saved preparation from {old} differed from the timed run)"
+                    tok_ok = res["gen"] == prep[name]["gen"]
+                    rank_ok = bool(np.array_equal(res["ranks"], prep[name]["ranks"]))
             if not (tok_ok and rank_ok):
                 exit_code = max(exit_code, 5)
             runs.append(dict(config=name, policy=cfgs[name]["policy"], R=R, role=cfgs[name]["role"],
@@ -248,7 +307,8 @@ def main():
                   f"monitor {rec['monitor_foreign_pids']} load {rec['before']['loadavg1']:.1f}", flush=True)
             del res
             torch.cuda.empty_cache()
-        (a.out / "runs.json").write_text(json.dumps(dict(checks=checks, equal_miss=equal_miss, runs=runs, warmups=warmups,
+        (a.out / "runs.json").write_text(json.dumps(dict(checks=checks, equal_miss=equal_miss, prep_source=prep_source,
+                                                         runs=runs, warmups=warmups,
                                                          discarded_runs=discarded, missing=missing), default=str))
     meta["end"] = gpu_state()
     meta["exit_code"] = exit_code

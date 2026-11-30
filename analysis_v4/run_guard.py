@@ -232,6 +232,27 @@ class Pauser:
         return all(all(s in ("T", "gone") for s in h["states"].values()) and not h["restopped"] for h in checks)
 
 
+GPU2_LOCK = "/data/weibing/projects/rank-kv-cache/GPU2_LOCK"
+
+
+def second_card_job(lock=None):
+    """Section 8.11 #4: is a job of ours running on a second card? Reads the GPU2 lock owner line ("<session> <card> <time>")
+    and lists our wb-rkv-gpu2-* tmux sessions. {"present": bool, "lock_owner": str|None, "gpu2_sessions": [...]}."""
+    lock = lock or os.environ.get("RKV_GPU2_LOCK", GPU2_LOCK)
+    owner = None
+    if os.path.isdir(lock):
+        try:
+            owner = open(os.path.join(lock, "owner")).read().strip() or "(lock held, owner file empty)"
+        except OSError:
+            owner = "(lock held, no owner file)"
+    try:
+        names = subprocess.run(["tmux", "ls", "-F", "#{session_name}"], capture_output=True, text=True).stdout.split()
+    except OSError:
+        names = []
+    sess = [n for n in names if n.startswith("wb-rkv-gpu2-")]
+    return dict(present=bool(owner or sess), lock_owner=owner, gpu2_sessions=sess)
+
+
 def rusage():
     r = resource.getrusage(resource.RUSAGE_SELF)
     return dict(cpu_s=r.ru_utime + r.ru_stime, vcsw=r.ru_nvcsw, ivcsw=r.ru_nivcsw)
@@ -243,6 +264,7 @@ def guarded(fn, state, *, wait_max=1800, poll=2.0, probe=card_pids, pause=False,
     pause=True (timing and warm-up runs, section 8.10): our own CPU jobs are stopped after the card is verified clean and resumed
     when the run ends; preparation runs and the wait are not paused."""
     waited = wait_clean_strict(wait_max, poll=wait_poll, probe=probe)
+    g2_before = second_card_job()
     pz = (pauser_factory or Pauser)() if pause else None
     if pz:
         pz.__enter__()
@@ -257,7 +279,10 @@ def guarded(fn, state, *, wait_max=1800, poll=2.0, probe=card_pids, pause=False,
     rec = dict(waited_s=waited, before=before, after=after, monitor_foreign_pids=sorted(mon.foreign),
                monitor_polls=mon.polls, cpu_s=u1["cpu_s"] - u0["cpu_s"], vol_ctx_switches=u1["vcsw"] - u0["vcsw"],
                invol_ctx_switches=u1["ivcsw"] - u0["ivcsw"], own_pause=pz.history if pz else "not paused (not a timing run)",
-               own_paused_all_stopped=pz.summary() if pz else "not paused (not a timing run)")
+               own_paused_all_stopped=pz.summary() if pz else "not paused (not a timing run)",
+               second_card_job_before=g2_before, second_card_job_after=second_card_job(),
+               second_card_job_present=bool(g2_before["present"]))
+    rec["second_card_job_present"] = bool(g2_before["present"] or rec["second_card_job_after"]["present"])
     rec["clean"] = not (before.get("other_pids") or after.get("other_pids") or mon.foreign)
     if rec["own_paused_all_stopped"] is False:          # section 8.10: a timing run whose pause did not hold is not valid
         rec["clean"] = False
