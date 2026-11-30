@@ -84,4 +84,4 @@ Direction of the biases. (1) CPU contention delays kernel launches; the policy p
 | Qwen3-8B 16K | 16 | score | v1 | 27.12 | 25.55 | 23.60 | 23.66 |
 | Qwen3-8B 16K | 16 | score | v2 | 30.50 | 28.93 | 23.60 | 23.66 |
 
-Policy-phase and throughput tables for all policies: `docs/v4/B5_results.md` on `evidence-v4` ((commit)).
+Policy-phase and throughput tables for all policies: `docs/v4/B5_results.md` on `evidence-v4` (f06ccb6).
