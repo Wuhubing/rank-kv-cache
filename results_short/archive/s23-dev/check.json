@@ -1,0 +1,26 @@
+{
+  "result_dir": "/data/weibing/projects/rkv-short/arch/KV_L4_Short_Dev_Quest_results",
+  "split": "development",
+  "documents": 20,
+  "rows": 71120,
+  "rows_equal_stored": 71120,
+  "rows_equal_hist": 2,
+  "mean_set_overlap_hist": 0.8409348999999999,
+  "repeat_misses": {
+    "B128": {
+      "LRU": 80897,
+      "rank EMA": 80195,
+      "current score": 68165,
+      "score EMA": 65894
+    }
+  },
+  "by_layer_rows": 2240,
+  "compare_by_layer": {
+    "ref_rows": 2240,
+    "ours_rows": 2240,
+    "ref_duplicates": 0,
+    "matched": 2240,
+    "mismatched": 0,
+    "first_difference": null
+  }
+}

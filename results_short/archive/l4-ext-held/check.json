@@ -1,0 +1,24 @@
+{
+  "result_dir": "/data/weibing/projects/rkv-short/arch/KV_L4_Short_Heldout_Quest_results",
+  "split": "heldout",
+  "documents": 40,
+  "rows": 142240,
+  "rows_equal_stored": 142240,
+  "rows_equal_hist": null,
+  "mean_set_overlap_hist": null,
+  "repeat_misses": {
+    "B128": {
+      "LRU": 162369,
+      "current score": 137275,
+      "score EMA": 132928,
+      "Belady": 58764
+    },
+    "B256": {
+      "LRU": 6204,
+      "current score": 3920,
+      "score EMA": 3768,
+      "Belady": 109
+    }
+  },
+  "by_layer_rows": 8960
+}

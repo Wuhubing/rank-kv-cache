@@ -1,0 +1,46 @@
+{
+  "total": {
+    "documents": 2,
+    "rows": 7112,
+    "rows_equal": 0,
+    "identical_generation": 0,
+    "mean_set_overlap": 0.812517575928009,
+    "rows_equal_frac": 0.0
+  },
+  "documents": [
+    {
+      "index": "01",
+      "doc": "gov_report/dc4d20da774e559790d83f40bc02e80ae9176495947a625a",
+      "steps_a": 127,
+      "steps_b": 127,
+      "tokens_a": 128,
+      "tokens_b": 128,
+      "first_token_divergence": 64,
+      "rows": 3556,
+      "rows_equal": 0,
+      "rows_equal_frac": 0.0,
+      "rows_before_token_div": 1792,
+      "rows_equal_before_token_div": 0,
+      "first_row_difference": "step 0 layer 0 pos 21",
+      "mean_set_overlap": 0.8486141380764904,
+      "max_abs_score_diff_shared": 7.028594970703125
+    },
+    {
+      "index": "21",
+      "doc": "multifieldqa_en/edbbdb9727c3a51310d24895d08c5a90673cb9d514770878",
+      "steps_a": 127,
+      "steps_b": 127,
+      "tokens_a": 128,
+      "tokens_b": 128,
+      "first_token_divergence": 19,
+      "rows": 3556,
+      "rows_equal": 0,
+      "rows_equal_frac": 0.0,
+      "rows_before_token_div": 532,
+      "rows_equal_before_token_div": 0,
+      "first_row_difference": "step 0 layer 0 pos 46",
+      "mean_set_overlap": 0.7764210137795275,
+      "max_abs_score_diff_shared": 19.619537353515625
+    }
+  ]
+}

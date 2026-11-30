@@ -1,0 +1,5 @@
+baseline,policy,unit,baseline_total,policy_total,numerator_saved,denominator,relative_drop,ci_low,ci_high,wins,ties,losses,point_gt_10pct,ci_low_gt_10pct
+LRU,current score,"repeat misses, summed over 28 layers per document",83862,70375,13487,83862,0.1608237342300446,0.11856566929441566,0.18724233167647922,19,0,1,True,True
+LRU,score EMA,"repeat misses, summed over 28 layers per document",83862,68258,15604,83862,0.18606758722663425,0.1552314968620754,0.20547021639835636,19,0,1,True,True
+LRU,Belady,"repeat misses, summed over 28 layers per document",83862,29359,54503,83862,0.6499129522310463,0.6346566912707834,0.6674493889084981,20,0,0,True,True
+current score,score EMA,"repeat misses, summed over 28 layers per document",70375,68258,2117,70375,0.03008170515097691,0.020815128264620765,0.04220835714147346,20,0,0,False,False

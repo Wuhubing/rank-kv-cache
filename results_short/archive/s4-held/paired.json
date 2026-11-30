@@ -1,0 +1,112 @@
+{
+  "documents": 40,
+  "strata": {
+    "gov_report/4096": 10,
+    "gov_report/8192": 10,
+    "multifieldqa_en/4096": 10,
+    "multifieldqa_en/8192": 10
+  },
+  "budget": 128,
+  "pairs": [
+    {
+      "baseline": "LRU",
+      "policy": "rank EMA",
+      "unit": "repeat misses, summed over 28 layers per document",
+      "baseline_total": 162369,
+      "policy_total": 161379,
+      "numerator_saved": 990,
+      "denominator": 162369,
+      "relative_drop": 0.00609722299207361,
+      "ci_low": 0.0031360533082353164,
+      "ci_high": 0.009345947715757714,
+      "wins": 30,
+      "ties": 0,
+      "losses": 10,
+      "point_gt_10pct": false,
+      "ci_low_gt_10pct": false
+    },
+    {
+      "baseline": "LRU",
+      "policy": "current score",
+      "unit": "repeat misses, summed over 28 layers per document",
+      "baseline_total": 162369,
+      "policy_total": 137275,
+      "numerator_saved": 25094,
+      "denominator": 162369,
+      "relative_drop": 0.15454920582130827,
+      "ci_low": 0.13756100818239467,
+      "ci_high": 0.1687832323678152,
+      "wins": 34,
+      "ties": 0,
+      "losses": 6,
+      "point_gt_10pct": true,
+      "ci_low_gt_10pct": true
+    },
+    {
+      "baseline": "LRU",
+      "policy": "score EMA",
+      "unit": "repeat misses, summed over 28 layers per document",
+      "baseline_total": 162369,
+      "policy_total": 132928,
+      "numerator_saved": 29441,
+      "denominator": 162369,
+      "relative_drop": 0.1813215576865042,
+      "ci_low": 0.1675871024727625,
+      "ci_high": 0.1932134224014805,
+      "wins": 34,
+      "ties": 0,
+      "losses": 6,
+      "point_gt_10pct": true,
+      "ci_low_gt_10pct": true
+    },
+    {
+      "baseline": "current score",
+      "policy": "score EMA",
+      "unit": "repeat misses, summed over 28 layers per document",
+      "baseline_total": 137275,
+      "policy_total": 132928,
+      "numerator_saved": 4347,
+      "denominator": 137275,
+      "relative_drop": 0.031666363139683115,
+      "ci_low": 0.027744303643403273,
+      "ci_high": 0.036315746756615766,
+      "wins": 40,
+      "ties": 0,
+      "losses": 0,
+      "point_gt_10pct": false,
+      "ci_low_gt_10pct": false
+    }
+  ],
+  "compare_summary": [
+    {
+      "policy": "rank EMA",
+      "saved_equal": true,
+      "drop_equal": true,
+      "ci_low_equal": true,
+      "ci_high_equal": true,
+      "wtl_equal": true
+    },
+    {
+      "policy": "current score",
+      "saved_equal": true,
+      "drop_equal": true,
+      "ci_low_equal": true,
+      "ci_high_equal": true,
+      "wtl_equal": true
+    },
+    {
+      "policy": "score EMA",
+      "saved_equal": true,
+      "drop_equal": true,
+      "ci_low_equal": true,
+      "ci_high_equal": true,
+      "wtl_equal": true
+    }
+  ],
+  "compare_increment": {
+    "saved_equal": true,
+    "ci_low_equal": true,
+    "ci_high_equal": true,
+    "wtl_equal": true
+  }
+}

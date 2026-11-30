@@ -1,0 +1,80 @@
+{
+  "documents": 20,
+  "strata": {
+    "gov_report/4096": 5,
+    "gov_report/8192": 5,
+    "multifieldqa_en/4096": 5,
+    "multifieldqa_en/8192": 5
+  },
+  "budget": 256,
+  "pairs": [
+    {
+      "baseline": "LRU",
+      "policy": "current score",
+      "unit": "repeat misses, summed over 28 layers per document",
+      "baseline_total": 2390,
+      "policy_total": 1499,
+      "numerator_saved": 891,
+      "denominator": 2390,
+      "relative_drop": 0.3728033472803347,
+      "ci_low": 0.2651780267317398,
+      "ci_high": 0.43736381929110435,
+      "wins": 12,
+      "ties": 6,
+      "losses": 2,
+      "point_gt_10pct": true,
+      "ci_low_gt_10pct": true
+    },
+    {
+      "baseline": "LRU",
+      "policy": "score EMA",
+      "unit": "repeat misses, summed over 28 layers per document",
+      "baseline_total": 2390,
+      "policy_total": 1432,
+      "numerator_saved": 958,
+      "denominator": 2390,
+      "relative_drop": 0.400836820083682,
+      "ci_low": 0.30302927371541505,
+      "ci_high": 0.46231904206269,
+      "wins": 12,
+      "ties": 6,
+      "losses": 2,
+      "point_gt_10pct": true,
+      "ci_low_gt_10pct": true
+    },
+    {
+      "baseline": "LRU",
+      "policy": "Belady",
+      "unit": "repeat misses, summed over 28 layers per document",
+      "baseline_total": 2390,
+      "policy_total": 0,
+      "numerator_saved": 2390,
+      "denominator": 2390,
+      "relative_drop": 1.0,
+      "ci_low": 1.0,
+      "ci_high": 1.0,
+      "wins": 14,
+      "ties": 6,
+      "losses": 0,
+      "point_gt_10pct": true,
+      "ci_low_gt_10pct": true
+    },
+    {
+      "baseline": "current score",
+      "policy": "score EMA",
+      "unit": "repeat misses, summed over 28 layers per document",
+      "baseline_total": 1499,
+      "policy_total": 1432,
+      "numerator_saved": 67,
+      "denominator": 1499,
+      "relative_drop": 0.04469646430953969,
+      "ci_low": 0.019550845381450948,
+      "ci_high": 0.06765951263092576,
+      "wins": 8,
+      "ties": 8,
+      "losses": 4,
+      "point_gt_10pct": false,
+      "ci_low_gt_10pct": false
+    }
+  ]
+}

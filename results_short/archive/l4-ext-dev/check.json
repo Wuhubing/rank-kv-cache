@@ -1,0 +1,24 @@
+{
+  "result_dir": "/data/weibing/projects/rkv-short/arch/KV_L4_Short_Dev_Quest_results",
+  "split": "development",
+  "documents": 20,
+  "rows": 71120,
+  "rows_equal_stored": 71120,
+  "rows_equal_hist": null,
+  "mean_set_overlap_hist": null,
+  "repeat_misses": {
+    "B128": {
+      "LRU": 80897,
+      "current score": 68165,
+      "score EMA": 65894,
+      "Belady": 27998
+    },
+    "B256": {
+      "LRU": 2262,
+      "current score": 1296,
+      "score EMA": 1267,
+      "Belady": 13
+    }
+  },
+  "by_layer_rows": 4480
+}

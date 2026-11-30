@@ -1,0 +1,24 @@
+{
+  "result_dir": "/data/weibing/projects/rkv-short/recollect/heldout",
+  "split": "heldout",
+  "documents": 40,
+  "rows": 142240,
+  "rows_equal_stored": 142240,
+  "rows_equal_hist": 5,
+  "mean_set_overlap_hist": 0.848139875,
+  "repeat_misses": {
+    "B128": {
+      "LRU": 159869,
+      "current score": 135130,
+      "score EMA": 131146,
+      "Belady": 57779
+    },
+    "B256": {
+      "LRU": 5685,
+      "current score": 3866,
+      "score EMA": 3694,
+      "Belady": 119
+    }
+  },
+  "by_layer_rows": 8960
+}
