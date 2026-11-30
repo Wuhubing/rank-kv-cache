@@ -71,6 +71,11 @@ def install_fakes(monkeypatch, foreign=lambda: []):
     monkeypatch.setattr(torch.cuda, "empty_cache", lambda: None)
     from analysis_v4 import run_guard as rg
     monkeypatch.setattr(rg, "card_pids", foreign)
+    monkeypatch.setattr(rg, "own_pids", lambda: [])      # never touch real processes from a test
+    monkeypatch.setattr(rg, "pane_roots", lambda: [])
+    orig_init = rg.Pauser.__init__
+    monkeypatch.setattr(rg.Pauser, "__init__", lambda self, scan=None, recheck=60.0, path=None, log=None, roots=None:
+                        orig_init(self, scan=lambda: [], recheck=recheck, path=path, log=lambda m: None, roots=lambda: []))
     state = lambda: dict(other_pids=foreign(), loadavg1=24.0, cpu_contended=True, top_other_cpu=[])  # noqa: E731
     return state
 

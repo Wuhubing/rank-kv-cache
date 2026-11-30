@@ -86,8 +86,8 @@ def paused_states(path=None):
     return out
 
 
-def own_pids():
-    """Section 8.10: all processes (any depth) of our own wb-rkv-learn-* / wb-rkv-short-* tmux sessions, scanned afresh."""
+def pane_roots():
+    """Pane root pids of our own wb-rkv-learn-* / wb-rkv-short-* tmux sessions."""
     try:
         names = subprocess.run(["tmux", "ls", "-F", "#{session_name}"], capture_output=True, text=True).stdout.split()
     except OSError:
@@ -97,6 +97,15 @@ def own_pids():
         if n.startswith(OWN_SESSION_PREFIXES):
             out = subprocess.run(["tmux", "list-panes", "-s", "-t", n, "-F", "#{pane_pid}"], capture_output=True, text=True).stdout
             roots += [int(x) for x in out.split() if x.isdigit()]
+    return roots
+
+
+def own_pids():
+    """Section 8.10: all descendants (any depth) of our own wb-rkv-learn-* / wb-rkv-short-* tmux sessions' pane processes,
+    scanned afresh. The pane root processes themselves are NOT included: the tmux server sends SIGCONT to the process group of
+    a pane whose root process stops, which would undo the pause of the whole group (found 2026-11-30, see docs/v4/B5.md); the
+    roots are waiting shells, and Pauser records their state separately."""
+    roots = pane_roots()
     if not roots:
         return []
     uid, children = os.getuid(), {}
@@ -110,9 +119,9 @@ def own_pids():
                 children.setdefault(ppid, []).append(int(d))
             except (OSError, ValueError):
                 continue
-    found, frontier = set(roots), list(roots)
+    found, frontier = set(), list(roots)
     while frontier:
-        nxt = [c for p in frontier for c in children.get(p, []) if c not in found]
+        nxt = [c for p in frontier for c in children.get(p, []) if c not in found and c not in roots]
         found.update(nxt)
         frontier = nxt
     return sorted(found)
@@ -132,8 +141,8 @@ class Pauser:
     SIGTERM / SIGINT / SIGHUP). The paused pids are kept in $RKV_PAUSED_FILE so runs/gpu_queue.sh can resume them after a hard
     kill of the driver. Only our own uid's processes are touched. log(msg) receives a line per pause, check and resume."""
 
-    def __init__(self, scan=own_pids, recheck=60.0, path=None, log=None):
-        self.scan, self.recheck = scan, recheck
+    def __init__(self, scan=own_pids, recheck=60.0, path=None, log=None, roots=pane_roots):
+        self.scan, self.recheck, self.roots = scan, recheck, roots
         self.log = log or (lambda m: print(time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), m, flush=True))
         self.path = path or os.environ.get("RKV_PAUSED_FILE")
         self.paused, self.history = [], []
@@ -170,9 +179,11 @@ class Pauser:
                 os.kill(p, signal.SIGSTOP)
             except OSError:
                 pass
-        rec = dict(time=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), why=why, states=states, new=new, restopped=bad)
+        roots = {p: _state(p) for p in self.roots()}
+        rec = dict(time=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), why=why, states=states, new=new, restopped=bad,
+                   pane_roots_not_stopped=roots)
         self.history.append(rec)
-        self.log(f"own-paused check ({why}): {states} new={new} restopped={bad}")
+        self.log(f"own-paused check ({why}): {states} new={new} restopped={bad} pane-roots(not stopped)={roots}")
         return rec
 
     def _loop(self):
@@ -248,5 +259,8 @@ def guarded(fn, state, *, wait_max=1800, poll=2.0, probe=card_pids, pause=False,
                invol_ctx_switches=u1["ivcsw"] - u0["ivcsw"], own_pause=pz.history if pz else "not paused (not a timing run)",
                own_paused_all_stopped=pz.summary() if pz else "not paused (not a timing run)")
     rec["clean"] = not (before.get("other_pids") or after.get("other_pids") or mon.foreign)
+    if rec["own_paused_all_stopped"] is False:          # section 8.10: a timing run whose pause did not hold is not valid
+        rec["clean"] = False
+        rec["unclean_reason"] = "own CPU jobs not stopped during the run"
     rec["cpu_contended"] = bool(before.get("cpu_contended") or after.get("cpu_contended"))
     return res, rec

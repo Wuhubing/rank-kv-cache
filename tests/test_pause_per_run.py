@@ -101,3 +101,45 @@ def test_resumed_on_exception_and_prep_runs_not_paused(tmp_path):
         assert rec["own_paused_all_stopped"] == "no own processes"
     finally:
         own.kill()
+
+
+def test_pause_that_does_not_hold_makes_the_run_unclean(tmp_path):
+    """A process that keeps running despite SIGSTOP (as a tmux pane root would) must invalidate the timing run."""
+    own = subprocess.Popen(["sleep", "60"])
+    try:
+        class Leaky(rg.Pauser):
+            def check(self, why):                # simulate a resumer: continue the process right after stopping it
+                rec = super().check(why)
+                rec["states"] = {p: "S" for p in rec["states"]}
+                return rec
+        res, rec = rg.guarded(lambda: 1, STATE, wait_max=1, poll=0.05, probe=lambda: [], pause=True,
+                              pauser_factory=lambda: Leaky(scan=lambda: [own.pid], recheck=60, path=str(tmp_path / "p"),
+                                                           log=lambda m: None, roots=lambda: []))
+        assert rec["own_paused_all_stopped"] is False and rec["clean"] is False
+    finally:
+        own.kill()
+
+
+def test_tmux_pane_root_excluded_child_paused(tmp_path):
+    """Real tmux: the pane root is not in own_pids (tmux would continue its process group); its child is, and stays stopped."""
+    import shutil
+    import uuid
+    if not shutil.which("tmux"):
+        pytest.skip("tmux missing")
+    name = f"wb-rkv-short-pytest-{uuid.uuid4().hex[:6]}"
+    subprocess.run(["tmux", "new-session", "-d", "-s", name, 'bash -c "sleep 120; true"'], check=True)
+    try:
+        time.sleep(1)
+        root = int(subprocess.run(["tmux", "list-panes", "-s", "-t", name, "-F", "#{pane_pid}"], capture_output=True,
+                                  text=True).stdout.split()[0])
+        child = int(subprocess.run(["pgrep", "-P", str(root)], capture_output=True, text=True).stdout.split()[0])
+        pids = rg.own_pids()
+        assert child in pids and root not in pids and root in rg.pane_roots()
+        pz = rg.Pauser(scan=lambda: [child], recheck=60, path=str(tmp_path / "p"), log=lambda m: None,
+                       roots=lambda: [root])
+        with pz:
+            time.sleep(1.0)
+            assert st(child) == "T"
+        assert pz.summary() is True and st(child) in ("S", "R")
+    finally:
+        subprocess.run(["tmux", "kill-session", "-t", name])
