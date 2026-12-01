@@ -66,7 +66,12 @@ def c2(a):
                 med = float(np.median([np.median(rr[k]["lat_ms"][WARM:]) for k in ks]))
                 lmed = float(np.median([np.median(by["lru"][k]["lat_ms"][WARM:]) for k in ks]))
                 rat, lo, hi = boot_ratio([rr[k]["tokens_per_s"] for k in ks], [by["lru"][k]["tokens_per_s"] for k in ks])
+                oc = boot_ratio([np.median(rr[k]["lat_ms"][WARM:]) for k in ks],
+                                [np.median(by["lru"][k]["lat_ms"][WARM:]) for k in ks]) if p == "fullgpu" else None
                 rows.append(dict(config=Path(d).name, batch=R, policy=p, rounds=len(ks), median_step_ms=med,
+                                 p99_step_ms=float(np.median([np.percentile(rr[k]["lat_ms"][WARM:], 99) for k in ks])),
+                                 bytes_per_step=float(np.mean([rr[k]["bytes"] for k in ks])) / len(rr[ks[0]]["lat_ms"]),
+                                 offload_cost_lo=(1 - oc[2]) if oc else "", offload_cost_hi=(1 - oc[1]) if oc else "",
                                  tokens_per_s=float(np.mean([rr[k]["tokens_per_s"] for k in ks])),
                                  ratio_vs_lru=rat, ratio_lo=lo, ratio_hi=hi,
                                  offload_cost_share=(lmed - med) / lmed if p == "fullgpu" else "",
@@ -75,6 +80,15 @@ def c2(a):
                                  peak_decode_gib=max(rr[k]["peak_decode"] for k in ks) / 2**30,
                                  unclean_dropped=sum(1 for r in b["runs"] if r["policy"] == p and not clean(r))))
     write_csv(a.out / "c2_summary.csv", rows)
+    from analysis_v4.d2_summarize import conditions
+    cond = []
+    for d in a.dirs:
+        for f in sorted(Path(d).glob("batch*.json*")):
+            b = _json(f)
+            c = conditions(Path(d).name, b["runs"], b.get("discarded_runs", []), b.get("missing", []))
+            c.update(check_failures=len(b.get("check_failures", [])), lru_misses_equal_simulator=b.get("lru_misses_equal_simulator"))
+            cond.append(c)
+    write_csv(a.out / "c2_conditions.csv", cond)
     for r in rows:
         print(r)
 
