@@ -1,0 +1,5 @@
+B,policy,lru_slots,slots,fewer_slots_pct,saved_MiB_per_seq,lru_MiB_per_seq,source
+96,STEER,3456,3312,4.17,9.0,216.0,results_v4/d2_memory_batch/slots/slots.json
+96,Static alloc. + STEER,3456,3240,6.25,13.5,216.0,results_v4/d2_memory_batch/slots/slots.json
+128,STEER,4608,4356,5.47,15.75,288.0,results_v4/d2_memory_batch/slots/slots_B128.json
+128,Static alloc. + STEER,4608,4064,11.81,34.0,288.0,results_v4/d2_memory_batch/slots/slots_B128.json

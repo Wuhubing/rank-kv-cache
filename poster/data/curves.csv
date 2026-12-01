@@ -1,0 +1,137 @@
+model,B,policy,docs,misses,accesses,compulsory,miss_rate_pct,hit_rate_pct,source
+Qwen3-0.6B,64,LRU,14,3063445,19308800,157251,15.8655,84.1345,misses tables via analysis_v4.main_table.load_06b
+Qwen3-0.6B,64,LFU,14,3063445,19308800,157251,15.8655,84.1345,misses tables via analysis_v4.main_table.load_06b
+Qwen3-0.6B,64,ARC,14,3063445,19308800,157251,15.8655,84.1345,misses tables via analysis_v4.main_table.load_06b
+Qwen3-0.6B,64,SIEVE,14,3063445,19308800,157251,15.8655,84.1345,misses tables via analysis_v4.main_table.load_06b
+Qwen3-0.6B,64,InfLLM (port),14,3063445,19308800,157251,15.8655,84.1345,misses tables via analysis_v4.main_table.load_06b
+Qwen3-0.6B,64,STEER,14,3063445,19308800,157251,15.8655,84.1345,misses tables via analysis_v4.main_table.load_06b
+Qwen3-0.6B,64,Normalised power law,14,3063445,19308800,157251,15.8655,84.1345,misses tables via analysis_v4.main_table.load_06b + extra-replay-poster@c720730
+Qwen3-0.6B,64,Bélády,14,3063445,19308800,157251,15.8655,84.1345,misses tables via analysis_v4.main_table.load_06b
+Qwen3-0.6B,80,LRU,14,1738889,19308800,157251,9.0057,90.9943,misses tables via analysis_v4.main_table.load_06b
+Qwen3-0.6B,80,LFU,14,2013589,19308800,157251,10.4283,89.5717,misses tables via analysis_v4.main_table.load_06b
+Qwen3-0.6B,80,ARC,14,1762148,19308800,157251,9.1261,90.8739,misses tables via analysis_v4.main_table.load_06b
+Qwen3-0.6B,80,SIEVE,14,1736336,19308800,157251,8.9925,91.0075,misses tables via analysis_v4.main_table.load_06b
+Qwen3-0.6B,80,InfLLM (port),14,1704030,19308800,157251,8.8251,91.1749,misses tables via analysis_v4.main_table.load_06b
+Qwen3-0.6B,80,STEER,14,1593540,19308800,157251,8.2529,91.7471,misses tables via analysis_v4.main_table.load_06b
+Qwen3-0.6B,80,Normalised power law,14,1577904,19308800,157251,8.1719,91.8281,misses tables via analysis_v4.main_table.load_06b
+Qwen3-0.6B,80,Bélády,14,1207791,19308800,157251,6.2551,93.7449,misses tables via analysis_v4.main_table.load_06b
+Qwen3-0.6B,80,Static alloc. + STEER,14,1576772,19308800,157251,8.1661,91.8339,results_v3/c4/dev/summary.csv (alloc_offline_lodo+ema)
+Qwen3-0.6B,96,LRU,14,1165712,19308800,157251,6.0372,93.9628,misses tables via analysis_v4.main_table.load_06b
+Qwen3-0.6B,96,LFU,14,1523764,19308800,157251,7.8916,92.1084,misses tables via analysis_v4.main_table.load_06b
+Qwen3-0.6B,96,ARC,14,1170531,19308800,157251,6.0622,93.9378,misses tables via analysis_v4.main_table.load_06b
+Qwen3-0.6B,96,SIEVE,14,1173632,19308800,157251,6.0782,93.9218,misses tables via analysis_v4.main_table.load_06b
+Qwen3-0.6B,96,InfLLM (port),14,1154828,19308800,157251,5.9808,94.0192,misses tables via analysis_v4.main_table.load_06b
+Qwen3-0.6B,96,STEER,14,1049018,19308800,157251,5.4328,94.5672,misses tables via analysis_v4.main_table.load_06b
+Qwen3-0.6B,96,Normalised power law,14,1031509,19308800,157251,5.3422,94.6578,misses tables via analysis_v4.main_table.load_06b
+Qwen3-0.6B,96,Bélády,14,746734,19308800,157251,3.8673,96.1327,misses tables via analysis_v4.main_table.load_06b
+Qwen3-0.6B,96,Static alloc. + STEER,14,997098,19308800,157251,5.164,94.836,results_v3/c4/dev/summary.csv (alloc_offline_lodo+ema)
+Qwen3-0.6B,128,LRU,14,690267,19308800,157251,3.5749,96.4251,misses tables via analysis_v4.main_table.load_06b
+Qwen3-0.6B,128,LFU,14,989849,19308800,157251,5.1264,94.8736,misses tables via analysis_v4.main_table.load_06b
+Qwen3-0.6B,128,ARC,14,692690,19308800,157251,3.5874,96.4126,misses tables via analysis_v4.main_table.load_06b
+Qwen3-0.6B,128,SIEVE,14,694039,19308800,157251,3.5944,96.4056,misses tables via analysis_v4.main_table.load_06b
+Qwen3-0.6B,128,InfLLM (port),14,686913,19308800,157251,3.5575,96.4425,misses tables via analysis_v4.main_table.load_06b
+Qwen3-0.6B,128,STEER,14,618438,19308800,157251,3.2029,96.7971,misses tables via analysis_v4.main_table.load_06b
+Qwen3-0.6B,128,Normalised power law,14,600866,19308800,157251,3.1119,96.8881,misses tables via analysis_v4.main_table.load_06b
+Qwen3-0.6B,128,Bélády,14,421416,19308800,157251,2.1825,97.8175,misses tables via analysis_v4.main_table.load_06b
+Qwen3-0.6B,128,Static alloc. + STEER,14,547970,19308800,157251,2.8379,97.1621,results_v3/c4/dev/summary.csv (alloc_offline_lodo+ema)
+Qwen3-0.6B,192,LRU,14,374179,19308800,157251,1.9379,98.0621,misses tables via analysis_v4.main_table.load_06b
+Qwen3-0.6B,192,LFU,14,522127,19308800,157251,2.7041,97.2959,misses tables via analysis_v4.main_table.load_06b
+Qwen3-0.6B,192,ARC,14,374429,19308800,157251,1.9392,98.0608,misses tables via analysis_v4.main_table.load_06b
+Qwen3-0.6B,192,SIEVE,14,374412,19308800,157251,1.9391,98.0609,misses tables via analysis_v4.main_table.load_06b
+Qwen3-0.6B,192,InfLLM (port),14,372325,19308800,157251,1.9283,98.0717,misses tables via analysis_v4.main_table.load_06b
+Qwen3-0.6B,192,STEER,14,342376,19308800,157251,1.7732,98.2268,misses tables via analysis_v4.main_table.load_06b
+Qwen3-0.6B,192,Normalised power law,14,333207,19308800,157251,1.7257,98.2743,misses tables via analysis_v4.main_table.load_06b + extra-replay-poster@c720730
+Qwen3-0.6B,192,Bélády,14,240439,19308800,157251,1.2452,98.7548,misses tables via analysis_v4.main_table.load_06b
+Qwen3-0.6B,256,LRU,14,262715,19308800,157251,1.3606,98.6394,misses tables via analysis_v4.main_table.load_06b
+Qwen3-0.6B,256,LFU,14,330937,19308800,157251,1.7139,98.2861,misses tables via analysis_v4.main_table.load_06b
+Qwen3-0.6B,256,ARC,14,260892,19308800,157251,1.3512,98.6488,misses tables via analysis_v4.main_table.load_06b
+Qwen3-0.6B,256,SIEVE,14,261130,19308800,157251,1.3524,98.6476,misses tables via analysis_v4.main_table.load_06b
+Qwen3-0.6B,256,InfLLM (port),14,261193,19308800,157251,1.3527,98.6473,misses tables via analysis_v4.main_table.load_06b
+Qwen3-0.6B,256,STEER,14,244788,19308800,157251,1.2678,98.7322,misses tables via analysis_v4.main_table.load_06b
+Qwen3-0.6B,256,Normalised power law,14,240081,19308800,157251,1.2434,98.7566,misses tables via analysis_v4.main_table.load_06b
+Qwen3-0.6B,256,Bélády,14,186754,19308800,157251,0.9672,99.0328,misses tables via analysis_v4.main_table.load_06b
+Qwen3-0.6B,256,Static alloc. + STEER,14,247976,19308800,157251,1.2843,98.7157,results_v3/c4/dev/summary.csv (alloc_offline_lodo+ema)
+Qwen3-0.6B,384,LRU,14,183830,19308800,157251,0.9521,99.0479,misses tables via analysis_v4.main_table.load_06b
+Qwen3-0.6B,384,LFU,14,196380,19308800,157251,1.017,98.983,misses tables via analysis_v4.main_table.load_06b
+Qwen3-0.6B,384,ARC,14,182457,19308800,157251,0.9449,99.0551,misses tables via analysis_v4.main_table.load_06b
+Qwen3-0.6B,384,SIEVE,14,183114,19308800,157251,0.9483,99.0517,misses tables via analysis_v4.main_table.load_06b
+Qwen3-0.6B,384,InfLLM (port),14,182688,19308800,157251,0.9461,99.0539,misses tables via analysis_v4.main_table.load_06b
+Qwen3-0.6B,384,STEER,14,177817,19308800,157251,0.9209,99.0791,misses tables via analysis_v4.main_table.load_06b
+Qwen3-0.6B,384,Normalised power law,14,177192,19308800,157251,0.9177,99.0823,misses tables via analysis_v4.main_table.load_06b + extra-replay-poster@c720730
+Qwen3-0.6B,384,Bélády,14,160093,19308800,157251,0.8291,99.1709,misses tables via analysis_v4.main_table.load_06b
+Qwen3-0.6B,512,LRU,14,162387,19308800,157251,0.841,99.159,misses tables via analysis_v4.main_table.load_06b
+Qwen3-0.6B,512,LFU,14,163660,19308800,157251,0.8476,99.1524,misses tables via analysis_v4.main_table.load_06b
+Qwen3-0.6B,512,ARC,14,161701,19308800,157251,0.8374,99.1626,misses tables via analysis_v4.main_table.load_06b
+Qwen3-0.6B,512,SIEVE,14,162179,19308800,157251,0.8399,99.1601,misses tables via analysis_v4.main_table.load_06b
+Qwen3-0.6B,512,InfLLM (port),14,162029,19308800,157251,0.8391,99.1609,misses tables via analysis_v4.main_table.load_06b
+Qwen3-0.6B,512,STEER,14,161104,19308800,157251,0.8344,99.1656,misses tables via analysis_v4.main_table.load_06b
+Qwen3-0.6B,512,Normalised power law,14,160971,19308800,157251,0.8337,99.1663,misses tables via analysis_v4.main_table.load_06b + extra-replay-poster@c720730
+Qwen3-0.6B,512,Bélády,14,157341,19308800,157251,0.8149,99.1851,misses tables via analysis_v4.main_table.load_06b
+Qwen3-8B,64,LRU,14,4386768,32997888,194713,13.2941,86.7059,misses tables via analysis_v4.main_table.load_8b + extra-replay-poster@c720730
+Qwen3-8B,64,LFU,14,4386768,32997888,194713,13.2941,86.7059,misses tables via analysis_v4.main_table.load_8b + extra-replay-poster@c720730
+Qwen3-8B,64,ARC,14,4386768,32997888,194713,13.2941,86.7059,misses tables via analysis_v4.main_table.load_8b + extra-replay-poster@c720730
+Qwen3-8B,64,SIEVE,14,4386768,32997888,194713,13.2941,86.7059,misses tables via analysis_v4.main_table.load_8b + extra-replay-poster@c720730
+Qwen3-8B,64,InfLLM (port),14,4386768,32997888,194713,13.2941,86.7059,misses tables via analysis_v4.main_table.load_8b + extra-replay-poster@c720730
+Qwen3-8B,64,STEER,14,4386768,32997888,194713,13.2941,86.7059,misses tables via analysis_v4.main_table.load_8b + extra-replay-poster@c720730
+Qwen3-8B,64,Normalised power law,14,4386768,32997888,194713,13.2941,86.7059,misses tables via analysis_v4.main_table.load_8b + extra-replay-poster@c720730
+Qwen3-8B,64,Bélády,14,4386768,32997888,194713,13.2941,86.7059,misses tables via analysis_v4.main_table.load_8b + extra-replay-poster@c720730
+Qwen3-8B,80,LRU,14,2300834,32997888,194713,6.9727,93.0273,misses tables via analysis_v4.main_table.load_8b
+Qwen3-8B,80,LFU,14,2750305,32997888,194713,8.3348,91.6652,misses tables via analysis_v4.main_table.load_8b + extra-replay-poster@c720730
+Qwen3-8B,80,ARC,14,2343167,32997888,194713,7.101,92.899,misses tables via analysis_v4.main_table.load_8b + extra-replay-poster@c720730
+Qwen3-8B,80,SIEVE,14,2321447,32997888,194713,7.0351,92.9649,misses tables via analysis_v4.main_table.load_8b + extra-replay-poster@c720730
+Qwen3-8B,80,InfLLM (port),14,2265632,32997888,194713,6.866,93.134,misses tables via analysis_v4.main_table.load_8b + extra-replay-poster@c720730
+Qwen3-8B,80,STEER,14,2117028,32997888,194713,6.4156,93.5844,misses tables via analysis_v4.main_table.load_8b + extra-replay-poster@c720730
+Qwen3-8B,80,Normalised power law,14,2099054,32997888,194713,6.3612,93.6388,misses tables via analysis_v4.main_table.load_8b
+Qwen3-8B,80,Bélády,14,1621303,32997888,194713,4.9134,95.0866,misses tables via analysis_v4.main_table.load_8b
+Qwen3-8B,80,Static alloc. + STEER,14,2052910,32997888,194713,6.2213,93.7787,results_v3/c4/8b/summary.csv (alloc_offline_lodo+ema)
+Qwen3-8B,96,LRU,14,1511135,32997888,194713,4.5795,95.4205,misses tables via analysis_v4.main_table.load_8b
+Qwen3-8B,96,LFU,14,2048945,32997888,194713,6.2093,93.7907,misses tables via analysis_v4.main_table.load_8b
+Qwen3-8B,96,ARC,14,1522139,32997888,194713,4.6128,95.3872,misses tables via analysis_v4.main_table.load_8b
+Qwen3-8B,96,SIEVE,14,1530184,32997888,194713,4.6372,95.3628,misses tables via analysis_v4.main_table.load_8b
+Qwen3-8B,96,InfLLM (port),14,1498291,32997888,194713,4.5406,95.4594,misses tables via analysis_v4.main_table.load_8b
+Qwen3-8B,96,STEER,14,1367365,32997888,194713,4.1438,95.8562,misses tables via analysis_v4.main_table.load_8b
+Qwen3-8B,96,Normalised power law,14,1342448,32997888,194713,4.0683,95.9317,misses tables via analysis_v4.main_table.load_8b
+Qwen3-8B,96,Bélády,14,982501,32997888,194713,2.9775,97.0225,misses tables via analysis_v4.main_table.load_8b
+Qwen3-8B,96,Static alloc. + STEER,14,1244819,32997888,194713,3.7724,96.2276,results_v3/c4/8b/summary.csv (alloc_offline_lodo+ema)
+Qwen3-8B,128,LRU,14,862612,32997888,194713,2.6141,97.3859,misses tables via analysis_v4.main_table.load_8b
+Qwen3-8B,128,LFU,14,1295116,32997888,194713,3.9248,96.0752,misses tables via analysis_v4.main_table.load_8b
+Qwen3-8B,128,ARC,14,866614,32997888,194713,2.6263,97.3737,misses tables via analysis_v4.main_table.load_8b
+Qwen3-8B,128,SIEVE,14,869071,32997888,194713,2.6337,97.3663,misses tables via analysis_v4.main_table.load_8b
+Qwen3-8B,128,InfLLM (port),14,857472,32997888,194713,2.5986,97.4014,misses tables via analysis_v4.main_table.load_8b
+Qwen3-8B,128,STEER,14,777499,32997888,194713,2.3562,97.6438,misses tables via analysis_v4.main_table.load_8b
+Qwen3-8B,128,Normalised power law,14,756570,32997888,194713,2.2928,97.7072,misses tables via analysis_v4.main_table.load_8b
+Qwen3-8B,128,Bélády,14,530480,32997888,194713,1.6076,98.3924,misses tables via analysis_v4.main_table.load_8b
+Qwen3-8B,128,Static alloc. + STEER,14,653002,32997888,194713,1.9789,98.0211,results_v3/c4/8b/summary.csv (alloc_offline_lodo+ema)
+Qwen3-8B,192,LRU,14,446235,32997888,194713,1.3523,98.6477,misses tables via analysis_v4.main_table.load_8b + extra-replay-poster@c720730
+Qwen3-8B,192,LFU,14,652976,32997888,194713,1.9788,98.0212,misses tables via analysis_v4.main_table.load_8b + extra-replay-poster@c720730
+Qwen3-8B,192,ARC,14,448332,32997888,194713,1.3587,98.6413,misses tables via analysis_v4.main_table.load_8b + extra-replay-poster@c720730
+Qwen3-8B,192,SIEVE,14,448670,32997888,194713,1.3597,98.6403,misses tables via analysis_v4.main_table.load_8b + extra-replay-poster@c720730
+Qwen3-8B,192,InfLLM (port),14,444856,32997888,194713,1.3481,98.6519,misses tables via analysis_v4.main_table.load_8b + extra-replay-poster@c720730
+Qwen3-8B,192,STEER,14,410910,32997888,194713,1.2453,98.7547,misses tables via analysis_v4.main_table.load_8b + extra-replay-poster@c720730
+Qwen3-8B,192,Normalised power law,14,403027,32997888,194713,1.2214,98.7786,misses tables via analysis_v4.main_table.load_8b + extra-replay-poster@c720730
+Qwen3-8B,192,Bélády,14,291851,32997888,194713,0.8845,99.1155,misses tables via analysis_v4.main_table.load_8b + extra-replay-poster@c720730
+Qwen3-8B,256,LRU,14,311708,32997888,194713,0.9446,99.0554,misses tables via analysis_v4.main_table.load_8b
+Qwen3-8B,256,LFU,14,403836,32997888,194713,1.2238,98.7762,misses tables via analysis_v4.main_table.load_8b + extra-replay-poster@c720730
+Qwen3-8B,256,ARC,14,311086,32997888,194713,0.9427,99.0573,misses tables via analysis_v4.main_table.load_8b + extra-replay-poster@c720730
+Qwen3-8B,256,SIEVE,14,312398,32997888,194713,0.9467,99.0533,misses tables via analysis_v4.main_table.load_8b + extra-replay-poster@c720730
+Qwen3-8B,256,InfLLM (port),14,311153,32997888,194713,0.9429,99.0571,misses tables via analysis_v4.main_table.load_8b + extra-replay-poster@c720730
+Qwen3-8B,256,STEER,14,292367,32997888,194713,0.886,99.114,misses tables via analysis_v4.main_table.load_8b + extra-replay-poster@c720730
+Qwen3-8B,256,Normalised power law,14,288731,32997888,194713,0.875,99.125,misses tables via analysis_v4.main_table.load_8b
+Qwen3-8B,256,Bélády,14,228343,32997888,194713,0.692,99.308,misses tables via analysis_v4.main_table.load_8b
+Qwen3-8B,256,Static alloc. + STEER,14,298252,32997888,194713,0.9039,99.0961,results_v3/c4/8b/summary.csv (alloc_offline_lodo+ema)
+Qwen3-8B,384,LRU,14,224577,32997888,194713,0.6806,99.3194,misses tables via analysis_v4.main_table.load_8b + extra-replay-poster@c720730
+Qwen3-8B,384,LFU,14,240027,32997888,194713,0.7274,99.2726,misses tables via analysis_v4.main_table.load_8b + extra-replay-poster@c720730
+Qwen3-8B,384,ARC,14,223371,32997888,194713,0.6769,99.3231,misses tables via analysis_v4.main_table.load_8b + extra-replay-poster@c720730
+Qwen3-8B,384,SIEVE,14,224958,32997888,194713,0.6817,99.3183,misses tables via analysis_v4.main_table.load_8b + extra-replay-poster@c720730
+Qwen3-8B,384,InfLLM (port),14,223809,32997888,194713,0.6783,99.3217,misses tables via analysis_v4.main_table.load_8b + extra-replay-poster@c720730
+Qwen3-8B,384,STEER,14,217467,32997888,194713,0.659,99.341,misses tables via analysis_v4.main_table.load_8b + extra-replay-poster@c720730
+Qwen3-8B,384,Normalised power law,14,216363,32997888,194713,0.6557,99.3443,misses tables via analysis_v4.main_table.load_8b + extra-replay-poster@c720730
+Qwen3-8B,384,Bélády,14,197810,32997888,194713,0.5995,99.4005,misses tables via analysis_v4.main_table.load_8b + extra-replay-poster@c720730
+Qwen3-8B,512,LRU,14,201124,32997888,194713,0.6095,99.3905,misses tables via analysis_v4.main_table.load_8b + extra-replay-poster@c720730
+Qwen3-8B,512,LFU,14,201488,32997888,194713,0.6106,99.3894,misses tables via analysis_v4.main_table.load_8b + extra-replay-poster@c720730
+Qwen3-8B,512,ARC,14,199995,32997888,194713,0.6061,99.3939,misses tables via analysis_v4.main_table.load_8b + extra-replay-poster@c720730
+Qwen3-8B,512,SIEVE,14,200354,32997888,194713,0.6072,99.3928,misses tables via analysis_v4.main_table.load_8b + extra-replay-poster@c720730
+Qwen3-8B,512,InfLLM (port),14,200897,32997888,194713,0.6088,99.3912,misses tables via analysis_v4.main_table.load_8b + extra-replay-poster@c720730
+Qwen3-8B,512,STEER,14,198443,32997888,194713,0.6014,99.3986,misses tables via analysis_v4.main_table.load_8b + extra-replay-poster@c720730
+Qwen3-8B,512,Normalised power law,14,198175,32997888,194713,0.6006,99.3994,misses tables via analysis_v4.main_table.load_8b + extra-replay-poster@c720730
+Qwen3-8B,512,Bélády,14,194716,32997888,194713,0.5901,99.4099,misses tables via analysis_v4.main_table.load_8b + extra-replay-poster@c720730

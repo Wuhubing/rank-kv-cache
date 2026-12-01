@@ -1,0 +1,41 @@
+B,model,label,group,method_in_file,miss_rate_pct,hit_rate_pct,repeat_drop_pct,G,docs,source
+96,Qwen3-0.6B,LRU,classical,LRU,6.037,93.963,0.0,0.0,14,results_v4/main_table/main_table_B96.csv
+96,Qwen3-0.6B,FIFO,classical,FIFO,8.196,91.804,-41.3,-0.995,14,results_v4/main_table/main_table_B96.csv
+96,Qwen3-0.6B,LFU,classical,LFU,7.892,92.108,-35.5,-0.855,14,results_v4/main_table/main_table_B96.csv
+96,Qwen3-0.6B,LRU-2,classical,LRU-2,6.151,93.849,-2.2,-0.052,14,results_v4/main_table/main_table_B96.csv
+96,Qwen3-0.6B,SIEVE,classical,SIEVE,6.078,93.922,-0.8,-0.019,14,results_v4/main_table/main_table_B96.csv
+96,Qwen3-0.6B,ARC,classical,ARC,6.062,93.938,-0.5,-0.012,14,results_v4/main_table/main_table_B96.csv
+96,Qwen3-0.6B,InfLLM (port),kv-port,InfLLM (paper Eq. 1),5.981,94.019,1.1,0.026,14,results_v4/main_table/main_table_B96.csv
+96,Qwen3-0.6B,ArkVale (port),kv-port,ArkVale (2 + 2 pinned pages),5.572,94.428,8.9,0.215,14,results_v4/main_table/main_table_B96.csv
+96,Qwen3-0.6B,STEER (score EMA),ours,Score EMA (ours),5.433,94.567,11.6,0.279,14,results_v4/main_table/main_table_B96.csv
+96,Qwen3-0.6B,Bélády (offline optimum),oracle,Bélády (offline optimum),3.867,96.133,41.5,1.0,14,results_v4/main_table/main_table_B96.csv
+96,Qwen3-8B,LRU,classical,LRU,4.579,95.421,0.0,0.0,14,results_v4/main_table/main_table_B96.csv
+96,Qwen3-8B,FIFO,classical,FIFO,6.394,93.606,-45.5,-1.133,14,results_v4/main_table/main_table_B96.csv
+96,Qwen3-8B,LFU,classical,LFU,6.209,93.791,-40.9,-1.017,14,results_v4/main_table/main_table_B96.csv
+96,Qwen3-8B,LRU-2,classical,LRU-2,4.69,95.31,-2.8,-0.069,14,results_v4/main_table/main_table_B96.csv
+96,Qwen3-8B,SIEVE,classical,SIEVE,4.637,95.363,-1.4,-0.036,14,results_v4/main_table/main_table_B96.csv
+96,Qwen3-8B,ARC,classical,ARC,4.613,95.387,-0.8,-0.021,14,results_v4/main_table/main_table_B96.csv
+96,Qwen3-8B,InfLLM (port),kv-port,InfLLM (paper Eq. 1),4.541,95.459,1.0,0.024,14,results_v4/main_table/main_table_B96.csv
+96,Qwen3-8B,ArkVale (port),kv-port,ArkVale (2 + 2 pinned pages),4.27,95.73,7.8,0.193,14,results_v4/main_table/main_table_B96.csv
+96,Qwen3-8B,STEER (score EMA),ours,Score EMA (ours),4.144,95.856,10.9,0.272,14,results_v4/main_table/main_table_B96.csv
+96,Qwen3-8B,Bélády (offline optimum),oracle,Bélády (offline optimum),2.977,97.023,40.2,1.0,14,results_v4/main_table/main_table_B96.csv
+128,Qwen3-0.6B,LRU,classical,LRU,3.575,96.425,0.0,0.0,14,results_v4/main_table/main_table_B128.csv
+128,Qwen3-0.6B,FIFO,classical,FIFO,5.263,94.737,-61.1,-1.212,14,results_v4/main_table/main_table_B128.csv
+128,Qwen3-0.6B,LFU,classical,LFU,5.126,94.874,-56.2,-1.114,14,results_v4/main_table/main_table_B128.csv
+128,Qwen3-0.6B,LRU-2,classical,LRU-2,3.764,96.236,-6.9,-0.136,14,results_v4/main_table/main_table_B128.csv
+128,Qwen3-0.6B,SIEVE,classical,SIEVE,3.594,96.406,-0.7,-0.014,14,results_v4/main_table/main_table_B128.csv
+128,Qwen3-0.6B,ARC,classical,ARC,3.587,96.413,-0.5,-0.009,14,results_v4/main_table/main_table_B128.csv
+128,Qwen3-0.6B,InfLLM (port),kv-port,InfLLM (paper Eq. 1),3.558,96.442,0.6,0.012,14,results_v4/main_table/main_table_B128.csv
+128,Qwen3-0.6B,ArkVale (port),kv-port,ArkVale (2 + 2 pinned pages),3.293,96.707,10.2,0.202,14,results_v4/main_table/main_table_B128.csv
+128,Qwen3-0.6B,STEER (score EMA),ours,Score EMA (ours),3.203,96.797,13.5,0.267,14,results_v4/main_table/main_table_B128.csv
+128,Qwen3-0.6B,Bélády (offline optimum),oracle,Bélády (offline optimum),2.183,97.817,50.4,1.0,14,results_v4/main_table/main_table_B128.csv
+128,Qwen3-8B,LRU,classical,LRU,2.614,97.386,0.0,0.0,14,results_v4/main_table/main_table_B128.csv
+128,Qwen3-8B,FIFO,classical,FIFO,3.987,96.013,-67.8,-1.364,14,results_v4/main_table/main_table_B128.csv
+128,Qwen3-8B,LFU,classical,LFU,3.925,96.075,-64.8,-1.302,14,results_v4/main_table/main_table_B128.csv
+128,Qwen3-8B,LRU-2,classical,LRU-2,2.762,97.238,-7.3,-0.147,14,results_v4/main_table/main_table_B128.csv
+128,Qwen3-8B,SIEVE,classical,SIEVE,2.634,97.366,-1.0,-0.019,14,results_v4/main_table/main_table_B128.csv
+128,Qwen3-8B,ARC,classical,ARC,2.626,97.374,-0.6,-0.012,14,results_v4/main_table/main_table_B128.csv
+128,Qwen3-8B,InfLLM (port),kv-port,InfLLM (paper Eq. 1),2.599,97.401,0.8,0.015,14,results_v4/main_table/main_table_B128.csv
+128,Qwen3-8B,ArkVale (port),kv-port,ArkVale (2 + 2 pinned pages),2.452,97.548,8.0,0.162,14,results_v4/main_table/main_table_B128.csv
+128,Qwen3-8B,STEER (score EMA),ours,Score EMA (ours),2.356,97.644,12.7,0.256,14,results_v4/main_table/main_table_B128.csv
+128,Qwen3-8B,Bélády (offline optimum),oracle,Bélády (offline optimum),1.608,98.392,49.7,1.0,14,results_v4/main_table/main_table_B128.csv

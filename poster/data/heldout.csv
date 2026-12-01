@@ -1,0 +1,17 @@
+set,config,repeat_drop_pct,lo_pct,hi_pct,G,docs,docs_better,docs_worse,source
+v1 · 0.6B,ema,11.6,11.4,11.8,0.281,21,21,0,results_v4/final_tests/final_tests.csv
+v1 · 0.6B,alloc_ema,16.6,16.2,17.0,0.402,21,21,0,results_v4/final_tests/final_tests.csv
+v1 · 0.6B,belady,41.3,41.1,41.7,1.0,21,21,0,results_v4/final_tests/final_tests.csv
+8B,ema,10.9,10.7,11.1,0.272,21,21,0,results_v4/final_tests/final_tests.csv
+8B,alloc_ema,21.0,20.6,21.4,0.524,21,21,0,results_v4/final_tests/final_tests.csv
+8B,belady,40.1,39.7,40.5,1.0,21,21,0,results_v4/final_tests/final_tests.csv
+v3 · 0.6B,ema,11.4,11.3,11.6,0.281,21,21,0,results_v4/final_tests/final_tests.csv
+v3 · 0.6B,p2,13.3,13.1,13.6,0.328,21,21,0,results_v4/final_tests/final_tests.csv
+v3 · 0.6B,alloc_ema,16.5,16.0,17.0,0.406,21,21,0,results_v4/final_tests/final_tests.csv
+v3 · 0.6B,p4,16.3,16.0,16.5,0.4,21,21,0,results_v4/final_tests/final_tests.csv
+v3 · 0.6B,belady,40.6,40.3,41.0,1.0,21,21,0,results_v4/final_tests/final_tests.csv
+v3 · 8B,ema,11.1,10.9,11.3,0.277,21,21,0,results_v4/final_tests/final_tests.csv
+v3 · 8B,p2,12.8,12.6,13.1,0.32,21,21,0,results_v4/final_tests/final_tests.csv
+v3 · 8B,alloc_ema,21.4,20.9,21.9,0.534,21,21,0,results_v4/final_tests/final_tests.csv
+v3 · 8B,p4,20.5,19.7,21.2,0.51,21,21,0,results_v4/final_tests/final_tests.csv
+v3 · 8B,belady,40.1,39.7,40.4,1.0,21,21,0,results_v4/final_tests/final_tests.csv
