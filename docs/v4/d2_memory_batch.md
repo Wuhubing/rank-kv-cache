@@ -1,5 +1,7 @@
 # D2: trading saved GPU memory for batch size (Qwen3-8B)
 
+**Results of the throughput runs (2026-11-30 19:35 – 2026-12-01 15:56Z, card 0, complete): [`D2_results.md`](D2_results.md).** This page covers step 1 (slot counts) and the setup.
+
 **Status: step 1 (slot counts, CPU) done; steps 2–4 queued.** The GPU items now wait in `runs/gpu_queue.sh` (tmux `wb-rkv-v4-queue` on wulab2, task section 8.2) until a clean card appears; common deadline 2026-12-10T00:00Z (the earlier 6-hour skip rule was withdrawn on 2026-11-29 and the 01:41–07:41Z wait no longer counts as a skip). Queue order: D3 → B5 → D4 → D2 → C2 → C1b → hand-over to rkv-pr10 → C3 → G5.
 
 ## Step 1: fewest slots that match LRU's misses (8B, 14 dev documents, CPU; `analysis_v4/d2_slots.py`)

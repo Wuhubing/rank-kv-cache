@@ -84,7 +84,8 @@ The preparation runs (and so these checks) ran untimed on a second card (section
                 "tok/s [95 % CI]", "÷ LRU [95 % CI]", "status"],
                [[r["B"][1:], r["M_lru_seqs"], f(r["kv_slot_budget_gib"]), r["policy"], r["R"],
                  f(float(r["kv_slot_bytes_per_seq"]) / 2**20, 0), ci(r, "tokens_per_s", "lo", "hi", 1),
-                 ci(r, "ratio_vs_lru", "ratio_lo", "ratio_hi"), r["ratio_status"]] for r in budget])
+                 *(("reference", "—") if r["policy"] == "lru" else (ci(r, "ratio_vs_lru", "ratio_lo", "ratio_hi"),
+                                                                     r["ratio_status"]))] for r in budget])
     ct = table(["budget", "batch", "rounds", "tok/s [95 % CI]", "p50 TPOT ms", "gain per added sequence vs previous point (tok/s)"],
                [[r["B"][1:], r["R"], r["rounds"], ci(r, "tokens_per_s", "lo", "hi", 1), f(r["p50_ms"], 1),
                  f(r.get("gain_per_added_seq_vs_prev", ""), 2)] for r in curve])
