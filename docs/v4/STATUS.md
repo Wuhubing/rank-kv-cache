@@ -1,4 +1,4 @@
-RUNNING: D2 (GPU queue, card 0)
+RUNNING: C2 (GPU queue, card 0)
 - 2026-11-29T00:56:53Z 任务书放好，等待启动。
 - 2026-11-29T00:58Z 建分支 evidence-v4（090c793），mini worktree .claude/worktrees/v4，wulab2 /data/weibing/projects/rkv-v4（data、.venv 链到 rank-kv-cache）。
 - 2026-11-29T01:00Z A1 核对通过：8B B=96 LRU 1,511,135、Bélády 982,501、访问 32,997,888（analysis_v4.replay 重放与 results_v2/ext/8b_dev 一致）。
@@ -72,3 +72,4 @@ RUNNING: D2 (GPU queue, card 0)
 - 2026-12-01T09:45Z D4、C1b 结果页（由 CSV 生成）：docs/v4/d4_contention.md（results_v4/d4_contention/summary/），docs/v4/C1b.md（results_v4/c1b_pcie/summary/）。D4：干扰拷贝到 19.6 GB/s（C1b 峰值 26.29 GB/s 的 75%）时每个未命中页的代价只从 2.50 涨到 2.72 µs，LRU 的传输占比一直是 11.4–12.1%，收益不随档位变大；1/(1−s·r) 预测比实测高 0.14–0.32 个百分点；对照（每 3 ms 发一个小 kernel）反而比拷贝档慢（87.4 对 77–79 ms，两个 CUDA 上下文分时），不是中性基线，结果页写明。C1b：峰值 26.29 GB/s（PCIe 4.0 ×16 理论值的 83.5%），零拷贝 gather kernel 达到峰值的 98–100%。C1b 页的运行条件起初写成"没有自家任务"，与运行记录不符（实际暂停并核验了，且第二卡有任务），已改为从运行记录读取。
 - 2026-12-01 按 §8.9.5 第 3 条把 B5 结果页的偏差说明改成按比较分别写（v2 对 v1：v1 每步 kernel 更多，CPU 争用可能放大 v2 的优势；P4 Torch 对融合实现更吃亏；同 batch 的策略对 LRU 收益可能被稀释），并原地编辑了 PR #12、PR #11 上我自己的两条留言（数据和表不变，末尾注明编辑时间和原因）。
 - D2 汇总脚本 analysis_v4/d2_summarize.py 和结果页生成 analysis_v4/d2_page.py 已写好并用已完成的 7 组试跑（8.9.4 各项：两项检查分开、等 miss 每请求±2 和每请求总差、时延上限下有效吞吐及候选集合、诊断拆分、LRU 曲线预测、预算口径与 302 MB 页摘要、pool −9.375%、请求重复、偏差方向按比较）。D2 还剩 b128 m28、m32 两组。
+- 2026-12-01T15:56:09Z D2 完成：rc=0，check_outputs 完整，卡 0（GPU-a74391df-5c27-152f-d0c0-6b86f8ea07d3），2026-11-30T19:35:04Z – 2026-12-01T15:56:09Z（20 小时 21 分），输出 out/v4/d2 4.3 MB + 第二卡准备 out/v4/d2_prep 2.0 GB。结果页 docs/v4/D2_results.md（analysis_v4/d2_summarize.py → results_v4/d2_memory_batch/results/，analysis_v4/d2_page.py 生成）。要点：EMA、分配 + EMA 在各自最大预算内 batch 下为 LRU 的 0.998–1.025 倍（最好：分配 + EMA，128 槽位、28 条 LRU 预算，+2.5% [+2.2, +2.8]），与 LRU batch 曲线的预测同量级（每多一条序列平均 +1.53 tok/s，0.63%）；pool（Torch）0.660–0.742 倍。检查 (a) GPU=模拟器 64/64 通过；检查 (b) 同 batch 不高于 LRU 的 miss 率 37/41，4 个例外都是 128 槽位的 EMA（其中 ema@29 是 b128_m28 的主点），结果页按 8.9.4 写"调参文档上的等 miss 容量没有迁移到这组系统负载"。15:56:10Z 队列在卡 0 开始 C2。
