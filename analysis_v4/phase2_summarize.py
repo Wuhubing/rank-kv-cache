@@ -230,7 +230,9 @@ def c1b(a):
     write_csv(a.out / "c1b_conditions.csv", [dict(device=d.get("device"), torch=d.get("torch"),
                                                   **{f"{k}_{x}": d.get(k, {}).get(x) for k in ("before", "after")
                                                      for x in ("time", "loadavg1", "uuid", "other_pids")},
-                                                  record=json.dumps(d.get("record"), default=str)[:2000])])
+                                                  **{k: (d.get("record") or {}).get(k) for k in
+                                                     ("own_paused_all_stopped", "clean", "cpu_contended",
+                                                      "second_card_job_present", "monitor_foreign_pids")})])
     for r in rows:
         print(r)
 
