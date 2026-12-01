@@ -1,4 +1,4 @@
-DONE
+BLOCKED: §5 #5 needs PR #13 description updated with phase-2 results; user said (2026-11-29) not to change PR #13 title/description until they decide — proposed text in docs/v4/pr13_description_proposed.md
 - 2026-11-29T00:56:53Z 任务书放好，等待启动。
 - 2026-11-29T00:58Z 建分支 evidence-v4（090c793），mini worktree .claude/worktrees/v4，wulab2 /data/weibing/projects/rkv-v4（data、.venv 链到 rank-kv-cache）。
 - 2026-11-29T01:00Z A1 核对通过：8B B=96 LRU 1,511,135、Bélády 982,501、访问 32,997,888（analysis_v4.replay 重放与 results_v2/ext/8b_dev 一致）。
@@ -77,3 +77,4 @@ DONE
 - 2026-12-01T17:49:05Z 停止排队脚本（G5 跳过后它会每 10 分钟重试 G5 直到截止；当时没有计时子进程），日志一行 "queue exit"，关闭 wb-rkv-v4-queue。之后核对：wulab2 上没有我们的 tmux 会话，没有我们的 GPU 进程（卡上 4 个进程都属于他人），我们名下没有 T 状态进程，三个空的 gpu_queue.paused.* 文件已删除。第二卡 checkout /data/weibing/projects/rkv-v4-gpu2（112 MB，只有代码）保留。
 - 收尾：C2、C3 结果页；CLAIMS 新增 S9–S15（analysis_v4/claims_phase2.py 由 CSV 生成，有测试检查是否最新）；REPORT.md 重写（每项结论和关键数字、卡号和 UUID、时长、磁盘、偏离、"省出来的槽位怎么用"）；PR #13 的建议标题和描述写在 docs/v4/pr13_description_proposed.md，没有改 PR #13（§8：由用户决定）。最终 pytest tests validation（wulab2，CUDA 隐藏）：719 passed，11 skipped（results_v4/logs/pytest_final_v4.txt）。
 - 第 5 节核对：1 evidence-v4 已推送，第 2、3 节每项有结果页或"未做，原因"（G5）；2 main_table 已生成；3 CLAIMS / final_tests / ablation / metrics 存在；4 pytest 全过；5 PR #13 已开（evidence-v4 → mechanism-v3，未合并；描述按 §8 未改，建议文本见上）；6 REPORT.md 已更新；7 无残留会话和 GPU 进程；8 本行之上第一行为 DONE。
+- 2026-12-01 更正第一行：第 5 节第 5 条要求 PR 描述列出每项的结论和关键数字，而 PR #13 的描述仍是 phase 2 之前的版本；用户 2026-11-29 的指示是"PR #13 的标题和描述先不要改，由用户决定"，所以这一条要等用户决定，不能写 DONE。其余各条（1–4、6–7）已满足。建议的标题和描述在 docs/v4/pr13_description_proposed.md；用户同意后执行文件开头注释里的 gh pr edit 命令即可，然后第一行改为 DONE。
