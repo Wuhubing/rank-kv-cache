@@ -234,6 +234,42 @@ def d4(a):
         print({k: (round(v, 4) if isinstance(v, float) else v) for k, v in r.items()})
 
 
+def c3(a):
+    """C3: 0.6B at 24K / 32K, batch 14: throughput per policy (ratio vs LRU, CI over rounds), per-page cost from all-miss /
+    no-fetch, and LRU's transfer share s = LRU misses per timed step x per-page cost / LRU median step."""
+    rows, cond = [], []
+    from analysis_v4.d2_summarize import conditions
+    for d in a.dirs:
+        for fpath in sorted(Path(d).glob("batch*.json*")):
+            b = _json(fpath)
+            tok = json.loads((Path(d) / "meta.json").read_text())["args"]["tokens"]
+            by = defaultdict(dict)
+            for r in b["runs"]:
+                if clean(r):
+                    by[r["policy"]][r["round"]] = r
+            med = {p: float(np.median([np.median(r["lat_ms"][WARM:]) for r in rr.values()])) for p, rr in by.items()}
+            mps = {p: float(np.mean([np.mean(r["step_misses"][WARM:]) for r in rr.values()])) for p, rr in by.items()}
+            cost = (med["allmiss"] - med["nofetch"]) / mps["allmiss"] if "allmiss" in by and "nofetch" in by else float("nan")
+            share = mps["lru"] * cost / med["lru"]
+            for p, rr in by.items():
+                ks = sorted(set(rr) & set(by["lru"]))
+                rat, lo, hi = boot_ratio([rr[k]["tokens_per_s"] for k in ks], [by["lru"][k]["tokens_per_s"] for k in ks])
+                rows.append(dict(tokens=tok, batch=b["R"], policy=p, rounds=len(ks), median_step_ms=med[p],
+                                 p99_step_ms=float(np.median([np.percentile(rr[k]["lat_ms"][WARM:], 99) for k in ks])),
+                                 tokens_per_s=float(np.mean([rr[k]["tokens_per_s"] for k in ks])), ratio_vs_lru=rat,
+                                 ratio_lo=lo, ratio_hi=hi, misses_per_step=mps[p], ms_per_missed_page=cost,
+                                 lru_transfer_share=share,
+                                 ranks_equal=all(rr[k]["ranks_equal_prep"] is not False for k in ks),
+                                 tokens_equal=all(rr[k]["tokens_equal_prep"] is not False for k in ks)))
+            c = conditions(f"c3_{tok}", b["runs"], b.get("discarded_runs", []), b.get("missing", []))
+            c.update(check_failures=len(b.get("check_failures", [])), lru_misses_equal_simulator=b.get("lru_misses_equal_simulator"))
+            cond.append(c)
+    write_csv(a.out / "c3_summary.csv", rows)
+    write_csv(a.out / "c3_conditions.csv", cond)
+    for r in rows:
+        print(r)
+
+
 def c1b(a):
     """C1b: peak pinned-host -> GPU copy bandwidth by block size, and the benchmark's zero-copy gather kernel."""
     d = json.loads((Path(a.dirs[0]) / "c1b_pcie.json").read_text())
@@ -253,12 +289,12 @@ def c1b(a):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("cmd", choices=["c2", "d2", "d2curve", "d4", "c1b"])
+    ap.add_argument("cmd", choices=["c2", "d2", "d2curve", "d4", "c1b", "c3"])
     ap.add_argument("dirs", nargs="+")
     ap.add_argument("--out", type=Path, required=True)
     a = ap.parse_args()
     a.out.mkdir(parents=True, exist_ok=True)
-    dict(c2=c2, d2=d2, d2curve=d2curve, d4=d4, c1b=c1b)[a.cmd](a)
+    dict(c2=c2, d2=d2, d2curve=d2curve, d4=d4, c1b=c1b, c3=c3)[a.cmd](a)
 
 
 if __name__ == "__main__":
