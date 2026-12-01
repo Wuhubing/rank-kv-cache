@@ -112,9 +112,10 @@ the v2 kernel of PR #12 shortens the policy phase (S9, B5 re-measurement on an e
 | S12 | Real PCIe contention from a second process does not enlarge the gains: the transfer share stays at most 12 % | system measurement | interferer up to 19.6 GB/s (75 % of peak): µs per missed page 2.50–2.72, LRU transfer share 11.4–12.1 %; gains flat across levels; 1 / (1 − s·r) within -0.32 to -0.14 points | `docs/v4/d4_contention.md`, `results_v4/d4_contention/summary/` | `python -m analysis_v4.phase2_summarize d4` (wulab2) |
 | S13 | Offloading costs 7–22 % of the step at the batches where the whole KV fits on the GPU; this bounds what any replacement policy can recover there | system measurement | (LRU − full-GPU) / LRU median step 7.3–21.9 % (0.6B batch 1–16, 8B batch 4–8; larger batches do not fit) | `docs/v4/C2.md`, `results_v4/c2_full_gpu/summary/` | `python -m analysis_v4.phase2_summarize c2` (wulab2) |
 | S14 | Measured peak host → GPU bandwidth is 26.29 GB/s (83.5 % of PCIe 4.0 ×16); the benchmark's gather kernel reaches 98–100 % of it | system measurement | copy peak at 1048576 KiB blocks; gather 25.67–26.26 GB/s | `docs/v4/C1b.md`, `results_v4/c1b_pcie/summary/` | `python -m analysis_v4.phase2_summarize c1b` (wulab2) |
+| S15 | At 24K and 32K prompts (0.6B, batch 14) the transfer share does not grow and the EMA stays within noise of LRU | system measurement (optional item; 14 exploratory 64K-set prompts cut) | LRU transfer share 12.1 % (24576) / 12.1 % (32768); EMA ÷ LRU 1.008 [0.980, 1.037] / 1.001 [0.987, 1.013] | `docs/v4/C3.md`, `results_v4/c3_long_context/summary/` | `python -m analysis_v4.phase2_summarize c3` (wulab2) |
 <!-- /gen:claims_phase2 -->
 
-C3 (0.6B at 24K / 32K) runs in the GPU queue; G5 (lazy write-back) was not done (optional; reason in `docs/v4/G5.md`).
+G5 (lazy write-back) was not done (optional; reason in `docs/v4/G5.md`).
 
 ## Not claimed
 - That the score EMA or the power law speeds up decoding on a PCIe GPU by more than ~1 % end to end (S5); larger gains are shown

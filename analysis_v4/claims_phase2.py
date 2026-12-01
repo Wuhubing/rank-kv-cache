@@ -102,6 +102,17 @@ def rows():
                    f"copy peak at {cp['block_KiB']} KiB blocks; gather {f(min(float(r['GBps_median']) for r in ga))}–"
                    f"{f(max(float(r['GBps_median']) for r in ga))} GB/s | `docs/v4/C1b.md`, `results_v4/c1b_pcie/summary/` | "
                    f"`python -m analysis_v4.phase2_summarize c1b` (wulab2) |")
+    c3 = rd("results_v4/c3_long_context/summary/c3_summary.csv")
+    if c3:
+        sh = {r["tokens"]: float(r["lru_transfer_share"]) for r in c3}
+        ema = {r["tokens"]: r for r in c3 if r["policy"] == "ema"}
+        ks = sorted(sh, key=int)
+        out.append(f"| S15 | At 24K and 32K prompts (0.6B, batch 14) the transfer share does not grow and the EMA stays within "
+                   f"noise of LRU | system measurement (optional item; 14 exploratory 64K-set prompts cut) | LRU transfer share "
+                   f"{sh[ks[0]] * 100:.1f} % ({ks[0]}) / {sh[ks[-1]] * 100:.1f} % ({ks[-1]}); EMA ÷ LRU "
+                   f"{float(ema[ks[0]]['ratio_vs_lru']):.3f} [{float(ema[ks[0]]['ratio_lo']):.3f}, {float(ema[ks[0]]['ratio_hi']):.3f}] / "
+                   f"{float(ema[ks[-1]]['ratio_vs_lru']):.3f} [{float(ema[ks[-1]]['ratio_lo']):.3f}, {float(ema[ks[-1]]['ratio_hi']):.3f}] | "
+                   f"`docs/v4/C3.md`, `results_v4/c3_long_context/summary/` | `python -m analysis_v4.phase2_summarize c3` (wulab2) |")
     return out
 
 
