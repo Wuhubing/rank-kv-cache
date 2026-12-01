@@ -1,0 +1,24 @@
+{
+  "note": "Manager-run supplementary replays on tuning (dev) traces only, for the poster_demo main figure. Not committed to any branch. Held-out traces not touched.",
+  "host": "wulab2 (CPU only, nice 10), checkout /data/weibing/projects/rkv-v4 at 941f121 (no diff vs e70636c in analysis_v2/analysis_v3/analysis_v4/kvpolicy*.py)",
+  "files": {
+    "replay_8b_budgets.csv.gz": {
+      "cmd": "python -m analysis_v4.replay data/8b_dev --out results_v4/replay_8b_budgets --configs lru,belady,fifo,lfu,lru2,arc,sieve,s3fifo_alg1,infllm_eq1:{0.0,0.1,0.3,0.5,0.8,0.9,0.95},ema_z:{0.0,...,0.99} --budgets 64,80,96,128,192,256,384,512 --procs 16",
+      "time_utc": ["2026-12-01T19:27:42Z", "2026-12-01T19:40:06Z"],
+      "rows": 108864,
+      "checks": "B96/B128: 27216 rows identical to results_v4/replay_8b/misses.csv.gz; B80/B256: 14112 overlapping rows identical to results_v3/b1/b1_8b/misses.csv.gz"
+    },
+    "b1_budgets_06b.csv": {
+      "cmd": "PYTHONPATH=. python scratch_manager/b1_subset.py data/dev results_v4/b1_budgets_06b 12 64,96,192,384,512  (analysis_v3.run.run_job on experiment b1, configs restricted to lru, belady, ema_z:*, pow_norm_kth:*)",
+      "time_utc": ["2026-12-01T19:34:46Z", "2026-12-01T19:41:38Z"],
+      "rows": 33320,
+      "checks": "B96: 6664 rows identical to results_v3/b1/b1_dev/misses.csv.gz"
+    },
+    "b1_budgets_8b.csv": {
+      "cmd": "same as above with data/8b_dev",
+      "time_utc": ["2026-12-01T19:34:46Z", "2026-12-01T19:44:47Z"],
+      "rows": 42840,
+      "checks": "B96: 8568 rows identical to results_v3/b1/b1_8b/misses.csv.gz"
+    }
+  }
+}
