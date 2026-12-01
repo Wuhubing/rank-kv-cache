@@ -86,6 +86,7 @@ def conditions(name, runs, discarded, missing):
                 own_pause_no_processes=sum(p == "no own processes" for p in paused),
                 monitor_foreign_seen=sum(bool(r.get("monitor_foreign_pids")) for r in runs),
                 second_card_job_runs=sum(bool(r.get("second_card_job_present")) for r in runs),
+                tokens_ranks_equal_prep=all(r.get("tokens_equal_prep", True) and r.get("ranks_equal_prep", True) for r in runs),
                 first_run=min(r["before"]["time"] for r in runs), last_run=max(r["after"]["time"] for r in runs))
 
 
@@ -195,7 +196,7 @@ def summarize(root):
             mains = [x for x in rows if x["policy"] == pol and x["role"] == "main"]
             if mains:
                 x = mains[0]
-                T["budget"].append(dict(B=tb, M_lru_seqs=M, kv_slot_budget_gib=x["kv_slot_budget_gib"], policy=pol, R=x["R"],
+                T["budget"].append(dict(group=grp, B=tb, M_lru_seqs=M, kv_slot_budget_gib=x["kv_slot_budget_gib"], policy=pol, R=x["R"],
                                         kv_slot_bytes_per_seq=x["kv_slot_bytes_per_seq"], tokens_per_s=x["tokens_per_s"],
                                         lo=x["lo"], hi=x["hi"], ratio_vs_lru=x["ratio_vs_lru_main"], ratio_lo=x["ratio_lo"],
                                         ratio_hi=x["ratio_hi"], ratio_status=x["ratio_status"]))

@@ -67,7 +67,7 @@ little throughput."""
     if pool:
         pr_ = sorted({f"{float(r['ratio_vs_lru']):.3f}" for r in pool})
         head += (f" The pool (P4, Torch implementation) reaches {pr_[0] if len(pr_) == 1 else pr_[0] + '–' + pr_[-1]} × LRU: its policy step in Torch costs far more than the "
-                 f"one or two extra sequences gain (see B5: tens of ms per step); its discrete slot saving in D2 is "
+                 f"{'/'.join(sorted({str(int(r['R']) - int([x for x in budget if x['group'] == r['group'] and x['policy'] == 'lru'][0]['R'])) for r in pool}))} extra sequence(s) gain (see B5: tens of ms per step); its discrete slot saving in D2 is "
                  f"4176 / 4608 = −9.375 % per sequence at 128 slots per layer, reported separately from the ≈ 11 % G1 "
                  f"interpolation that triggered it.")
     head += f"""
@@ -78,7 +78,7 @@ difference {max(int(r['max_abs_request_total_diff']) for r in ck)}). (b) Equal m
 requests: {len(em) - len(em_fail)} of {len(em)} policy configurations have a miss rate not above LRU's over all 264 steps and
 over the 256 timed steps{"" if not em_fail else " — the exceptions: " + "; ".join(f"{r['group']} {r['config']} ({roles.get((r['group'], r['config']), '?')}; timed {float(r['miss_rate_timed']) * 100:.4f} % vs LRU {float(r['lru_miss_rate_timed']) * 100:.4f} %, all steps {float(r['miss_rate_all']) * 100:.4f} % vs {float(r['lru_miss_rate_all']) * 100:.4f} %)" for r in em_fail) + ". For these configurations the equal-miss capacity found on the tuning documents did not carry over to this system workload, and their throughput difference is not explained as 'equal misses, larger batch'"}.
 The preparation runs (and so these checks) ran untimed on a second card (section 8.11) except where marked in
-`checks.csv`; every timed run's tokens and ranks equal its preparation run."""
+`checks.csv`. Timed runs' tokens and ranks equal their preparation run in every group: {all(r.get('tokens_ranks_equal_prep') == 'True' for r in cond)}."""
     # tables
     bt = table(["budget (slots/layer)", "M = LRU seqs", "KV-slot budget GiB", "policy", "batch", "KV slot bytes per seq (MiB)",
                 "tok/s [95 % CI]", "÷ LRU [95 % CI]", "status"],
