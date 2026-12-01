@@ -146,3 +146,11 @@ def test_write_csv_keeps_keys_missing_from_the_first_row(tmp_path):
     write_csv(tmp_path / "x.csv", [dict(a=1, v1=2.0), dict(a=2, v2=3.0)])
     rows = list(csv.DictReader(open(tmp_path / "x.csv")))
     assert list(rows[0]) == ["a", "v1", "v2"] and rows[1]["v2"] == "3"
+
+
+def test_claims_phase2_block_matches_the_csvs():
+    """docs/v4/CLAIMS.md phase-2 rows are exactly what analysis_v4.claims_phase2 generates from the summary CSVs."""
+    import subprocess
+    import sys
+    r = subprocess.run([sys.executable, "-m", "analysis_v4.claims_phase2", "--check"], capture_output=True)
+    assert r.returncode == 0, "run: python -m analysis_v4.claims_phase2"

@@ -68,8 +68,8 @@ document × model evaluations, every one better than LRU.
 ## System (real hardware unless stated)
 
 Cost, in one sentence (section 8.3 #7): the policy adds no scoring computation, its memory is negligible and the output is
-identical; its kernel time is of the same order as the transfer it saves (v1 kernel, 0.6B batch 16: 0.45 vs 0.47 ms per step;
-the v2 kernel of PR #12 awaits B5 on a clean card).
+identical; its kernel time is of the same order as the transfer it saves (v1 kernel, 0.6B batch 16: 0.45 vs 0.47 ms per step);
+the v2 kernel of PR #12 shortens the policy phase (S9, B5 re-measurement on an exclusive card, contended host).
 
 | ID | Claim | Strength | Numbers | Evidence | Recompute |
 |---|---|---|---|---|---|
@@ -101,7 +101,20 @@ the v2 kernel of PR #12 awaits B5 on a clean card).
 
 | C4f | The online ghost-list reallocator (dev only) had a capacity error; fixed, it reaches 78 % of the offline allocation's gain at B = 96 on both models (was 79 %) and 59 % / 57 % at B = 128 (was 59 % / 56 %); no held-out result used it | tuning-stage analysis (post hoc fix) | overflow in 676 / 421 of 1 008 runs, ≤ 8 pages; ΔG ≤ 0.002 | `docs/v4/c4_online_fix.md`, `results_v4/c4_online_fix/` | `python -m analysis_v4.c4_alloc_fixed replay ...`; `python -m analysis_v3.c4_alloc summarize` |
 
-Not yet measured (GPU queue, deadline 2026-12-10T00:00Z): B5, D4, D2 steps 2–4, C2, C1b, C3, G5 (pages state what is prepared).
+### Phase 2 (GPU, evidence-v4, 2026-11-30 – 2026-12-01; host load recorded per run, see each page)
+
+| ID | Claim | Strength | Numbers | Evidence | Recompute |
+|---|---|---|---|---|---|
+<!-- gen:claims_phase2 -->
+| S9 | The v2 policy kernel (PR #12) shortens the policy phase; end to end it adds 0.3–1.5 % throughput at 8B batch 32 | system measurement (contended host; v1 / v2 paired per round) | LRU policy phase, 8B 12K batch 32: v1 1.913 [1.873, 1.946] vs v2 0.767 [0.731, 0.803] ms / step; v2 / v1 throughput 1.003–1.015 (all resolved there; 0.6B and 8B batch 16 mostly not resolved). CPU contention may amplify v2's advantage (load 34–48 in the timing runs) | `docs/v4/B5_results.md`, `results_v4/b5/` | `python -m analysis_v4.b5_summarize` (wulab2), `python -m analysis_v4.b5_page` |
+| S10 | The pool (P4) in its Torch implementation is much slower than LRU end to end | system measurement | throughput ÷ LRU 0.49–0.79 (B5, 4 configurations); its policy phase is tens of ms per step | same | same |
+| S11 | Under a fixed KV-slot budget the policies' smaller footprint buys 1–4 more sequences and at most +2.5 % throughput (8B, 16K), as LRU's flat batch curve predicts | system measurement (fixed KV-slot budget, not total memory) | EMA / allocation + EMA at their largest in-budget batch: 0.998–1.025 × LRU over 7 budgets (best alloc_ema, 128 slots, +2.5 % [+2.2, +2.8]); LRU 205.1 → 241.8 tok/s from batch 16 to 40; GPU = simulator 64/64; equal misses vs LRU at the same batch 37/41 (exceptions: EMA at 128 slots) | `docs/v4/D2_results.md`, `results_v4/d2_memory_batch/results/` | `python -m analysis_v4.d2_summarize` (wulab2), `python -m analysis_v4.phase2_pages d2` |
+| S12 | Real PCIe contention from a second process does not enlarge the gains: the transfer share stays at most 12 % | system measurement | interferer up to 19.6 GB/s (75 % of peak): µs per missed page 2.50–2.72, LRU transfer share 11.4–12.1 %; gains flat across levels; 1 / (1 − s·r) within -0.32 to -0.14 points | `docs/v4/d4_contention.md`, `results_v4/d4_contention/summary/` | `python -m analysis_v4.phase2_summarize d4` (wulab2) |
+| S13 | Offloading costs 7–22 % of the step at the batches where the whole KV fits on the GPU; this bounds what any replacement policy can recover there | system measurement | (LRU − full-GPU) / LRU median step 7.3–21.9 % (0.6B batch 1–16, 8B batch 4–8; larger batches do not fit) | `docs/v4/C2.md`, `results_v4/c2_full_gpu/summary/` | `python -m analysis_v4.phase2_summarize c2` (wulab2) |
+| S14 | Measured peak host → GPU bandwidth is 26.29 GB/s (83.5 % of PCIe 4.0 ×16); the benchmark's gather kernel reaches 98–100 % of it | system measurement | copy peak at 1048576 KiB blocks; gather 25.67–26.26 GB/s | `docs/v4/C1b.md`, `results_v4/c1b_pcie/summary/` | `python -m analysis_v4.phase2_summarize c1b` (wulab2) |
+<!-- /gen:claims_phase2 -->
+
+C3 (0.6B at 24K / 32K) runs in the GPU queue; G5 (lazy write-back) was not done (optional; reason in `docs/v4/G5.md`).
 
 ## Not claimed
 - That the score EMA or the power law speeds up decoding on a PCIe GPU by more than ~1 % end to end (S5); larger gains are shown
