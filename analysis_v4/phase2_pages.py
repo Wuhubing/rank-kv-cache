@@ -87,7 +87,7 @@ LRU / EMA / allocation + EMA / Bélády, random order per level and round, 5 rou
 {max(us):.2f} µs and LRU's transfer share stayed at {min(shares) * 100:.1f}–{max(shares) * 100:.1f} % of the step, so the gains did
 not grow: they are flat across levels (table below). Within that narrow range the formula 1 / (1 − s·r), with s and the per-miss
 cost fitted per level (step = a + b·misses + c·page step), predicts the measured ratios to within {min(gaps):+.2f} to
-{max(gaps):+.2f} percentage points (the prediction is slightly above the measurement at every level). The scaling of the gain
+{max(gaps):+.2f} percentage points{" (the prediction is slightly above the measurement for every policy and level)" if max(gaps) < 0 else (" (the prediction is slightly below the measurement for every policy and level)" if min(gaps) > 0 else "")}. The scaling of the gain
 with larger s therefore still rests on the simulated slow tier of part E (`docs/v3/e_systems.md`, E5); D4 shows that a second
 process copying at up to 75 % of the link does not create that regime on this card.
 
