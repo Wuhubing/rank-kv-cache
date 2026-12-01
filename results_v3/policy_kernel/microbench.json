@@ -1,0 +1,554 @@
+{
+ "device": "NVIDIA RTX 6000 Ada Generation",
+ "args": {
+  "R": [
+   1,
+   16,
+   32
+  ],
+  "B": [
+   96,
+   192
+  ],
+  "K": 64,
+  "pages": 1024,
+  "steps": 256,
+  "alpha": 0.5,
+  "policies": [
+   "lru",
+   "ema",
+   "belady"
+  ],
+  "impl": [
+   "v1",
+   "v2"
+  ],
+  "reps": 3,
+  "check": true,
+  "out": "results_v3/policy_kernel/microbench.json"
+ },
+ "rows": [
+  {
+   "policy": "lru",
+   "R": 1,
+   "B": 96,
+   "K": 64,
+   "pages": 1024,
+   "impl": "v1",
+   "gpu_us_per_call": 116.27999693155289,
+   "host_us_per_call": 127.62083497364074,
+   "misses": 4574,
+   "kernels_us": {
+    "_policy_b": 23.41,
+    "_slotup_b": 1.2
+   }
+  },
+  {
+   "policy": "lru",
+   "R": 1,
+   "B": 96,
+   "K": 64,
+   "pages": 1024,
+   "impl": "v2",
+   "gpu_us_per_call": 98.22337329387665,
+   "host_us_per_call": 98.00933548831381,
+   "misses": 4574,
+   "kernels_us": {
+    "_policy_v2": 6.93
+   }
+  },
+  {
+   "policy": "lru",
+   "R": 1,
+   "B": 192,
+   "K": 64,
+   "pages": 1024,
+   "impl": "v1",
+   "gpu_us_per_call": 189.64312970638275,
+   "host_us_per_call": 143.81736036739312,
+   "misses": 3381,
+   "kernels_us": {
+    "_policy_b": 169.58,
+    "_slotup_b": 1.14
+   }
+  },
+  {
+   "policy": "lru",
+   "R": 1,
+   "B": 192,
+   "K": 64,
+   "pages": 1024,
+   "impl": "v2",
+   "gpu_us_per_call": 85.23199707269669,
+   "host_us_per_call": 98.16831516218372,
+   "misses": 3381,
+   "kernels_us": {
+    "_policy_v2": 12.1
+   }
+  },
+  {
+   "policy": "lru",
+   "R": 16,
+   "B": 96,
+   "K": 64,
+   "pages": 1024,
+   "impl": "v1",
+   "gpu_us_per_call": 79.93937283754349,
+   "host_us_per_call": 94.72574674873613,
+   "misses": 71895,
+   "kernels_us": {
+    "_policy_b": 23.29,
+    "_slotup_b": 1.2
+   }
+  },
+  {
+   "policy": "lru",
+   "R": 16,
+   "B": 96,
+   "K": 64,
+   "pages": 1024,
+   "impl": "v2",
+   "gpu_us_per_call": 60.926251113414764,
+   "host_us_per_call": 64.90447776741348,
+   "misses": 71895,
+   "kernels_us": {
+    "_policy_v2": 7.05
+   }
+  },
+  {
+   "policy": "lru",
+   "R": 16,
+   "B": 192,
+   "K": 64,
+   "pages": 1024,
+   "impl": "v1",
+   "gpu_us_per_call": 192.14212894439697,
+   "host_us_per_call": 141.20385822025128,
+   "misses": 52613,
+   "kernels_us": {
+    "_policy_b": 187.2,
+    "_slotup_b": 1.23
+   }
+  },
+  {
+   "policy": "lru",
+   "R": 16,
+   "B": 192,
+   "K": 64,
+   "pages": 1024,
+   "impl": "v2",
+   "gpu_us_per_call": 84.61424708366394,
+   "host_us_per_call": 97.93548451852985,
+   "misses": 52613,
+   "kernels_us": {
+    "_policy_v2": 12.3
+   }
+  },
+  {
+   "policy": "lru",
+   "R": 32,
+   "B": 96,
+   "K": 64,
+   "pages": 1024,
+   "impl": "v1",
+   "gpu_us_per_call": 116.16937816143036,
+   "host_us_per_call": 132.2808166150935,
+   "misses": 143655,
+   "kernels_us": {
+    "_policy_b": 23.01,
+    "_slotup_b": 1.19
+   }
+  },
+  {
+   "policy": "lru",
+   "R": 32,
+   "B": 96,
+   "K": 64,
+   "pages": 1024,
+   "impl": "v2",
+   "gpu_us_per_call": 61.01187318563461,
+   "host_us_per_call": 65.35235297633335,
+   "misses": 143655,
+   "kernels_us": {
+    "_policy_v2": 7.08
+   }
+  },
+  {
+   "policy": "lru",
+   "R": 32,
+   "B": 192,
+   "K": 64,
+   "pages": 1024,
+   "impl": "v1",
+   "gpu_us_per_call": 190.41074812412262,
+   "host_us_per_call": 96.97335553937592,
+   "misses": 105255,
+   "kernels_us": {
+    "_policy_b": 111.05,
+    "_slotup_b": 1.21
+   }
+  },
+  {
+   "policy": "lru",
+   "R": 32,
+   "B": 192,
+   "K": 64,
+   "pages": 1024,
+   "impl": "v2",
+   "gpu_us_per_call": 48.6299991607666,
+   "host_us_per_call": 65.02337055280805,
+   "misses": 105255,
+   "kernels_us": {
+    "_policy_v2": 12.14
+   }
+  },
+  {
+   "policy": "ema",
+   "R": 1,
+   "B": 96,
+   "K": 64,
+   "pages": 1024,
+   "impl": "v1",
+   "gpu_us_per_call": 113.07037621736526,
+   "host_us_per_call": 96.41487849876285,
+   "misses": 4289,
+   "kernels_us": {
+    "_policy_b": 110.92,
+    "_slotup_b": 1.19
+   }
+  },
+  {
+   "policy": "ema",
+   "R": 1,
+   "B": 96,
+   "K": 64,
+   "pages": 1024,
+   "impl": "v2",
+   "gpu_us_per_call": 47.810498625040054,
+   "host_us_per_call": 64.56676419475116,
+   "misses": 4289,
+   "kernels_us": {
+    "_policy_v2": 11.3
+   }
+  },
+  {
+   "policy": "ema",
+   "R": 1,
+   "B": 192,
+   "K": 64,
+   "pages": 1024,
+   "impl": "v1",
+   "gpu_us_per_call": 216.20813012123108,
+   "host_us_per_call": 95.19006562186405,
+   "misses": 3049,
+   "kernels_us": {
+    "_policy_b": 212.48,
+    "_slotup_b": 1.14
+   }
+  },
+  {
+   "policy": "ema",
+   "R": 1,
+   "B": 192,
+   "K": 64,
+   "pages": 1024,
+   "impl": "v2",
+   "gpu_us_per_call": 53.270626813173294,
+   "host_us_per_call": 64.63028330472298,
+   "misses": 3049,
+   "kernels_us": {
+    "_policy_v2": 17.0
+   }
+  },
+  {
+   "policy": "ema",
+   "R": 16,
+   "B": 96,
+   "K": 64,
+   "pages": 1024,
+   "impl": "v1",
+   "gpu_us_per_call": 132.02600181102753,
+   "host_us_per_call": 96.34044181439094,
+   "misses": 66922,
+   "kernels_us": {
+    "_policy_b": 92.89,
+    "_slotup_b": 1.22
+   }
+  },
+  {
+   "policy": "ema",
+   "R": 16,
+   "B": 96,
+   "K": 64,
+   "pages": 1024,
+   "impl": "v2",
+   "gpu_us_per_call": 48.46012592315674,
+   "host_us_per_call": 65.8456665405538,
+   "misses": 66922,
+   "kernels_us": {
+    "_policy_v2": 11.49
+   }
+  },
+  {
+   "policy": "ema",
+   "R": 16,
+   "B": 192,
+   "K": 64,
+   "pages": 1024,
+   "impl": "v1",
+   "gpu_us_per_call": 215.45062959194183,
+   "host_us_per_call": 96.79704089649022,
+   "misses": 47853,
+   "kernels_us": {
+    "_policy_b": 176.93,
+    "_slotup_b": 1.22
+   }
+  },
+  {
+   "policy": "ema",
+   "R": 16,
+   "B": 192,
+   "K": 64,
+   "pages": 1024,
+   "impl": "v2",
+   "gpu_us_per_call": 53.697749972343445,
+   "host_us_per_call": 64.82671233243309,
+   "misses": 47853,
+   "kernels_us": {
+    "_policy_v2": 17.2
+   }
+  },
+  {
+   "policy": "ema",
+   "R": 32,
+   "B": 96,
+   "K": 64,
+   "pages": 1024,
+   "impl": "v1",
+   "gpu_us_per_call": 131.4994990825653,
+   "host_us_per_call": 95.24634151603095,
+   "misses": 133632,
+   "kernels_us": {
+    "_policy_b": 103.35,
+    "_slotup_b": 1.22
+   }
+  },
+  {
+   "policy": "ema",
+   "R": 32,
+   "B": 96,
+   "K": 64,
+   "pages": 1024,
+   "impl": "v2",
+   "gpu_us_per_call": 59.99462679028511,
+   "host_us_per_call": 65.17048677778803,
+   "misses": 133632,
+   "kernels_us": {
+    "_policy_v2": 11.31
+   }
+  },
+  {
+   "policy": "ema",
+   "R": 32,
+   "B": 192,
+   "K": 64,
+   "pages": 1024,
+   "impl": "v1",
+   "gpu_us_per_call": 217.6656275987625,
+   "host_us_per_call": 97.51680408953689,
+   "misses": 95681,
+   "kernels_us": {
+    "_policy_b": 174.78,
+    "_slotup_b": 1.2
+   }
+  },
+  {
+   "policy": "ema",
+   "R": 32,
+   "B": 192,
+   "K": 64,
+   "pages": 1024,
+   "impl": "v2",
+   "gpu_us_per_call": 53.044501692056656,
+   "host_us_per_call": 64.88721555797383,
+   "misses": 95681,
+   "kernels_us": {
+    "_policy_v2": 17.62
+   }
+  },
+  {
+   "policy": "belady",
+   "R": 1,
+   "B": 96,
+   "K": 64,
+   "pages": 1024,
+   "impl": "v1",
+   "gpu_us_per_call": 101.9347533583641,
+   "host_us_per_call": 109.44955647573806,
+   "misses": 3305,
+   "kernels_us": {
+    "_policy_b": 24.84,
+    "_slotup_b": 1.16
+   }
+  },
+  {
+   "policy": "belady",
+   "R": 1,
+   "B": 96,
+   "K": 64,
+   "pages": 1024,
+   "impl": "v2",
+   "gpu_us_per_call": 66.3008764386177,
+   "host_us_per_call": 73.72838808805682,
+   "misses": 3305,
+   "kernels_us": {
+    "_policy_v2": 11.84
+   }
+  },
+  {
+   "policy": "belady",
+   "R": 1,
+   "B": 192,
+   "K": 64,
+   "pages": 1024,
+   "impl": "v1",
+   "gpu_us_per_call": 214.4549936056137,
+   "host_us_per_call": 107.6894004654605,
+   "misses": 2210,
+   "kernels_us": {
+    "_policy_b": 212.21,
+    "_slotup_b": 1.18
+   }
+  },
+  {
+   "policy": "belady",
+   "R": 1,
+   "B": 192,
+   "K": 64,
+   "pages": 1024,
+   "impl": "v2",
+   "gpu_us_per_call": 66.14812463521957,
+   "host_us_per_call": 74.31582707795314,
+   "misses": 2210,
+   "kernels_us": {
+    "_policy_v2": 16.94
+   }
+  },
+  {
+   "policy": "belady",
+   "R": 16,
+   "B": 96,
+   "K": 64,
+   "pages": 1024,
+   "impl": "v1",
+   "gpu_us_per_call": 100.65187513828278,
+   "host_us_per_call": 108.24408309417777,
+   "misses": 51961,
+   "kernels_us": {
+    "_policy_b": 25.73,
+    "_slotup_b": 1.23
+   }
+  },
+  {
+   "policy": "belady",
+   "R": 16,
+   "B": 96,
+   "K": 64,
+   "pages": 1024,
+   "impl": "v2",
+   "gpu_us_per_call": 67.12575256824493,
+   "host_us_per_call": 73.89049278572202,
+   "misses": 51961,
+   "kernels_us": {
+    "_policy_v2": 12.21
+   }
+  },
+  {
+   "policy": "belady",
+   "R": 16,
+   "B": 192,
+   "K": 64,
+   "pages": 1024,
+   "impl": "v1",
+   "gpu_us_per_call": 210.50550043582916,
+   "host_us_per_call": 109.268024971243,
+   "misses": 34916,
+   "kernels_us": {
+    "_policy_b": 212.16,
+    "_slotup_b": 1.24
+   }
+  },
+  {
+   "policy": "belady",
+   "R": 16,
+   "B": 192,
+   "K": 64,
+   "pages": 1024,
+   "impl": "v2",
+   "gpu_us_per_call": 72.05037772655487,
+   "host_us_per_call": 73.68324440903962,
+   "misses": 34916,
+   "kernels_us": {
+    "_policy_v2": 17.03
+   }
+  },
+  {
+   "policy": "belady",
+   "R": 32,
+   "B": 96,
+   "K": 64,
+   "pages": 1024,
+   "impl": "v1",
+   "gpu_us_per_call": 100.28275102376938,
+   "host_us_per_call": 107.07519322750159,
+   "misses": 103980,
+   "kernels_us": {
+    "_policy_b": 25.83,
+    "_slotup_b": 1.23
+   }
+  },
+  {
+   "policy": "belady",
+   "R": 32,
+   "B": 96,
+   "K": 64,
+   "pages": 1024,
+   "impl": "v2",
+   "gpu_us_per_call": 67.46137142181396,
+   "host_us_per_call": 74.81370266759768,
+   "misses": 103980,
+   "kernels_us": {
+    "_policy_v2": 12.33
+   }
+  },
+  {
+   "policy": "belady",
+   "R": 32,
+   "B": 192,
+   "K": 64,
+   "pages": 1024,
+   "impl": "v1",
+   "gpu_us_per_call": 212.57837116718292,
+   "host_us_per_call": 109.4272120099049,
+   "misses": 69805,
+   "kernels_us": {
+    "_policy_b": 213.6,
+    "_slotup_b": 1.21
+   }
+  },
+  {
+   "policy": "belady",
+   "R": 32,
+   "B": 192,
+   "K": 64,
+   "pages": 1024,
+   "impl": "v2",
+   "gpu_us_per_call": 72.203628718853,
+   "host_us_per_call": 74.97785918531008,
+   "misses": 69805,
+   "kernels_us": {
+    "_policy_v2": 17.32
+   }
+  }
+ ]
+}

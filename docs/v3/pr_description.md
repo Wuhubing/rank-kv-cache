@@ -11,10 +11,13 @@ allocation curves (+0.119 / +0.233 over uniform budgets; 96 % / 91 % of the offl
 the policy's job is to predict which pages *the selector* will pick in the next ~16 steps: true attention is a worse signal than
 the selector's own score (G −0.86), any mismatch between the two pushes eviction below random, the decisive information is the
 current score of the residents just below the cut (refreshing only 16 of them recovers 91 %), and richer learned models do not
-beat the power-law kernel. E (fixed batched path, 5 randomised rounds): on a PCIe 4 GPU transfer is ≤ 11 % of the decode step, so the EMA gains ≤ 1 % throughput and Bélády 1.5–4 % (the score policies' own kernel time takes most of their saved transfer); with a simulated slower tier the gains grow in proportion to the miss reduction (up to +7 % / +34 %).
+beat the power-law kernel. E (fixed batched path, 5 randomised rounds): on a PCIe 4 GPU transfer is ≤ 11 % of the decode step, so the EMA gains ≤ 1 % throughput and Bélády 1.5–4 % ([end-to-end] throughput; the score policies' own kernel time takes most of their saved transfer); with a [simulated slow tier] the gains grow in proportion to the miss reduction (up to +7 % / +34 %).
+
+> **How each speed number was measured** (2026-11-29, evidence-v4 E3): [end-to-end] = wall-clock decode time or throughput of the whole model (per step / per token, tokens/s); [sum of parts] = transfer, compute or policy kernels timed separately and added or subtracted, not end to end; [single-layer cache path] = only one layer's page-fetch path timed; [simulated slow tier] = a delay added on the fetch path to emulate a slower link, not real hardware. "How much faster overall" uses only [end-to-end] numbers.
+
 
 External evidence integrated with attribution (`docs/v3/external_xiaoyang.md`): Xiaoyang Wu's M1 Max replication and new-task
-results (PR #9), his L4 batched transfer benchmark (PR #9; transfer share ~14 % caps speedups at a few percent) and his
+results (PR #9), his L4 batched transfer benchmark (PR #9; [sum of parts]: transfer share ~14 % caps speedups at a few percent) and his
 rank-decision analysis (PR #10). Not re-run; key numbers re-computed from his committed files (`analysis_v3/xy_check.py`); his
 data files are referenced, not copied.
 

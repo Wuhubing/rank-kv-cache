@@ -1,0 +1,6 @@
+group_a,group_b,duplicate_pairs
+64k:exploratory,pr9_longctx_v2:external,7
+longbench_v1:test,v1:test,1
+longbench_v1:tuning,longbench_v1:tuning,2
+ruler:exploratory,ruler:exploratory,21
+v3:test,v3_8b:test,21

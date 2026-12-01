@@ -33,12 +33,15 @@ statement below cites the step that supports it. Confirmatory = preregistered he
 | Size of the effect | **Qualified** | Worth 5–7 % more LRU slots (iso-miss capacity); Bélády is worth 18–46 % (S4.5). Capacity matters more than the policy |
 | Robustness to score noise | **Qualified (new limitation)** | Noisy scores push the policy below random, not back to LRU (S4.8). Quest scores have ρ ≈ 0.73–0.75 with true attention (S6 §3) |
 
+> **How each speed number was measured** (2026-11-29, evidence-v4 E3): [end-to-end] = wall-clock decode time or throughput of the whole model (per step / per token, tokens/s); [sum of parts] = transfer, compute or policy kernels timed separately and added or subtracted, not end to end; [single-layer cache path] = only one layer's page-fetch path timed; [simulated slow tier] = a delay added on the fetch path to emulate a slower link, not real hardware. "How much faster overall" uses only [end-to-end] numbers.
+
+
 ## Point 2: supported as a characterisation
 | Claim | Status | Evidence |
 |---|---|---|
 | Byte savings exist on real hardware | **Supported** | EMA −8 to −11 % bytes, allocation + EMA −11 to −20 %, Bélády −18 to −40 %; LRU/Bélády measured misses equal the simulator exactly (S7) |
-| They do not become latency at batch 1 | **Supported** | 0.6B: all tiered policies 30.1–31.0 ms/token across B = 80–256; 8B: 40.6 ms; ties within the repeat spread (S7 §1, §3) |
-| They do not become throughput with batching | **Supported (corrected in followup-v3, R4)** | Batch 1–24: EMA 0.90–1.00× LRU throughput in an unfused batched implementation, Bélády +0–7 %. Batch 32 on 0.6B: the observed difference comes from LRU's long-tail steps; the median step is the same (92.7–93.0 ms for LRU, current score, EMA), so it cannot be attributed to the policy (fixed run order, 2 repeats). 8B within ±2.5 % noise (S7 §2, §3) |
+| They do not become latency at batch 1 | **Supported** | [end-to-end] 0.6B: all tiered policies 30.1–31.0 ms/token across B = 80–256; 8B: 40.6 ms; ties within the repeat spread (S7 §1, §3) |
+| They do not become throughput with batching | **Supported (corrected in followup-v3, R4)** | [end-to-end] Batch 1–24: EMA 0.90–1.00× LRU throughput in an unfused batched implementation, Bélády +0–7 %. Batch 32 on 0.6B: the observed difference comes from LRU's long-tail steps; the median step is the same (92.7–93.0 ms for LRU, current score, EMA), so it cannot be attributed to the policy (fixed run order, 2 repeats). 8B within ±2.5 % noise (S7 §2, §3) |
 | "Batch 32 would save 2.3 ms/step" | **Removed** | Was a linear extrapolation; replaced by measurement (`docs/gpu_benchmark.md`, STATUS_REPORT) |
 | When it would pay off | **Stated as conditions, not measured** | Slower/contended host link, larger KV per page (MHA), more pages per step, fully fused offload path (S7 §4) |
 

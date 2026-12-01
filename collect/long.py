@@ -26,7 +26,10 @@ Optional fields (off by default; they never change the selected pages):
                            digest_cuboid_center, digest_sphere_max, digest_sphere_center,
                            digest_sphere_mean. cuboid-max is the Quest score itself (scores).
 
-Exploratory selector (changes the selection and the generation; not for confirmatory runs):
+Exploratory selectors (change the selection and the generation; not for confirmatory runs):
+  --selector true-attn     (evidence-v4 D3) the K pages with the largest dense attention mass (softmax over every key,
+                           summed within the page, mean over query heads); `scores` = that mass (float32), and the
+                           Quest score of every page is recorded as `quest_scores` (float32). Same tail handling.
   --selector arkvale-mean  ArkVale's selection: the first --arkvale-sink pages and the
                            --arkvale-recent most recent completed pages always take part in attention;
                            top-(K - forced) of the other pages by the cuboid-mean digest score. ranked
@@ -132,12 +135,12 @@ class QuestPages:
         s.page_size, s.top_k, s.bounds, s.step = page_size, top_k, {}, None
         s.record_attn_all = record_attn_all
         s.record_attn_mass, s.record_true_attn_rank = record_attn_mass, record_true_attn_rank
-        if selector not in ("quest", "arkvale-mean"):
+        if selector not in ("quest", "arkvale-mean", "true-attn"):
             raise ValueError(f"unknown selector {selector}")
         s.record_arkvale_digest, s.selector = record_arkvale_digest, selector
         s.arkvale_sink, s.arkvale_recent = arkvale_sink, arkvale_recent
         s.dstats = {}
-        s.need_digest = record_arkvale_digest or selector != "quest"
+        s.need_digest = record_arkvale_digest or selector == "arkvale-mean"
 
     def __call__(s, module, query, key, value, attention_mask, scaling, **kw):
         layer = module.layer_idx
@@ -166,6 +169,17 @@ class QuestPages:
             ranked = scores.argsort(descending=True, stable=True)[:s.top_k]
             s.RANK[s.step, layer] = ranked.to(torch.int16)
             sel = ranked.sort().values
+        elif s.selector == "true-attn":  # evidence-v4 D3: top-K pages by dense attention mass (mean over query heads)
+            quest = (torch.einsum("hgd,hpd->hgp", q.clamp_min(0), hi)
+                     + torch.einsum("hgd,hpd->hgp", q.clamp_max(0), lo)).mean((0, 1))
+            qf = query[0, :, 0].float()
+            kt = key[0, :, :length].float().repeat_interleave(g, 0)
+            p = (torch.einsum("hd,hnd->hn", qf, kt) * scaling).softmax(-1)[:, :hp*s.page_size]
+            scores = p.reshape(-1, hp, s.page_size).sum(2).mean(0)
+            ranked = scores.argsort(descending=True, stable=True)[:s.top_k]
+            s.RANK[s.step, layer, :len(ranked)] = ranked.to(torch.int16)
+            s.QUEST[s.step, layer, :hp] = quest.to(s.QUEST.dtype)
+            sel = ranked.sort().values
         else:  # ArkVale: forced sink + recent pages, top-(K - forced) of the rest by cuboid-mean
             scores = digest_scores(q, s.dstats[layer], "cuboid_mean")
             forced = sorted(set(range(min(s.arkvale_sink, hp))) | set(range(max(0, hp - s.arkvale_recent), hp)))
@@ -175,7 +189,7 @@ class QuestPages:
             ranked = masked.argsort(descending=True, stable=True)[:s.top_k - len(forced)]
             s.RANK[s.step, layer, :len(ranked)] = ranked.to(torch.int16)
             sel = torch.cat((ranked, ft)).sort().values
-        s.SCORE[s.step, layer, :hp] = scores.to(torch.float16)
+        s.SCORE[s.step, layer, :hp] = scores.to(s.SCORE.dtype)
         off = torch.arange(s.page_size, device=key.device)
         pos = torch.cat(((sel[:, None]*s.page_size + off).flatten(),
                          torch.arange(hp*s.page_size, length, device=key.device)))
@@ -223,7 +237,11 @@ def capture(model, prompt, page_size=16, top_k=64, max_new=1024, eos_ids=(),
     be = QuestPages(page_size, top_k, record_attn_mass, record_true_attn_rank, **sel_kw)
     pmax = (len(prompt) + max_new) // page_size
     be.RANK = torch.full((max_new, L, top_k), -1, dtype=torch.int16, device=device)
-    be.SCORE = torch.full((max_new, L, pmax), float("nan"), dtype=torch.float16, device=device)
+    # true-attn selector (D3): scores are attention masses (often < 1e-4), stored in float32 to avoid float16 ties
+    sdt = torch.float32 if be.selector == "true-attn" else torch.float16
+    be.SCORE = torch.full((max_new, L, pmax), float("nan"), dtype=sdt, device=device)
+    if be.selector == "true-attn":
+        be.QUEST = torch.full((max_new, L, pmax), float("nan"), dtype=torch.float32, device=device)
     if record_attn_mass:
         be.ATTN = torch.full((max_new, L, top_k), float("nan"), dtype=torch.float16, device=device)
     if record_true_attn_rank:
@@ -268,6 +286,8 @@ def capture(model, prompt, page_size=16, top_k=64, max_new=1024, eos_ids=(),
                 extra[f"digest_{name}"] = be.DIGEST[name][:n, :, :npages].cpu().numpy()
         if be.record_attn_all:
             extra["attn_all"] = be.ATTN_ALL[:n, :, :npages].cpu().numpy()
+        if be.selector == "true-attn":
+            extra["quest_scores"] = be.QUEST[:n, :, :npages].cpu().numpy()
         return be.RANK[:n].cpu().numpy(), be.SCORE[:n, :, :npages].cpu().numpy(), gen, stop, extra
     finally:
         cfg._attn_implementation = orig
@@ -275,6 +295,7 @@ def capture(model, prompt, page_size=16, top_k=64, max_new=1024, eos_ids=(),
         be.dstats.clear()
         be.__dict__.pop("DIGEST", None)
         be.__dict__.pop("ATTN_ALL", None)
+        be.__dict__.pop("QUEST", None)
         del be.RANK, be.SCORE
 
 
@@ -515,8 +536,8 @@ def main(argv=None):
     ap.add_argument("--record-arkvale-digest", action="store_true")
     ap.add_argument("--record-attn-all", action="store_true",
                     help="dense attention mass of every completed page per layer and step, float16 [T, L, P] (followup-v3 B4)")
-    ap.add_argument("--selector", choices=["quest", "arkvale-mean"], default="quest",
-                    help="exploratory: arkvale-mean changes the selection (see module docstring)")
+    ap.add_argument("--selector", choices=["quest", "arkvale-mean", "true-attn"], default="quest",
+                    help="exploratory: arkvale-mean / true-attn change the selection (see module docstring)")
     ap.add_argument("--arkvale-sink", type=int, default=1, help="with --selector arkvale-mean")
     ap.add_argument("--arkvale-recent", type=int, default=1, help="with --selector arkvale-mean")
     ap.add_argument("--max-new", type=int, help="override the split's max_new_tokens (per turn)")

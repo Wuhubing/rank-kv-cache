@@ -103,7 +103,7 @@ section; the other entries are abstract-level and must be checked before they ar
 - InfLLM's rule is s ← d·s + a, where a is attention mass.
 - With the same update set and the same input the two differ only by the factor (1−α), which does not change the order apart from how a newly admitted page is initialised.
 - Measured: InfLLM-style softmax over residents with d=0.5 gives G 0.269, and our EMA with α=0.5 gives 0.279. They agree on every budget to within 0.01–0.04, and the decay sweeps have the same shape.
-- **Our policy should be described as an InfLLM-style decayed score rule applied to Quest upper-bound scores of every resident page**, not as a new rule.
+- (Revised 2026-11-29, evidence-v4 E1.) **The decayed-average form is not new; what works is updating every cached page at every step with the selector's own score, including the pages not selected on that step. InfLLM's original rule updates only the selected blocks and is about LRU here (G 0.01–0.03: paper Eq. 1 0.026, code `lru-s` 0.010).** The softmax-over-residents variant measured above is our construction, not InfLLM's rule. (Earlier text: "should be described as an InfLLM-style decayed score rule applied to Quest upper-bound scores of every resident page".)
 - What matters, measured:
   - (a) **Update every resident with its current score.** Updating only selected pages gives G ≤ 0.03, or below LRU.
   - (b) **Normalise or bound the per-step value.** A raw-score sum with d ≥ 0.5 is worse than LRU (G −0.04 to −0.50), because unnormalised sums let a page's age dominate.

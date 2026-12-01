@@ -43,6 +43,9 @@ so these values are not a "fraction of the gap". At equal total slots (28·B) th
 is the miss rate or repeat-miss drop vs LRU. An allocation-aware oracle (Bélády at the same per-layer
 budgets) is needed before a gap fraction can be claimed; `validation/alloc_oracle.py dev TRACES`
 computes it from the raw traces (pending).
+(2026-11-29, evidence-v4 E2) The allocation-aware oracle has since been run: against the Bélády with the same per-layer budgets,
+allocation + EMA closes 33 % of the gap on dev (`docs/rerun/s4/03_alloc_oracle.md`) and 35 % (0.6B) / 43 % (8B) on the
+held-out sets; within the allocation it is 28 % / 27 %.
 
 **Score EMA** keeps one float per resident page. Each step it updates
 `e ← α·e + (1−α)·z`, with `z = (s − s_K) / (s_1 − s_K)`, where `s` is the page's current Quest score
@@ -118,9 +121,13 @@ miss starts at its current `z`.
    - InfLLM's rule is s ← d·s + attention mass. Implemented over every resident page, with a softmax
      of the Quest bounds over residents standing in for attention probabilities, it gives G +0.269 at
      B=96 (d=0.5 by LODO; InfLLM's d=0.1 gives 0.264).
-   - It tracks our score EMA within 0.01–0.04 G at every budget. **Our rule should be presented as the
-     InfLLM-style decayed score rule applied to Quest upper-bound scores of every resident**, not as
-     a new rule.
+   - It tracks our score EMA within 0.01–0.04 G at every budget. **The decayed-average form is not new;
+     what works is updating every cached page at every step with the selector's own score, including
+     the pages not selected on that step. InfLLM's original rule updates only the selected blocks and is
+     about LRU here (G 0.01–0.03: paper Eq. 1 0.026, code `lru-s` 0.010; `docs/rerun/s4/04_new_baselines.md`).**
+     (Revised 2026-11-29, evidence-v4 E1. The earlier text said the rule "should be presented as the
+     InfLLM-style decayed score rule applied to Quest upper-bound scores of every resident"; the
+     every-resident softmax variant above is our construction, not InfLLM's rule.)
    - Updating only selected pages (our first proxy) gives G +0.028.
    - Summing raw unnormalised scores with d ≥ 0.5 is worse than LRU (−0.04 to −0.50).
    - So the essential choices are the update scope (every resident) and a bounded per-step value.
@@ -269,6 +276,9 @@ the model.
 4. Which 2–3 policies go to the GPU benchmark.
 5. Whether the InfLLM comparison needs true attention mass (a new capture field) to replace the
    softmax-of-bounds proxy.
-6. How to frame the policy in the report: as InfLLM's decayed rule on Quest scores (recommended), with
-   the contribution being the measurement and ablations.
+6. How to frame the policy in the report: (revised 2026-11-29, evidence-v4 E1) the decayed-average form is
+   not new; what works is updating every cached page each step with the selector's own score, including
+   unselected pages. InfLLM's original rule updates only selected blocks and is about LRU here (G 0.01–0.03).
+   The contribution is that finding plus the measurement and ablations. (Earlier recommendation: "as
+   InfLLM's decayed rule on Quest scores".)
 

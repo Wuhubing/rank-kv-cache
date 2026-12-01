@@ -1,0 +1,290 @@
+source,config,batch,delay_ns_per_byte,policy,runs,read_KiB_per_token,write_KiB_per_token,read_vs_lru,total_vs_lru
+measured,batch_06b,1,0,allmiss,5,114688,112,13.9757,13.801
+measured,batch_06b,1,0,alloc_ema,5,7142.75,112,0.870404,0.872149
+measured,batch_06b,1,0,belady,5,5262.25,112,0.641249,0.646079
+measured,batch_06b,1,0,ema,5,7424.5,112,0.904737,0.90602
+measured,batch_06b,1,0,lru,5,8206.25,112,1,1
+measured,batch_06b,1,0,nofetch,5,9444,112,1.15083,1.1488
+measured,batch_06b,1,0,score,5,7548.5,112,0.919848,0.920927
+measured,batch_06b,4,0,allmiss,5,114688,112,14.7283,14.5336
+measured,batch_06b,4,0,alloc_ema,5,6688.5,112,0.858938,0.860939
+measured,batch_06b,4,0,belady,5,4964.69,112,0.637566,0.642705
+measured,batch_06b,4,0,ema,5,7008.94,112,0.900089,0.901506
+measured,batch_06b,4,0,lru,5,7786.94,112,1,1
+measured,batch_06b,4,0,nofetch,5,8224.5,112,1.05619,1.0554
+measured,batch_06b,4,0,score,5,7094.5,112,0.911077,0.912338
+measured,batch_06b,8,0,allmiss,5,114688,112,14.8117,14.6148
+measured,batch_06b,8,0,alloc_ema,5,6620.84,112,0.855068,0.857134
+measured,batch_06b,8,0,belady,5,4951.09,112,0.639423,0.644564
+measured,batch_06b,8,0,ema,5,6967.41,112,0.899826,0.901254
+measured,batch_06b,8,0,lru,5,7743.06,112,1,1
+measured,batch_06b,8,0,nofetch,5,3919.78,112,0.506231,0.513272
+measured,batch_06b,8,0,score,5,7068.38,112,0.912866,0.914108
+measured,batch_06b,16,0,allmiss,5,114688,112,15.5787,15.3602
+measured,batch_06b,16,0,alloc_ema,5,6260.83,112,0.850443,0.852684
+measured,batch_06b,16,0,belady,5,4670.12,112,0.634369,0.639848
+measured,batch_06b,16,0,ema,5,6605.42,112,0.897251,0.898791
+measured,batch_06b,16,0,lru,5,7361.84,112,1,1
+measured,batch_06b,16,0,nofetch,5,4596.08,112,0.624311,0.629941
+measured,batch_06b,16,0,score,5,6699.64,112,0.910049,0.911397
+measured,batch_06b,32,0,allmiss,5,114688,112,16.0037,15.7728
+measured,batch_06b,32,0,alloc_ema,5,6071.9,112,0.84728,0.84963
+measured,batch_06b,32,0,belady,5,4540.05,112,0.633523,0.639163
+measured,batch_06b,32,0,ema,5,6430.44,112,0.897311,0.898891
+measured,batch_06b,32,0,lru,5,7166.34,112,1,1
+measured,batch_06b,32,0,nofetch,5,8055.48,112,1.12407,1.12216
+measured,batch_06b,32,0,score,5,6522.52,112,0.910159,0.911542
+measured,batch_8b,8,0,allmiss,5,147456,144,21.6294,21.2027
+measured,batch_8b,8,0,alloc_ema,5,5496.25,144,0.806212,0.810221
+measured,batch_8b,8,0,belady,4,4381.81,144,0.642742,0.650132
+measured,batch_8b,8,0,ema,5,6134.88,144,0.899888,0.901959
+measured,batch_8b,8,0,lru,5,6817.38,144,1,1
+measured,batch_8b,8,0,nofetch,4,2717.66,144,0.398637,0.411076
+measured,batch_8b,8,0,score,5,6282.56,144,0.921552,0.923174
+measured,batch_8b,16,0,allmiss,5,147456,144,21.8017,21.368
+measured,batch_8b,16,0,alloc_ema,5,5438.77,144,0.804133,0.808216
+measured,batch_8b,16,0,belady,5,4345.03,144,0.642422,0.649876
+measured,batch_8b,16,0,ema,5,6101.52,144,0.902122,0.904162
+measured,batch_8b,16,0,lru,5,6763.52,144,1,1
+measured,batch_8b,16,0,nofetch,5,2774.81,144,0.410262,0.422556
+measured,batch_8b,16,0,score,5,6251.61,144,0.924314,0.925891
+measured,batch_8b_12k,32,0,allmiss,5,147456,144,22.2854,21.832
+measured,batch_8b_12k,32,0,alloc_ema,5,5389.36,144,0.814506,0.818457
+measured,batch_8b_12k,32,0,belady,5,4258.8,144,0.643643,0.651233
+measured,batch_8b_12k,32,0,ema,5,5969.33,144,0.902158,0.904242
+measured,batch_8b_12k,32,0,lru,5,6616.72,144,1,1
+measured,batch_8b_12k,32,0,nofetch,5,2607.2,144,0.394031,0.406938
+measured,batch_8b_12k,32,0,score,5,6103.53,144,0.922441,0.924093
+measured,batch_8b_rerun,1,0,allmiss,5,147456,144,21.664,21.2359
+measured,batch_8b_rerun,1,0,alloc_ema,5,5523.75,144,0.81154,0.815445
+measured,batch_8b_rerun,1,0,belady,5,4335,144,0.636891,0.644414
+measured,batch_8b_rerun,1,0,ema,5,6132,144,0.900904,0.902957
+measured,batch_8b_rerun,1,0,lru,5,6806.5,144,1,1
+measured,batch_8b_rerun,1,0,nofetch,5,2970,144,0.436348,0.448025
+measured,batch_8b_rerun,1,0,score,5,6280.25,144,0.922684,0.924286
+measured,batch_8b_rerun,4,0,allmiss,5,147456,144,22.0924,21.647
+measured,batch_8b_rerun,4,0,alloc_ema,5,5346.25,144,0.800996,0.805199
+measured,batch_8b_rerun,4,0,belady,5,4242.19,144,0.635581,0.643277
+measured,batch_8b_rerun,4,0,ema,5,5997.31,144,0.898541,0.900684
+measured,batch_8b_rerun,4,0,lru,5,6674.5,144,1,1
+measured,batch_8b_rerun,4,0,nofetch,5,2771.81,144,0.415284,0.427633
+measured,batch_8b_rerun,4,0,score,5,6120.19,144,0.916951,0.918705
+measured,k128_06b,1,0,allmiss,5,229376,112,22.3749,22.1439
+measured,k128_06b,1,0,belady,5,6080,112,0.593084,0.597482
+measured,k128_06b,1,0,ema,5,9064,112,0.884163,0.885415
+measured,k128_06b,1,0,lru,5,10251.5,112,1,1
+measured,k128_06b,1,0,nofetch,5,4406,112,0.429791,0.435953
+measured,k128_06b,8,0,allmiss,5,229376,112,21.2948,21.0859
+measured,k128_06b,8,0,belady,5,6534,112,0.606603,0.610651
+measured,k128_06b,8,0,ema,5,9489.28,112,0.880964,0.882189
+measured,k128_06b,8,0,lru,5,10771.5,112,1,1
+measured,k128_06b,8,0,nofetch,5,5658.78,112,0.525349,0.530234
+measured,k128_06b,32,0,allmiss,5,229376,112,21.9224,21.7008
+measured,k128_06b,32,0,belady,5,6305.52,112,0.602643,0.606852
+measured,k128_06b,32,0,ema,5,9210.61,112,0.880294,0.881562
+measured,k128_06b,32,0,lru,5,10463.1,112,1,1
+measured,k128_06b,32,0,nofetch,5,2339.48,112,0.223594,0.231816
+measured,ps32_06b,1,0,allmiss,5,229376,112,21.8266,21.607
+measured,ps32_06b,1,0,belady,5,6197,112,0.589685,0.594012
+measured,ps32_06b,1,0,ema,5,9229,112,0.8782,0.879484
+measured,ps32_06b,1,0,lru,5,10509,112,1,1
+measured,ps32_06b,1,0,nofetch,5,10155.5,112,0.966362,0.966717
+measured,ps32_06b,8,0,allmiss,5,229376,112,21.8186,21.5991
+measured,ps32_06b,8,0,belady,5,6417.81,112,0.610472,0.614578
+measured,ps32_06b,8,0,ema,5,9300.62,112,0.884689,0.885905
+measured,ps32_06b,8,0,lru,5,10512.9,112,1,1
+measured,ps32_06b,8,0,nofetch,5,12833.2,112,1.22072,1.21839
+measured,ps32_06b,32,0,allmiss,5,229376,112,23.0133,22.7687
+measured,ps32_06b,32,0,belady,5,6093.44,112,0.611355,0.615673
+measured,ps32_06b,32,0,ema,5,8821.91,112,0.885102,0.886379
+measured,ps32_06b,32,0,lru,5,9967.11,112,1,1
+measured,ps32_06b,32,0,nofetch,5,11340.6,112,1.1378,1.13627
+measured,ps64_06b,1,0,allmiss,5,458752,112,48.8294,48.2659
+measured,ps64_06b,1,0,belady,5,5120,112,0.544971,0.550331
+measured,ps64_06b,1,0,ema,5,8178,112,0.870463,0.871989
+measured,ps64_06b,1,0,lru,5,9395,112,1,1
+measured,ps64_06b,1,0,nofetch,5,7887,112,0.839489,0.84138
+measured,ps64_06b,8,0,allmiss,5,458752,112,42.1943,41.7742
+measured,ps64_06b,8,0,belady,5,6295.38,112,0.579025,0.583317
+measured,ps64_06b,8,0,ema,5,9484,112,0.872303,0.873605
+measured,ps64_06b,8,0,lru,5,10872.4,112,1,1
+measured,ps64_06b,8,0,nofetch,5,9172.88,112,0.843686,0.84528
+measured,ps64_06b,32,0,allmiss,5,458752,112,45.2567,44.7731
+measured,ps64_06b,32,0,belady,5,5902.38,112,0.58228,0.586845
+measured,ps64_06b,32,0,ema,5,8831.44,112,0.871238,0.872645
+measured,ps64_06b,32,0,lru,5,10136.7,112,1,1
+measured,ps64_06b,32,0,nofetch,5,8668.03,112,0.855117,0.856701
+measured,slow_06b,8,0.04,allmiss,5,114688,112,14.8117,14.6148
+measured,slow_06b,8,0.04,alloc_ema,5,6620.84,112,0.855068,0.857134
+measured,slow_06b,8,0.04,belady,5,4951.09,112,0.639423,0.644564
+measured,slow_06b,8,0.04,ema,5,6967.41,112,0.899826,0.901254
+measured,slow_06b,8,0.04,lru,5,7743.06,112,1,1
+measured,slow_06b,8,0.04,nofetch,5,3919.78,112,0.506231,0.513272
+measured,slow_06b,8,0.12,allmiss,5,114688,112,14.8117,14.6148
+measured,slow_06b,8,0.12,alloc_ema,5,6620.84,112,0.855068,0.857134
+measured,slow_06b,8,0.12,belady,5,4951.09,112,0.639423,0.644564
+measured,slow_06b,8,0.12,ema,5,6967.41,112,0.899826,0.901254
+measured,slow_06b,8,0.12,lru,5,7743.06,112,1,1
+measured,slow_06b,8,0.12,nofetch,5,3919.78,112,0.506231,0.513272
+measured,slow_06b,8,0.28,allmiss,5,114688,112,14.8117,14.6148
+measured,slow_06b,8,0.28,alloc_ema,5,6620.84,112,0.855068,0.857134
+measured,slow_06b,8,0.28,belady,5,4951.09,112,0.639423,0.644564
+measured,slow_06b,8,0.28,ema,5,6967.41,112,0.899826,0.901254
+measured,slow_06b,8,0.28,lru,5,7743.06,112,1,1
+measured,slow_06b,8,0.28,nofetch,5,3919.78,112,0.506231,0.513272
+measured,slow_06b,8,0.6,allmiss,5,114688,112,14.8117,14.6148
+measured,slow_06b,8,0.6,alloc_ema,5,6620.84,112,0.855068,0.857134
+measured,slow_06b,8,0.6,belady,5,4951.09,112,0.639423,0.644564
+measured,slow_06b,8,0.6,ema,5,6967.41,112,0.899826,0.901254
+measured,slow_06b,8,0.6,lru,5,7743.06,112,1,1
+measured,slow_06b,8,0.6,nofetch,5,3919.78,112,0.506231,0.513272
+measured,slow_06b,32,0.04,allmiss,5,114688,112,16.0037,15.7728
+measured,slow_06b,32,0.04,alloc_ema,5,6071.9,112,0.84728,0.84963
+measured,slow_06b,32,0.04,belady,5,4540.05,112,0.633523,0.639163
+measured,slow_06b,32,0.04,ema,5,6430.44,112,0.897311,0.898891
+measured,slow_06b,32,0.04,lru,5,7166.34,112,1,1
+measured,slow_06b,32,0.04,nofetch,5,8055.48,112,1.12407,1.12216
+measured,slow_06b,32,0.12,allmiss,5,114688,112,16.0037,15.7728
+measured,slow_06b,32,0.12,alloc_ema,5,6071.9,112,0.84728,0.84963
+measured,slow_06b,32,0.12,belady,5,4540.05,112,0.633523,0.639163
+measured,slow_06b,32,0.12,ema,5,6430.44,112,0.897311,0.898891
+measured,slow_06b,32,0.12,lru,5,7166.34,112,1,1
+measured,slow_06b,32,0.12,nofetch,5,8055.48,112,1.12407,1.12216
+measured,slow_06b,32,0.28,allmiss,5,114688,112,16.0037,15.7728
+measured,slow_06b,32,0.28,alloc_ema,5,6071.9,112,0.84728,0.84963
+measured,slow_06b,32,0.28,belady,5,4540.05,112,0.633523,0.639163
+measured,slow_06b,32,0.28,ema,5,6430.44,112,0.897311,0.898891
+measured,slow_06b,32,0.28,lru,5,7166.34,112,1,1
+measured,slow_06b,32,0.28,nofetch,5,8055.48,112,1.12407,1.12216
+measured,slow_06b,32,0.6,allmiss,5,114688,112,16.0037,15.7728
+measured,slow_06b,32,0.6,alloc_ema,5,6071.9,112,0.84728,0.84963
+measured,slow_06b,32,0.6,belady,5,4540.05,112,0.633523,0.639163
+measured,slow_06b,32,0.6,ema,5,6430.44,112,0.897311,0.898891
+measured,slow_06b,32,0.6,lru,5,7166.34,112,1,1
+measured,slow_06b,32,0.6,nofetch,5,8055.48,112,1.12407,1.12216
+measured,timing_06b,1,0,belady,2,5208,112,0.651733,0.656547
+measured,timing_06b,1,0,ema,2,7221,112,0.903642,0.904973
+measured,timing_06b,1,0,lru,2,7991,112,1,1
+measured,timing_06b,16,0,belady,2,4565.19,112,0.653535,0.659002
+measured,timing_06b,16,0,ema,2,6308.19,112,0.903056,0.904586
+measured,timing_06b,16,0,lru,2,6985.38,112,1,1
+replay (G1),"06b dev, B=72",14,0,lru,1,14282.9,,1,
+replay (G1),"06b dev, B=72",14,0,ema,1,13462.6,,0.942563,
+replay (G1),"06b dev, B=72",14,0,alloc_ema,1,13462.6,,0.942563,
+replay (G1),"06b dev, B=72",14,0,pool_single,1,14228,,0.996154,
+replay (G1),"06b dev, B=72",14,0,pool_cross,1,14332,,1.00344,
+replay (G1),"06b dev, B=96",14,0,lru,1,7555.85,,1,
+replay (G1),"06b dev, B=96",14,0,ema,1,6818.38,,0.902398,
+replay (G1),"06b dev, B=96",14,0,alloc_ema,1,6484.43,,0.8582,
+replay (G1),"06b dev, B=96",14,0,pool_single,1,6506.56,,0.861129,
+replay (G1),"06b dev, B=96",14,0,pool_cross,1,6603.36,,0.873941,
+replay (G1),"06b dev, B=128",14,0,lru,1,4587.46,,1,
+replay (G1),"06b dev, B=128",14,0,ema,1,4120.95,,0.898308,
+replay (G1),"06b dev, B=128",14,0,alloc_ema,1,3669.29,,0.799852,
+replay (G1),"06b dev, B=128",14,0,pool_single,1,3777.95,,0.82354,
+replay (G1),"06b dev, B=128",14,0,pool_cross,1,3813.53,,0.831296,
+replay (G1),"06b dev, B=72",2,0,lru,20,13502.6,,1,
+replay (G1),"06b dev, B=72",2,0,ema,20,12705.2,,0.940948,
+replay (G1),"06b dev, B=72",2,0,alloc_ema,20,12705.2,,0.940948,
+replay (G1),"06b dev, B=72",2,0,pool_single,20,13428.9,,0.994548,
+replay (G1),"06b dev, B=72",2,0,pool_cross,20,13550.2,,1.00353,
+replay (G1),"06b dev, B=96",2,0,lru,20,6996.07,,1,
+replay (G1),"06b dev, B=96",2,0,ema,20,6297.04,,0.900083,
+replay (G1),"06b dev, B=96",2,0,alloc_ema,20,5969.66,,0.853287,
+replay (G1),"06b dev, B=96",2,0,pool_single,20,5993.9,,0.856752,
+replay (G1),"06b dev, B=96",2,0,pool_cross,20,6080.73,,0.869164,
+replay (G1),"06b dev, B=128",2,0,lru,20,4137.61,,1,
+replay (G1),"06b dev, B=128",2,0,ema,20,3712.12,,0.897165,
+replay (G1),"06b dev, B=128",2,0,alloc_ema,20,3280.69,,0.792894,
+replay (G1),"06b dev, B=128",2,0,pool_single,20,3400.18,,0.821773,
+replay (G1),"06b dev, B=128",2,0,pool_cross,20,3428.88,,0.828711,
+replay (G1),"06b dev, B=72",4,0,lru,20,13851.7,,1,
+replay (G1),"06b dev, B=72",4,0,ema,20,13041.7,,0.941528,
+replay (G1),"06b dev, B=72",4,0,alloc_ema,20,13041.7,,0.941528,
+replay (G1),"06b dev, B=72",4,0,pool_single,20,13790.9,,0.995608,
+replay (G1),"06b dev, B=72",4,0,pool_cross,20,13891.4,,1.00287,
+replay (G1),"06b dev, B=96",4,0,lru,20,7240.65,,1,
+replay (G1),"06b dev, B=96",4,0,ema,20,6528.71,,0.901675,
+replay (G1),"06b dev, B=96",4,0,alloc_ema,20,6199.66,,0.85623,
+replay (G1),"06b dev, B=96",4,0,pool_single,20,6220.62,,0.859125,
+replay (G1),"06b dev, B=96",4,0,pool_cross,20,6315.34,,0.872207,
+replay (G1),"06b dev, B=128",4,0,lru,20,4339.39,,1,
+replay (G1),"06b dev, B=128",4,0,ema,20,3896.21,,0.89787,
+replay (G1),"06b dev, B=128",4,0,alloc_ema,20,3453.41,,0.795829,
+replay (G1),"06b dev, B=128",4,0,pool_single,20,3567.36,,0.822088,
+replay (G1),"06b dev, B=128",4,0,pool_cross,20,3604.07,,0.830548,
+replay (G1),"06b dev, B=72",8,0,lru,20,14134.7,,1,
+replay (G1),"06b dev, B=72",8,0,ema,20,13316.6,,0.942123,
+replay (G1),"06b dev, B=72",8,0,alloc_ema,20,13316.6,,0.942123,
+replay (G1),"06b dev, B=72",8,0,pool_single,20,14068.9,,0.995349,
+replay (G1),"06b dev, B=72",8,0,pool_cross,20,14148.6,,1.00098,
+replay (G1),"06b dev, B=96",8,0,lru,20,7428.55,,1,
+replay (G1),"06b dev, B=96",8,0,ema,20,6699.31,,0.901833,
+replay (G1),"06b dev, B=96",8,0,alloc_ema,20,6368.98,,0.857365,
+replay (G1),"06b dev, B=96",8,0,pool_single,20,6392.22,,0.860493,
+replay (G1),"06b dev, B=96",8,0,pool_cross,20,6467.27,,0.870596,
+replay (G1),"06b dev, B=128",8,0,lru,20,4473.69,,1,
+replay (G1),"06b dev, B=128",8,0,ema,20,4013.54,,0.897142,
+replay (G1),"06b dev, B=128",8,0,alloc_ema,20,3568.81,,0.797733,
+replay (G1),"06b dev, B=128",8,0,pool_single,20,3679.79,,0.82254,
+replay (G1),"06b dev, B=128",8,0,pool_cross,20,3709.44,,0.829167,
+replay (G1),"8b dev, B=72",14,0,lru,1,13681.1,,1,
+replay (G1),"8b dev, B=72",14,0,ema,1,12905,,0.943272,
+replay (G1),"8b dev, B=72",14,0,alloc_ema,1,12890.7,,0.942222,
+replay (G1),"8b dev, B=72",14,0,pool_single,1,14407.1,,1.05306,
+replay (G1),"8b dev, B=72",14,0,pool_cross,1,14516.5,,1.06106,
+replay (G1),"8b dev, B=96",14,0,lru,1,6752.73,,1,
+replay (G1),"8b dev, B=96",14,0,ema,1,6110.28,,0.90486,
+replay (G1),"8b dev, B=96",14,0,alloc_ema,1,5544.45,,0.821067,
+replay (G1),"8b dev, B=96",14,0,pool_single,1,5601.32,,0.829489,
+replay (G1),"8b dev, B=96",14,0,pool_cross,1,5610.54,,0.830854,
+replay (G1),"8b dev, B=128",14,0,lru,1,3854.71,,1,
+replay (G1),"8b dev, B=128",14,0,ema,1,3474.37,,0.901331,
+replay (G1),"8b dev, B=128",14,0,alloc_ema,1,2913.98,,0.755952,
+replay (G1),"8b dev, B=128",14,0,pool_single,1,3141.96,,0.815096,
+replay (G1),"8b dev, B=128",14,0,pool_cross,1,3223.09,,0.836142,
+replay (G1),"8b dev, B=72",2,0,lru,20,13748,,1,
+replay (G1),"8b dev, B=72",2,0,ema,20,12968.8,,0.943318,
+replay (G1),"8b dev, B=72",2,0,alloc_ema,20,12954.1,,0.942247,
+replay (G1),"8b dev, B=72",2,0,pool_single,20,14491.7,,1.05409,
+replay (G1),"8b dev, B=72",2,0,pool_cross,20,14584.2,,1.06082,
+replay (G1),"8b dev, B=96",2,0,lru,20,6788.73,,1,
+replay (G1),"8b dev, B=96",2,0,ema,20,6143.41,,0.904943,
+replay (G1),"8b dev, B=96",2,0,alloc_ema,20,5578.17,,0.821681,
+replay (G1),"8b dev, B=96",2,0,pool_single,20,5653.99,,0.83285,
+replay (G1),"8b dev, B=96",2,0,pool_cross,20,5680.77,,0.836795,
+replay (G1),"8b dev, B=128",2,0,lru,20,3882.37,,1,
+replay (G1),"8b dev, B=128",2,0,ema,20,3499.18,,0.901301,
+replay (G1),"8b dev, B=128",2,0,alloc_ema,20,2943.89,,0.758273,
+replay (G1),"8b dev, B=128",2,0,pool_single,20,3164.97,,0.815216,
+replay (G1),"8b dev, B=128",2,0,pool_cross,20,3216.77,,0.82856,
+replay (G1),"8b dev, B=72",4,0,lru,20,13630.2,,1,
+replay (G1),"8b dev, B=72",4,0,ema,20,12853.8,,0.94304,
+replay (G1),"8b dev, B=72",4,0,alloc_ema,20,12840.3,,0.942045,
+replay (G1),"8b dev, B=72",4,0,pool_single,20,14356,,1.05325,
+replay (G1),"8b dev, B=72",4,0,pool_cross,20,14471.1,,1.0617,
+replay (G1),"8b dev, B=96",4,0,lru,20,6725.49,,1,
+replay (G1),"8b dev, B=96",4,0,ema,20,6084.99,,0.904765,
+replay (G1),"8b dev, B=96",4,0,alloc_ema,20,5523.06,,0.821213,
+replay (G1),"8b dev, B=96",4,0,pool_single,20,5586.57,,0.830656,
+replay (G1),"8b dev, B=96",4,0,pool_cross,20,5599.84,,0.832629,
+replay (G1),"8b dev, B=128",4,0,lru,20,3844.81,,1,
+replay (G1),"8b dev, B=128",4,0,ema,20,3465.29,,0.90129,
+replay (G1),"8b dev, B=128",4,0,alloc_ema,20,2907.6,,0.756239,
+replay (G1),"8b dev, B=128",4,0,pool_single,20,3135.45,,0.815501,
+replay (G1),"8b dev, B=128",4,0,pool_cross,20,3204.11,,0.833359,
+replay (G1),"8b dev, B=72",8,0,lru,20,13760.1,,1,
+replay (G1),"8b dev, B=72",8,0,ema,20,12982.8,,0.94351,
+replay (G1),"8b dev, B=72",8,0,alloc_ema,20,12968.8,,0.942489,
+replay (G1),"8b dev, B=72",8,0,pool_single,20,14504.7,,1.05411,
+replay (G1),"8b dev, B=72",8,0,pool_cross,20,14613.2,,1.062,
+replay (G1),"8b dev, B=96",8,0,lru,20,6806.23,,1,
+replay (G1),"8b dev, B=96",8,0,ema,20,6161.69,,0.905301,
+replay (G1),"8b dev, B=96",8,0,alloc_ema,20,5590.83,,0.821428,
+replay (G1),"8b dev, B=96",8,0,pool_single,20,5656.8,,0.831121,
+replay (G1),"8b dev, B=96",8,0,pool_cross,20,5654.35,,0.830761,
+replay (G1),"8b dev, B=128",8,0,lru,20,3888.52,,1,
+replay (G1),"8b dev, B=128",8,0,ema,20,3505.05,,0.901385,
+replay (G1),"8b dev, B=128",8,0,alloc_ema,20,2938.26,,0.755625,
+replay (G1),"8b dev, B=128",8,0,pool_single,20,3167.16,,0.814491,
+replay (G1),"8b dev, B=128",8,0,pool_cross,20,3238.68,,0.832883,

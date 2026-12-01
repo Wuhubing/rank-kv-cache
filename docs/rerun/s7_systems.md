@@ -1,5 +1,8 @@
 # S7: system measurements (one RTX 6000 Ada, card 0)
 
+> **How each speed number was measured** (2026-11-29, evidence-v4 E3): [end-to-end] = wall-clock decode time or throughput of the whole model (per step / per token, tokens/s); [sum of parts] = transfer, compute or policy kernels timed separately and added or subtracted, not end to end; [single-layer cache path] = only one layer's page-fetch path timed; [simulated slow tier] = a delay added on the fetch path to emulate a slower link, not real hardware. "How much faster overall" uses only [end-to-end] numbers.
+> In this file: batch-1 latency and batched tokens/s = [end-to-end]; GPU-time breakdowns and the per-page transfer cost = [sum of parts].
+
 **Conclusion (thesis point 2).** In a real two-tier cache the replacement policy behaves exactly as simulated. LRU and Bélády
 miss counts match the simulator exactly; EMA is within 0.1 %, from float32 vs float16 scores. Score EMA moves **8–10 % fewer
 host→GPU bytes** than LRU (allocation + EMA 11–20 %). On this machine that **mostly does not** turn into lower latency or higher

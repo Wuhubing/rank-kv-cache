@@ -1,0 +1,1 @@
+VOID (2026-11-29, user decision): run conditions changed mid-run (S1 of ~/work/rkv-aris/reviews/B5_D2_protocol_review.md): the queue script exited at 18:37:27Z and resumed our own CPU jobs while B5 kept timing; stopped at 2026-11-29T19:03:19Z. Samples kept for reference only; not used in any table.

@@ -25,7 +25,7 @@ configuration frozen on MPS dev).
 | | his report | our check | our results for comparison |
 |---|---|---|---|
 | dev, EMA G at B=96 (LODO) | 0.278 [0.275, 0.281] (text) | his `summary.csv` gives 0.278 [0.274, 0.280]; the dev check counts in his preregistration (LRU / EMA / Bélády 1 065 097 / 959 392 / 684 401) give 0.2777 — **checked (arithmetic); CI not recomputed** | 0.279 (RTX 6000 Ada dev, S3), 0.279 (L4 dev) |
-| dev, allocation + EMA G at B=96 | 0.400 | **not checked** | 0.402 (RTX 6000 Ada dev) |
+| dev, allocation + EMA G at B=96 (uniform-budget anchors; vs the same-allocation optimum: 33 % on dev, 2026-11-29, evidence-v4 E2) | 0.400 | **not checked** | 0.402 (RTX 6000 Ada dev) |
 | held-out (i) EMA G at B=96 [CI] | 0.280 [0.276, 0.283] | **0.280 [0.276, 0.283] — checked** | 0.279 [0.275, 0.282] (S5), L4 0.281; third set 0.281 (F3) |
 | held-out (ii) documents better than LRU | 21/21 | **21/21 — checked** | 21/21 |
 | held-out (iii) allocation + EMA − EMA, ΔG [CI] | +0.120 [0.111, 0.128] | **+0.120 [0.111, 0.128] — checked** | +0.119 [0.112, 0.127] (S5) |

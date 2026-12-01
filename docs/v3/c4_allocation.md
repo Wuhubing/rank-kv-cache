@@ -21,6 +21,10 @@ replays are not audited with `replay.py` (they are a different, global cache mod
 audited per-layer replays of B1/B7 at the shared budgets.
 
 ## G against uniform-budget anchors (14 dev documents each)
+
+(2026-11-29, evidence-v4 E2: the baseline of every allocated row here is the offline optimum with uniform per-layer budgets. Against the
+offline optimum under the same allocation, the frozen allocation + EMA closes 33 % of the gap on 0.6B dev
+(`docs/rerun/s4/03_alloc_oracle.md`) and 35 % (0.6B) / 43 % (8B) on the held-out sets.)
 | Policy | 0.6B B=80 | **B=96** | B=128 | B=256 | 8B B=80 | **B=96** | B=128 | B=256 |
 |---|---|---|---|---|---|---|---|---|
 | uniform budgets + EMA | 0.273 | **0.279** | 0.268 | 0.194 | 0.270 | **0.271** | 0.256 | 0.161 |
