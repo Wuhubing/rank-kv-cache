@@ -192,6 +192,14 @@ def d4(a):
                              predicted_ratio=pred,
                              tokens_equal=all(rr[k]["tokens_equal_prep"] for k in ks)))
     write_csv(a.out / "d4_summary.csv", rows)
+    from analysis_v4.d2_summarize import conditions
+    write_csv(a.out / "d4_conditions.csv", [conditions("d4", data["runs"], data["discarded_runs"], data["missing"])])
+    write_csv(a.out / "d4_checks.csv", [dict(lru_misses_equal_simulator=data["lru_misses_equal_simulator"],
+                                             tokens_and_ranks_equal_prep=all(r["tokens_equal_prep"] and r["ranks_equal_prep"]
+                                                                             for r in data["runs"]),
+                                             interferer_alive_all=all(r["interferer_alive"] for r in data["runs"]),
+                                             runs=len(data["runs"]))])
+    write_csv(a.out / "d4_interferer.csv", data["levels"])
     fig, ax = plt.subplots(figsize=(6, 4))
     for p, col in (("ema", "C0"), ("alloc_ema", "C1"), ("belady", "C2")):
         pts = sorted([r for r in rows if r["policy"] == p], key=lambda r: r["lru_transfer_share"])
@@ -212,14 +220,29 @@ def d4(a):
         print({k: (round(v, 4) if isinstance(v, float) else v) for k, v in r.items()})
 
 
+def c1b(a):
+    """C1b: peak pinned-host -> GPU copy bandwidth by block size, and the benchmark's zero-copy gather kernel."""
+    d = json.loads((Path(a.dirs[0]) / "c1b_pcie.json").read_text())
+    rows = [dict(kind=r["kind"], block_KiB=r.get("block_KiB", ""), requests=r.get("requests", ""),
+                 pages_per_call=r.get("pages_per_call", ""), GBps_median=r["GBps"], GBps_min=min(r["reps"]),
+                 GBps_max=max(r["reps"]), reps=len(r["reps"]), share_of_pcie4_x16=r["GBps"] / 31.5) for r in d["rows"]]
+    write_csv(a.out / "c1b_summary.csv", rows)
+    write_csv(a.out / "c1b_conditions.csv", [dict(device=d.get("device"), torch=d.get("torch"),
+                                                  **{f"{k}_{x}": d.get(k, {}).get(x) for k in ("before", "after")
+                                                     for x in ("time", "loadavg1", "uuid", "other_pids")},
+                                                  record=json.dumps(d.get("record"), default=str)[:2000])])
+    for r in rows:
+        print(r)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("cmd", choices=["c2", "d2", "d2curve", "d4"])
+    ap.add_argument("cmd", choices=["c2", "d2", "d2curve", "d4", "c1b"])
     ap.add_argument("dirs", nargs="+")
     ap.add_argument("--out", type=Path, required=True)
     a = ap.parse_args()
     a.out.mkdir(parents=True, exist_ok=True)
-    dict(c2=c2, d2=d2, d2curve=d2curve, d4=d4)[a.cmd](a)
+    dict(c2=c2, d2=d2, d2curve=d2curve, d4=d4, c1b=c1b)[a.cmd](a)
 
 
 if __name__ == "__main__":
