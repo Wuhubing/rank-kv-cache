@@ -1,0 +1,26 @@
+{
+ "name": "monet-sunrise",
+ "accent": {
+  "base": "#7E93A0",
+  "deep": "#34444E",
+  "light": "#EEF0F1",
+  "soft": "#A9B6BE"
+ },
+ "gold": {
+  "base": "#D9542C",
+  "soft": "#FBE7D6"
+ },
+ "neutrals": {
+  "text_primary": "#1F2A30",
+  "text_secondary": "#4A5A64",
+  "text_muted": "#5E6E77",
+  "bg_page": "#D5D9DB",
+  "bg_card": "#F7F8F8",
+  "bg_card_tint": "#F7F8F8",
+  "border_soft": "#A9B6BE"
+ },
+ "hue_centers": {
+  "accent": 203,
+  "gold": 14
+ }
+}

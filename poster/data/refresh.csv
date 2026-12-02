@@ -1,0 +1,11 @@
+model,label,policy_in_file,G,source
+Qwen3-0.6B,Selected pages only,scope_z_sel_M0(lodo),-1.627,results_v3/b7/b7_dev/summary.csv
+Qwen3-0.6B,Selected + 16 highest-score,scope_z_top_M16(lodo),-1.092,results_v3/b7/b7_dev/summary.csv
+Qwen3-0.6B,Selected + 16 lowest-score,scope_z_bottom_M16(lodo),0.254,results_v3/b7/b7_dev/summary.csv
+Qwen3-0.6B,All resident pages (STEER),ema_z(lodo),0.279,results_v3/b7/b7_dev/summary.csv
+Qwen3-0.6B,Random eviction,"Random (5 seeds, mean)",-0.633,results_v4/main_table/main_table_B96.csv
+Qwen3-8B,Selected pages only,scope_z_sel_M0(lodo),-2.154,results_v3/b7/b7_8b/summary.csv
+Qwen3-8B,Selected + 16 highest-score,scope_z_top_M16(lodo),-1.219,results_v3/b7/b7_8b/summary.csv
+Qwen3-8B,Selected + 16 lowest-score,scope_z_bottom_M16(lodo),0.249,results_v3/b7/b7_8b/summary.csv
+Qwen3-8B,All resident pages (STEER),ema_z(lodo),0.272,results_v3/b7/b7_8b/summary.csv
+Qwen3-8B,Random eviction,"Random (5 seeds, mean)",-0.721,results_v4/main_table/main_table_B96.csv

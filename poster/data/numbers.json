@@ -1,0 +1,263 @@
+{
+ "_source": "/Users/ww/work/rkv-replication/repo@e70636c",
+ "_files": {
+  "mt96": "results_v4/main_table/main_table_B96.csv",
+  "mt128": "results_v4/main_table/main_table_B128.csv",
+  "final": "results_v4/final_tests/final_tests.csv",
+  "b7_06b": "results_v3/b7/b7_dev/summary.csv",
+  "b7_8b": "results_v3/b7/b7_8b/summary.csv",
+  "slots96": "results_v4/d2_memory_batch/slots/slots.json",
+  "slots128": "results_v4/d2_memory_batch/slots/slots_B128.json",
+  "c1": "results_v4/b_systems/c1_bandwidth.csv",
+  "b1": "results_v4/b_systems/b1_correctness.csv",
+  "tp_06b": "results_v3/e/batch_06b/summary/throughput.csv",
+  "tp_rest": "results_v3/e/rest/summary/throughput.csv",
+  "tp_8bre": "results_v3/e/batch_8b_rerun/summary/throughput.csv",
+  "slow": "results_v3/e/slow_06b/summary/speedup_curve.csv",
+  "d2_budget": "results_v4/d2_memory_batch/results/budget.csv",
+  "d2_equal": "results_v4/d2_memory_batch/results/equal_miss.csv",
+  "d2_checks": "results_v4/d2_memory_batch/results/checks.csv",
+  "d4": "results_v4/d4_contention/summary/d4_summary.csv",
+  "c3": "results_v4/c3_long_context/summary/c3_summary.csv",
+  "b5_tp": "results_v4/b5/throughput.csv",
+  "pcie_curve": "results_v3/e/batch_06b/summary/speedup_curve.csv"
+ },
+ "C1.9_C1.10_B96_repeat_drop_pct": {
+  "LRU | Qwen3-0.6B": 0.0,
+  "FIFO | Qwen3-0.6B": -41.3,
+  "LFU | Qwen3-0.6B": -35.5,
+  "LRU-2 | Qwen3-0.6B": -2.2,
+  "SIEVE | Qwen3-0.6B": -0.8,
+  "ARC | Qwen3-0.6B": -0.5,
+  "InfLLM (port) | Qwen3-0.6B": 1.1,
+  "ArkVale (port) | Qwen3-0.6B": 8.9,
+  "STEER (score EMA) | Qwen3-0.6B": 11.6,
+  "Bélády (offline optimum) | Qwen3-0.6B": 41.5,
+  "LRU | Qwen3-8B": 0.0,
+  "FIFO | Qwen3-8B": -45.5,
+  "LFU | Qwen3-8B": -40.9,
+  "LRU-2 | Qwen3-8B": -2.8,
+  "SIEVE | Qwen3-8B": -1.4,
+  "ARC | Qwen3-8B": -0.8,
+  "InfLLM (port) | Qwen3-8B": 1.0,
+  "ArkVale (port) | Qwen3-8B": 7.8,
+  "STEER (score EMA) | Qwen3-8B": 10.9,
+  "Bélády (offline optimum) | Qwen3-8B": 40.2
+ },
+ "NEW_hit_rate_pct": {
+  "B96 | LRU | Qwen3-0.6B": 93.963,
+  "B96 | FIFO | Qwen3-0.6B": 91.804,
+  "B96 | LFU | Qwen3-0.6B": 92.108,
+  "B96 | LRU-2 | Qwen3-0.6B": 93.849,
+  "B96 | SIEVE | Qwen3-0.6B": 93.922,
+  "B96 | ARC | Qwen3-0.6B": 93.938,
+  "B96 | InfLLM (port) | Qwen3-0.6B": 94.019,
+  "B96 | ArkVale (port) | Qwen3-0.6B": 94.428,
+  "B96 | STEER (score EMA) | Qwen3-0.6B": 94.567,
+  "B96 | Bélády (offline optimum) | Qwen3-0.6B": 96.133,
+  "B96 | LRU | Qwen3-8B": 95.421,
+  "B96 | FIFO | Qwen3-8B": 93.606,
+  "B96 | LFU | Qwen3-8B": 93.791,
+  "B96 | LRU-2 | Qwen3-8B": 95.31,
+  "B96 | SIEVE | Qwen3-8B": 95.363,
+  "B96 | ARC | Qwen3-8B": 95.387,
+  "B96 | InfLLM (port) | Qwen3-8B": 95.459,
+  "B96 | ArkVale (port) | Qwen3-8B": 95.73,
+  "B96 | STEER (score EMA) | Qwen3-8B": 95.856,
+  "B96 | Bélády (offline optimum) | Qwen3-8B": 97.023,
+  "B128 | LRU | Qwen3-0.6B": 96.425,
+  "B128 | FIFO | Qwen3-0.6B": 94.737,
+  "B128 | LFU | Qwen3-0.6B": 94.874,
+  "B128 | LRU-2 | Qwen3-0.6B": 96.236,
+  "B128 | SIEVE | Qwen3-0.6B": 96.406,
+  "B128 | ARC | Qwen3-0.6B": 96.413,
+  "B128 | InfLLM (port) | Qwen3-0.6B": 96.442,
+  "B128 | ArkVale (port) | Qwen3-0.6B": 96.707,
+  "B128 | STEER (score EMA) | Qwen3-0.6B": 96.797,
+  "B128 | Bélády (offline optimum) | Qwen3-0.6B": 97.817,
+  "B128 | LRU | Qwen3-8B": 97.386,
+  "B128 | FIFO | Qwen3-8B": 96.013,
+  "B128 | LFU | Qwen3-8B": 96.075,
+  "B128 | LRU-2 | Qwen3-8B": 97.238,
+  "B128 | SIEVE | Qwen3-8B": 97.366,
+  "B128 | ARC | Qwen3-8B": 97.374,
+  "B128 | InfLLM (port) | Qwen3-8B": 97.401,
+  "B128 | ArkVale (port) | Qwen3-8B": 97.548,
+  "B128 | STEER (score EMA) | Qwen3-8B": 97.644,
+  "B128 | Bélády (offline optimum) | Qwen3-8B": 98.392
+ },
+ "NEW_miss_rate_pct_B96": {
+  "LRU | Qwen3-0.6B": 6.037,
+  "FIFO | Qwen3-0.6B": 8.196,
+  "LFU | Qwen3-0.6B": 7.892,
+  "LRU-2 | Qwen3-0.6B": 6.151,
+  "SIEVE | Qwen3-0.6B": 6.078,
+  "ARC | Qwen3-0.6B": 6.062,
+  "InfLLM (port) | Qwen3-0.6B": 5.981,
+  "ArkVale (port) | Qwen3-0.6B": 5.572,
+  "STEER (score EMA) | Qwen3-0.6B": 5.433,
+  "Bélády (offline optimum) | Qwen3-0.6B": 3.867,
+  "LRU | Qwen3-8B": 4.579,
+  "FIFO | Qwen3-8B": 6.394,
+  "LFU | Qwen3-8B": 6.209,
+  "LRU-2 | Qwen3-8B": 4.69,
+  "SIEVE | Qwen3-8B": 4.637,
+  "ARC | Qwen3-8B": 4.613,
+  "InfLLM (port) | Qwen3-8B": 4.541,
+  "ArkVale (port) | Qwen3-8B": 4.27,
+  "STEER (score EMA) | Qwen3-8B": 4.144,
+  "Bélády (offline optimum) | Qwen3-8B": 2.977
+ },
+ "heldout_B96_repeat_drop_pct": {
+  "v1 · 0.6B | ema": 11.6,
+  "v1 · 0.6B | alloc_ema": 16.6,
+  "v1 · 0.6B | belady": 41.3,
+  "8B | ema": 10.9,
+  "8B | alloc_ema": 21.0,
+  "8B | belady": 40.1,
+  "v3 · 0.6B | ema": 11.4,
+  "v3 · 0.6B | p2": 13.3,
+  "v3 · 0.6B | alloc_ema": 16.5,
+  "v3 · 0.6B | p4": 16.3,
+  "v3 · 0.6B | belady": 40.6,
+  "v3 · 8B | ema": 11.1,
+  "v3 · 8B | p2": 12.8,
+  "v3 · 8B | alloc_ema": 21.4,
+  "v3 · 8B | p4": 20.5,
+  "v3 · 8B | belady": 40.1
+ },
+ "heldout_ema_G": {
+  "v1 · 0.6B": 0.281,
+  "8B": 0.272,
+  "v3 · 0.6B": 0.281,
+  "v3 · 8B": 0.277
+ },
+ "C1.3_share_kept_pct": {
+  "Qwen3-0.6B": 91,
+  "Qwen3-8B": 92
+ },
+ "C1.2_C1.3_G": {
+  "Selected pages only | Qwen3-0.6B": -1.627,
+  "Selected + 16 highest-score | Qwen3-0.6B": -1.092,
+  "Selected + 16 lowest-score | Qwen3-0.6B": 0.254,
+  "All resident pages (STEER) | Qwen3-0.6B": 0.279,
+  "Random eviction | Qwen3-0.6B": -0.633,
+  "Selected pages only | Qwen3-8B": -2.154,
+  "Selected + 16 highest-score | Qwen3-8B": -1.219,
+  "Selected + 16 lowest-score | Qwen3-8B": 0.249,
+  "All resident pages (STEER) | Qwen3-8B": 0.272,
+  "Random eviction | Qwen3-8B": -0.721
+ },
+ "C2.7_fewer_slots_pct": {
+  "B96 | STEER": 4.17,
+  "B96 | Static alloc. + STEER": 6.25,
+  "B128 | STEER": 5.47,
+  "B128 | Static alloc. + STEER": 11.81
+ },
+ "C2.8_saved_MiB": {
+  "B96 | STEER": 9.0,
+  "B96 | Static alloc. + STEER": 13.5,
+  "B128 | STEER": 15.75,
+  "B128 | Static alloc. + STEER": 34.0
+ },
+ "C2.9": {
+  "equal_miss_ok": 37,
+  "equal_miss_total": 41,
+  "gpu_equals_sim": 64,
+  "checks_total": 64,
+  "budget_ratio_min": 0.998,
+  "budget_ratio_max": 1.025
+ },
+ "C2.1": {
+  "runs": 607,
+  "ranks_equal": 607,
+  "tokens_equal": 607,
+  "tokens_unequal": 0
+ },
+ "C3.1_share_pct": [
+  5.2,
+  11.4
+ ],
+ "C3.2_ema_clean_bge16_pct": [
+  -0.5,
+  0.8
+ ],
+ "C3.2_ema_clean_rows": [
+  [
+   "batch_06b",
+   "16",
+   0.03
+  ],
+  [
+   "batch_06b",
+   "32",
+   0.1
+  ],
+  [
+   "ps32_06b",
+   "32",
+   0.47
+  ],
+  [
+   "ps64_06b",
+   "32",
+   0.39
+  ],
+  [
+   "k128_06b",
+   "32",
+   0.79
+  ],
+  [
+   "batch_8b",
+   "16",
+   -0.53
+  ],
+  [
+   "batch_8b_12k",
+   "32",
+   -0.18
+  ]
+ ],
+ "C3.7_share_pct": [
+  11.4,
+  12.1
+ ],
+ "C3.3_pcie_b32": {
+  "ema": [
+   11.4,
+   0.1
+  ],
+  "alloc_ema": [
+   11.4,
+   0.6
+  ]
+ },
+ "C3.4": {
+  "share_pct": [
+   20.9,
+   68.7
+  ],
+  "ema_gain_pct": [
+   1.3,
+   7.2
+  ],
+  "alloc_gain_pct": [
+   2.3,
+   11.3
+  ]
+ },
+ "NEW_C3.10file_allmiss_ratio": [
+  0.41,
+  0.42
+ ],
+ "C1.9_n_classical_all_worse": 7,
+ "C4.5_pool_b5_ratio": [
+  0.49,
+  0.79
+ ],
+ "C4.2_pool_share_of_offline_gain_pct_B96": {
+  "Qwen3-0.6B": 96,
+  "Qwen3-8B": 91
+ }
+}

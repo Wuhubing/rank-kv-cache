@@ -1,0 +1,100 @@
+{
+ "figures": [
+  {
+   "asset_id": "motivation",
+   "file": "figs/motivation.svg",
+   "from_paper": true,
+   "page": "n/a (generated)",
+   "bbox": "n/a (generated)",
+   "dpi": 300,
+   "natural_px": [
+    2007,
+    4110
+   ],
+   "sha256": "82c441f6b569bf1a89e60b900ca0b653f4a78edc60f4204fe1ebb76e5955d226",
+   "generated_by": "scripts/make_figures.py",
+   "evidence": "evidence-v4@e70636c: results_v4/main_table/main_table_B96.csv (miss_rate, repeat_drop) + first loads from data/curves.csv (compulsory)",
+   "claims": "C1.9, C1.10"
+  },
+  {
+   "asset_id": "system",
+   "file": "figs/system.svg",
+   "from_paper": true,
+   "page": "n/a (generated)",
+   "bbox": "n/a (generated)",
+   "dpi": 300,
+   "natural_px": [
+    5160,
+    1795
+   ],
+   "sha256": "3d9a650220b6ddd4991fbecfbfc061a5246e60b17b0950c5f2030bce612673d4",
+   "generated_by": "scripts/make_figures.py",
+   "evidence": "evidence-v4@e70636c: schematic, no data: one decode step flowchart + eviction-policy slot (LRU struck, STEER plugged in) per PAPER_CLAIMS 记号 + 结论 4 方法 1-2",
+   "claims": "-"
+  },
+  {
+   "asset_id": "main",
+   "file": "figs/main.svg",
+   "from_paper": true,
+   "page": "n/a (generated)",
+   "bbox": "n/a (generated)",
+   "dpi": 300,
+   "natural_px": [
+    6363,
+    1677
+   ],
+   "sha256": "9edfaba4ec833223afc25883d711d6f82352a8a4917faaac5c36571287e090f5",
+   "generated_by": "scripts/make_figures.py",
+   "evidence": "evidence-v4@e70636c: misses tables via analysis_v4.main_table.load_06b/load_8b + extra-replay-poster@c720730; gap closed from data/curves.csv",
+   "claims": "C1.9/C1.10 at B96; other budgets and gap-closed strip: new presentation"
+  },
+  {
+   "asset_id": "heldout",
+   "file": "figs/heldout.svg",
+   "from_paper": true,
+   "page": "n/a (generated)",
+   "bbox": "n/a (generated)",
+   "dpi": 300,
+   "natural_px": [
+    6363,
+    1157
+   ],
+   "sha256": "a2f4e9fc84a082d7e72ee024c6b2556f86a6571041b029e1c8b75d4f4afffafb",
+   "generated_by": "scripts/make_figures.py",
+   "evidence": "evidence-v4@e70636c: results_v4/final_tests/final_tests.csv (B96, v3 sets: ema, p2, p4, alloc_ema, belady)",
+   "claims": "C1.0, C1.1, C4.1, C4.2, C4.3"
+  },
+  {
+   "asset_id": "pool",
+   "file": "figs/pool.svg",
+   "from_paper": true,
+   "page": "n/a (generated)",
+   "bbox": "n/a (generated)",
+   "dpi": 300,
+   "natural_px": [
+    5114,
+    874
+   ],
+   "sha256": "66cd7c2ce46b273d93535b622dd41c24ea9bdbcc52d0c14ec9147730d0030580",
+   "generated_by": "scripts/make_figures.py",
+   "evidence": "evidence-v4@e70636c: schematic, illustrative values, no data: fixed per-layer budgets vs one shared pool (结论 4 方法 2b)",
+   "claims": "-"
+  },
+  {
+   "asset_id": "slowlink",
+   "file": "figs/slowlink.svg",
+   "from_paper": true,
+   "page": "n/a (generated)",
+   "bbox": "n/a (generated)",
+   "dpi": 300,
+   "natural_px": [
+    2502,
+    1535
+   ],
+   "sha256": "2707380bf1cb9363026c126ab6355ee02023728b260bf28f419f0f9864cf497b",
+   "generated_by": "scripts/make_figures.py",
+   "evidence": "evidence-v4@e70636c: results_v3/e/slow_06b/summary/speedup_curve.csv (R=32) + results_v3/e/batch_06b/summary/speedup_curve.csv (R=32)",
+   "claims": "C3.3, C3.4"
+  }
+ ]
+}

@@ -1,0 +1,9 @@
+share_pct,policy,gain_pct,source
+20.9,ema,1.3,results_v3/e/slow_06b/summary/speedup_curve.csv
+20.9,alloc_ema,2.3,results_v3/e/slow_06b/summary/speedup_curve.csv
+35.2,ema,2.9,results_v3/e/slow_06b/summary/speedup_curve.csv
+35.2,alloc_ema,4.7,results_v3/e/slow_06b/summary/speedup_curve.csv
+52.2,ema,5.0,results_v3/e/slow_06b/summary/speedup_curve.csv
+52.2,alloc_ema,8.0,results_v3/e/slow_06b/summary/speedup_curve.csv
+68.7,ema,7.2,results_v3/e/slow_06b/summary/speedup_curve.csv
+68.7,alloc_ema,11.3,results_v3/e/slow_06b/summary/speedup_curve.csv
