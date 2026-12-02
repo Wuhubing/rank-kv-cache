@@ -110,10 +110,13 @@ def save(fig, name):
 # -------------------------------------------------------------------------------------------
 def fig_motivation():
     rs = [r for r in rd("main_hit.csv") if r["B"] == "96"]
+    _bel = [float(r["repeat_drop_pct"]) for r in rs if r["label"].startswith("Bélády")]
+    GAP_ABOUT = 5 * round(sum(_bel) / len(_bel) / 5)
+    assert all(abs(b - GAP_ABOUT) <= 2.5 for b in _bel), _bel   # "about 40%" must hold for both models
     cv = {r["model"]: r for r in rd("curves.csv") if r["B"] == "96" and r["policy"] == "LRU"}
     order = ["FIFO", "LFU", "LRU-2", "SIEVE", "ARC", "LRU", "Bélády (offline optimum)"]
     short = {"Bélády (offline optimum)": "Bélády"}
-    fig, axes = plt.subplots(1, 2, figsize=size("motivation.svg", 250, 312), sharey=True)
+    fig, axes = plt.subplots(1, 2, figsize=size("motivation.svg", 250, 348), sharey=True)
     for ax, model in zip(axes, ("Qwen3-0.6B", "Qwen3-8B")):
         first = int(cv[model]["compulsory"]) / int(cv[model]["accesses"])
         v = {r["label"]: 1000 * (float(r["miss_rate_pct"]) / 100 - first) for r in rs if r["model"] == model}
@@ -121,10 +124,10 @@ def fig_motivation():
         lru, bel = v["LRU"], v["Bélády (offline optimum)"]
         assert abs(100 * (1 - bel / lru) - rd_bel) < 0.06, (model, 100 * (1 - bel / lru), rd_bel)
         y = list(range(len(order)))[::-1]
-        cols = [MIST2 if o not in ("LRU", "Bélády (offline optimum)") else (ACC if o == "LRU" else ACC_D) for o in order]
+        cols = [SUN if o.startswith("STEER") else (ACC if o == "LRU" else (ACC_D if o.startswith("Bélády") else MIST2)) for o in order]
         ax.barh(y, [v[o] for o in order], color=cols, height=0.68)
         for yi, o in zip(y, order):
-            if o.startswith("Bélády"):   # short dark bar: label inside, clear of the LRU guide line
+            if o.startswith("Bélády") or o.startswith("STEER"):   # label inside the bar, clear of the LRU guide line
                 ax.text(v[o] - 1.5, yi, f"{v[o]:.0f}", va="center", ha="right", fontsize=FS, color="white", fontweight="bold")
             else:
                 ax.text(v[o] + 1.2, yi, f"{v[o]:.0f}", va="center", fontsize=FS, color=TXT)
@@ -138,10 +141,10 @@ def fig_motivation():
         ax.tick_params(axis="y", length=0)
         ax.annotate("", xy=(bel, -0.62), xytext=(lru, -0.62),
                     arrowprops=dict(arrowstyle="<->", color=GLOW, lw=2.6, shrinkA=0, shrinkB=0))
-        ax.text((bel + lru) / 2, -0.95, f"−{rd_bel:.1f}%", va="top", ha="center", fontsize=FS, color=TXT2, fontweight="bold")
+        ax.text((bel + lru) / 2, -0.85, f"≈{GAP_ABOUT}%", va="top", ha="center", fontsize=FS, color=TXT2, fontweight="bold")
     fig.supxlabel("repeat misses / 1k accesses", fontsize=FS, x=0.6, y=0.02)
-    axes[0].set_ylim(-1.9, len(order) - 0.45)
-    fig.subplots_adjust(left=0.215, right=0.97, top=0.93, bottom=0.11, wspace=0.2)
+    axes[0].set_ylim(-1.55, len(order) - 0.45)
+    fig.subplots_adjust(left=0.24, right=0.97, top=0.93, bottom=0.1, wspace=0.2)
     save(fig, "motivation.svg")
 
 
@@ -152,7 +155,7 @@ def fig_motivation():
 def fig_system():
     """One decode step as a flowchart (snake: 1-2-3 left to right, 4-5-6 right to left, 6 loops to 1), and the
     eviction-policy slot below it: LRU greyed and struck through, STEER plugged in, fed by Quest's scores."""
-    w, h = size("system.svg", 340, 163)
+    w, h = size("system.svg", 340, 160)
     fig = plt.figure(figsize=(w, h))
     ax = fig.add_axes([0, 0, 1, 1])
     W_, H_ = w / MM, h / MM
@@ -218,7 +221,7 @@ def fig_system():
     lab(xs[2] + bw / 2 + 3, y2 - 7.5, "calls", ha="left", c=ACC_D, bold=True)
     sw = (W_ - mx - 2) * 0.55
     sh = mh - 8 - 13                      # leave a label row at the top of the slot
-    lab(mx + 5, my + mh - 7, "reuses Quest scores (no new scoring)", ha="left", c=SUN, bold=True)
+    lab(mx + 5, my + mh - 7, "reuses Quest scores", ha="left", c=SUN, bold=True)
     box(mx + 4, my + 4, sw, sh,
         ["STEER: refresh all cached pages;", "evict the lowest EMA", "among unselected pages"],
         fc=GOLD_S, ec=SUN, lw=3.2)
@@ -275,7 +278,7 @@ def fig_main():
     rs = rd("curves.csv")
     gp = rd("gap_closed.csv")
     XT = [64, 80, 96, 128, 192, 256, 384, 512]
-    fig, axes = plt.subplots(2, 2, figsize=size("main.svg", 520, 152), sharex=True,
+    fig, axes = plt.subplots(2, 2, figsize=size("main.svg", 520, 142), sharex=True,
                              gridspec_kw=dict(height_ratios=[0.64, 0.36], hspace=0.09, wspace=0.07))
     for j, model in enumerate(("Qwen3-0.6B", "Qwen3-8B")):
         ax, st = axes[0, j], axes[1, j]
@@ -305,17 +308,17 @@ def fig_main():
         if j:
             ax.tick_params(labelleft=False)
             st.tick_params(labelleft=False)
-    axes[0, 0].set_ylabel("miss rate (%, log)", fontsize=FS)
-    axes[0, 0].yaxis.set_label_coords(-0.075, 0.58)
-    axes[1, 0].yaxis.set_label_coords(-0.075, 0.5)
+    axes[0, 0].set_ylabel("miss rate\n(%, log)", fontsize=FS)
+    axes[0, 0].yaxis.set_label_coords(-0.095, 0.62)
+    axes[1, 0].yaxis.set_label_coords(-0.095, 0.4)
     axes[1, 0].set_ylabel("gap\nclosed (%)", fontsize=FS)
     h, l = axes[0, 0].get_legend_handles_labels()
     keep = ["STEER", "LRU", "Bélády (offline optimum)"]
     grey = Line2D([], [], color=MUTED, lw=2.0, marker="s", ms=11)
-    fig.legend([h[l.index(k)] for k in keep] + [grey], keep + ["LFU, ARC, SIEVE, InfLLM (re-implemented)"], loc="upper center",
-               bbox_to_anchor=(0.53, 1.0), ncol=4, columnspacing=1.2, handletextpad=0.4, fontsize=FS, frameon=False,
+    fig.legend([h[l.index(k)] for k in keep] + [grey], keep + ["LFU, ARC, SIEVE, InfLLM (re-impl.)"], loc="upper center",
+               bbox_to_anchor=(0.52, 1.0), ncol=4, columnspacing=0.9, handletextpad=0.4, fontsize=FS, frameon=False,
                handlelength=2.0, borderpad=0.2)
-    fig.subplots_adjust(left=0.085, right=0.99, top=0.9, bottom=0.17)
+    fig.subplots_adjust(left=0.1, right=0.99, top=0.86, bottom=0.2)
     save(fig, "main.svg")
 
 
@@ -328,10 +331,11 @@ def fig_heldout():
     rows = [("ema", "STEER", SUN, None), ("p2", "+ normalised power law", SUN, None),
             ("p4", "+ global pool across layers", GLOW_S, "//"), ("alloc_ema", "+ static per-layer allocation", GLOW, None)]
     sets = [("v3 · 0.6B", "Qwen3 0.6B", 1.0), ("v3 · 8B", "Qwen3 8B", 0.55)]
-    fig, ax = plt.subplots(figsize=size("heldout.svg", 520, 128))
+    fig, ax = plt.subplots(figsize=size("heldout.svg", 520, 114))
     hb = 0.36
     y0 = list(range(len(rows)))[::-1]
     for (c, lab, col, hatch), yi in zip(rows, y0):
+        pair = []
         for k, (sname, mlab, alpha) in enumerate(sets):
             r = [x for x in rs if x["set"] == sname and x["config"] == c][0]
             v, lo, hi = float(r["repeat_drop_pct"]), float(r["lo_pct"]), float(r["hi_pct"])
@@ -339,7 +343,10 @@ def fig_heldout():
             ax.barh(yy, v, hb, color=col, alpha=alpha if hatch is None else 1, edgecolor=GLOW if hatch else "none",
                     hatch=hatch if k == 0 else ("//" if hatch else None), lw=1.4)
             ax.errorbar(v, yy, xerr=[[v - lo], [hi - v]], color=TXT, lw=1.6, capsize=0)
-            ax.text(hi + 0.5, yy + (0.06 if k == 0 else -0.06), f"{v:.1f}", va="center", ha="left", fontsize=FS, color=TXT)
+            pair.append((v, hi))
+        best = c == "alloc_ema"
+        ax.text(max(h_ for _, h_ in pair) + 0.5, yi, f"{pair[0][0]:.1f} / {pair[1][0]:.1f}", va="center", ha="left",
+                fontsize=FS, color=SUN if best else TXT, fontweight="bold" if best else "normal")
     bel = [float([x for x in rs if x["set"] == s and x["config"] == "belady"][0]["repeat_drop_pct"]) for s, _, _ in sets]
     for k, b in enumerate(bel):  # one short reference segment per model, at its own value
         for yi in y0:
@@ -351,7 +358,7 @@ def fig_heldout():
     ax.set_yticklabels([lab for _, lab, _, _ in rows], fontsize=FS)
     ax.set_xlim(0, 44)
     ax.set_xticks([0, 10, 20, 30, 40])
-    ax.set_xlabel("repeat misses removed vs LRU (%)", fontsize=FS)
+    ax.set_xlabel("repeat misses removed vs LRU (%) · 96 slots/layer · 95% intervals · 0.6B / 8B", fontsize=FS)
     ax.set_ylim(-0.6, len(rows) - 0.4)
     clean(ax)
     ax.tick_params(axis="y", length=0)
@@ -374,16 +381,16 @@ def fig_slowlink():
         ax.plot([x for x, _ in s], [y for _, y in s], ls="none", marker=mk, ms=15, mfc="white", mec=col, mew=3, zorder=4)
         ax.plot([p[0]], [p[1]], ls="none", marker=mk, ms=15, mfc=col, mec=col, mew=3, zorder=4, label=lab)
     ax.axhline(0, color=ACC, lw=1.8)
-    ax.annotate("No injected\ndelay\n(filled)", xy=(11.4, 1.0), xytext=(0.5, 12.3), ha="left", va="top", fontsize=FS,
-                color=TXT2, arrowprops=dict(arrowstyle="-", color=TXT2, lw=1.4))
+    ax.text(0.5, 17.8, "No injected\ndelay (filled)", ha="left", va="top", fontsize=FS, color=TXT2)
+    ax.annotate("", xy=(11.4, 1.0), xytext=(8, 12.8), arrowprops=dict(arrowstyle="-", color=TXT2, lw=1.4))
     ax.set_xlim(0, 75)
-    ax.set_ylim(-3, 12.5)
+    ax.set_ylim(-3, 18)
     ax.set_xticks([0, 20, 40, 60])
     ax.set_yticks([0, 5, 10])
     ax.set_xlabel("fetch share of LRU step (%)", fontsize=FS)
     ax.set_ylabel("Throughput gain\nvs LRU (%)", fontsize=FS)
     clean(ax)
-    ax.legend(loc="lower right", bbox_to_anchor=(1.0, 0.15), fontsize=FS, frameon=False, handletextpad=0.2,
+    ax.legend(loc="upper right", bbox_to_anchor=(1.0, 1.0), fontsize=FS, frameon=False, handletextpad=0.2,
               borderaxespad=0.2)
     fig.subplots_adjust(left=0.25, right=0.97, top=0.97, bottom=0.21)
     save(fig, "slowlink.svg")
@@ -436,18 +443,18 @@ def fig_ema():
 
 def fig_pool():
     from matplotlib.patches import Rectangle
-    w, h = size("pool.svg", 330, 78)
+    w, h = size("pool.svg", 330, 74)
     fig = plt.figure(figsize=(w, h))
     ax = fig.add_axes([0, 0, 1, 1])
     W_, H_ = w / MM, h / MM
     ax.set_xlim(0, W_); ax.set_ylim(0, H_); ax.axis("off")
-    cell, gap = 7.0, 7
+    cell, gap = 4.8, 7
     cw = (W_ * 0.38 - 3 * gap) / 4
-    base = 13
+    base = 12.5
 
     def stack(x, n, col, ec):
         for k in range(n):
-            ax.add_patch(Rectangle((x, base + k * (cell + 1.4)), cw, cell, fc=col, ec=ec, lw=1.6))
+            ax.add_patch(Rectangle((x, base + k * (cell + 1.1)), cw, cell, fc=col, ec=ec, lw=1.6))
 
     fixed, shared = [4, 4, 4, 4], [2, 3, 6, 5]        # same total; illustrative
     lx, rx = 4, W_ * 0.58
@@ -456,7 +463,7 @@ def fig_pool():
         stack(lx + i * (cw + gap), n, MIST_L, MIST3)
     for i, n in enumerate(shared):
         stack(rx + i * (cw + gap), n, GOLD_S if n > 4 else MIST_L, GLOW if n > 4 else MIST3)
-    ytitle = H_ - 3
+    ytitle = H_ - 0.5
     ax.text(lx + pw / 2, ytitle, "fixed per-layer budgets", ha="center", va="top", fontsize=FS, color=TXT, fontweight="bold")
     ax.text(rx + pw / 2, ytitle, "one shared pool", ha="center", va="top", fontsize=FS, color=TXT, fontweight="bold")
     ax.add_patch(FancyArrowPatch((lx + pw + 5, base + 16), (rx - 5, base + 16), arrowstyle="-|>", mutation_scale=28,

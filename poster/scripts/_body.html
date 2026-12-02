@@ -26,11 +26,9 @@
     </ol>
   </div>
   <div class="card grow" data-measure-role="card">
-    <h3>LRU leaves a large gap to the offline optimum</h3>
-    <div class="figure"><img src="figs/motivation.svg" data-source="paper" data-asset-id="motivation" alt="Repeat misses at 96 slots per layer for classical policies, LRU and Bélády"></div>
-    <p class="cap">Replay, 96 slots/layer, 14 tuning documents per model. Bélády evicts the page used farthest in the future; none of {{n_classical}} tested classical policies beats LRU.</p>
-    <p class="punch">Bélády removes {{bel_rd_06b}}% / {{bel_rd_8b}}% of repeat misses vs LRU.</p>
-    <p class="small">Repeat misses exclude first loads.</p>
+    <h3>LRU, the baseline, leaves a large gap to the optimum</h3>
+    <div class="figure"><img src="figs/motivation.svg" data-source="paper" data-asset-id="motivation" alt="Repeat misses at 96 slots per layer for classical policies, LRU, STEER and Bélády"></div>
+    <p class="punch">Gap: the offline optimum avoids about {{gap_about}}% of LRU's repeat misses.</p>
   </div>
 </section>
 
@@ -41,11 +39,18 @@
     <h3>One decode step: swap only the eviction policy</h3>
     <div class="figure"><img src="figs/system.svg" data-source="paper" data-asset-id="system" alt="Flowchart of one decode step with the eviction-policy slot: LRU struck out, STEER plugged in, reusing Quest scores"></div>
     <p class="verified"><b>Verified:</b> same pages and tokens as LRU in {{c21}}/{{c21}} GPU runs · synchronous fused kernel (overlap off) bit-identical in tests · one state number per page (two double-buffered).</p>
-    <p class="cap">Scope: replay compares all policies on fixed Quest traces; GPU timing only for fused LRU, STEER, Bélády and static allocation; pool in Torch.</p>
   </div>
   <div class="card new" data-measure-role="card">
     <h3>Idea 1 · EMA score tracks each page's distance to the selection cutoff</h3>
-    <div class="eqline"><i>e<sub>p</sub></i> := <span class="alpha">α</span>·<i>e<sub>p</sub></i> + (1 − <span class="alpha">α</span>)·<i>z<sub>p</sub></i></div>
+    <div class="eqbox">
+      <div class="eqrow"><i>z<sub>p</sub></i> = <span class="frac"><span><i>s<sub>p</sub></i> − <i>s<sub>K</sub></i></span><span><i>s</i><sub>1</sub> − <i>s<sub>K</sub></i> + 10<sup>−6</sup></span></span>
+        <span class="eqsep"></span><i>e<sub>p</sub></i> := <span class="alpha">α</span>·<i>e<sub>p</sub></i> + (1 − <span class="alpha">α</span>)·<i>z<sub>p</sub></i></div>
+      <p class="sym"><i>s<sub>p</sub></i>: Quest score; <i>s</i><sub>1</sub>, <i>s<sub>K</sub></i>: 1st and K-th (K = 64) selected scores (<i>z<sub>p</sub></i> = 0 at the cutoff).</p>
+      <ul class="cmp2">
+        <li><b>LRU</b> knows only when a page was last selected.</li>
+        <li class="st"><b>STEER</b> knows how close the page is to the cutoff.</li>
+      </ul>
+    </div>
     <div class="views" role="img" aria-label="Schematic, not measured data: LRU sees only the steps where pages A and B were selected; STEER also sees smoothed Quest scores on unselected steps, so it keeps B, which is picked next">
       <div class="vp">
         <div class="vh">What LRU sees</div>
@@ -61,16 +66,18 @@
         <div class="vrow"><span class="pl">Page B</span><span class="cells"><span class="cell sel">✓</span><span class="cell warm"></span><span class="cell warm"></span><span class="cell warm"></span><span class="cell warm"></span></span><span class="dec good"><span class="badge warm">EMA high</span> keep ✓</span></div>
         <div class="vout">B picked: <b class="sun">STEER hit ✓</b></div>
       </div>
-      <div class="vleg"><span><span class="cell sel mini">✓</span> selected (top-64)</span><span><span class="cell blank mini"></span> blank = not visible to LRU</span><span><span class="cell cold mini"></span><span class="cell cool mini"></span><span class="cell warm mini"></span> cold → warm = Quest score, smoothed (EMA)</span><span class="vtag">Schematic (not measured data)</span></div>
+      <div class="vleg"><span><span class="cell sel mini">✓</span> selected (top-64)</span><span><span class="cell blank mini"></span> blank = unseen by LRU</span><span><span class="cell cold mini"></span><span class="cell cool mini"></span><span class="cell warm mini"></span> cold → warm = Quest score</span></div>
     </div>
-    <p class="punch2">LRU sees only when a page was last selected; STEER sees how close it is to the cutoff.</p>
-    <p class="fine"><i>z<sub>p</sub></i> = (<i>s<sub>p</sub></i> − <i>s<sub>K</sub></i>) / (<i>s</i><sub>1</sub> − <i>s<sub>K</sub></i> + 10<sup>−6</sup>): Quest score relative to the K-th (K = 64) selected score. Schematic of the idea; measured gains are in Evaluation.</p>
   </div>
   <div class="card new pool grow" data-measure-role="card">
     <h3>Idea 2 · one shared slot pool across layers</h3>
     <p>Instead of a fixed budget per layer, all layers share one pool; pages compete by score rank within their own layer, nudged toward layers that miss more.</p>
+    <div class="eqbox">
+      <div class="eqrow"><i>v<sub>p</sub></i> = EMA(<i>q<sub>p</sub></i>) + <span class="alpha">β</span>·<i>m</i><sub>layer</sub> <span class="eqsep"></span><span class="eqnote">evict the lowest <i>v</i> across all layers</span></div>
+      <p class="sym"><i>q<sub>p</sub></i>: score percentile within the page's layer; <i>m</i><sub>layer</sub>: that layer's moving miss rate; <span class="alpha">β</span> frozen after tuning.</p>
+    </div>
     <div class="figure"><img src="figs/pool.svg" data-source="paper" data-asset-id="pool" alt="Fixed per-layer budgets versus one shared pool where layers that miss more hold more slots"></div>
-    <p class="fine">Eviction value <i>v</i> = EMA(<i>q</i>) + <i>β</i>·<i>m</i>: <i>q</i> = score percentile within the page's layer, <i>m</i> = that layer's moving miss rate, <i>β</i> frozen after tuning; no offline per-layer curves. No matching design found in the work we searched.</p>
+    <p class="fine">No offline per-layer curves needed. No matching design found in the work we searched.</p>
   </div>
 </section>
 
@@ -78,15 +85,17 @@
 <section class="column" data-measure-role="column">
   <div class="col-head"><span class="num">3</span>Evaluation</div>
   <div class="card" data-measure-role="card">
-    <h3>STEER closes {{gap_lo}}–{{gap_hi}}% of the gap at 80–384 slots per layer</h3>
-    <p class="small sub">Miss rate ↓; gap closed ↑ · 14 tuning documents per model</p>
+    <h3 id="cardA-title">STEER closes {{gap_lo}}–{{gap_hi}}% of the miss gap between LRU and the offline optimum</h3>
     <div class="figure"><img src="figs/main.svg" data-source="paper" data-asset-id="main" alt="Miss rate and gap closed vs slots per layer, Qwen3 0.6B and 8B"></div>
-    <p class="cap">Markers: replayed budgets; lines: guides. At 64 slots all policies tie (gap closed undefined); 8B at 512 slots: {{gap512}}%, small absolute gap. Gap closed = (LRU − policy) / (LRU − optimal) misses; LFU (&lt; 0) omitted. InfLLM re-implemented: Quest-score softmax on selected pages; residents decay.</p>
+    <p class="cap">Range over 80–384 slots per layer; 14 tuning documents/model; 64 slots: all tie; 8B at 512: {{gap512}}%, small absolute gap. InfLLM re-implemented: Quest-score softmax on selected pages; residents decay.</p>
   </div>
   <div class="card" data-measure-role="card">
     <h3>On documents never used for tuning, every variant beats LRU on every document</h3>
-    <div class="figure"><img src="figs/heldout.svg" data-source="paper" data-asset-id="heldout" alt="Test set 3: variant ladder of repeat misses removed vs LRU"></div>
-    <p class="cap">Each pair: Qwen3 0.6B above, 8B below. Test set 3 (21 documents), registered before evaluation; 96 slots/layer; 95% intervals; variants, not additive. Other registered sets agree: STEER {{oth_e}}%, allocation + STEER {{oth_a}}%; 21/21.</p>
+    <div class="figure"><img src="figs/heldout.svg" data-source="paper" data-asset-id="heldout" alt="Variant ladder of repeat misses removed vs LRU on documents never used for tuning"></div>
+    <ul class="b3">
+      <li><b>21/21 documents:</b> every variant beats LRU on every unseen document it was tested on; STEER and static allocation + STEER on all three test sets (63 documents).</li>
+      <li><b>Miss reduction vs LRU:</b> Qwen3 0.6B <span class="hot">−{{al306}}%</span>, Qwen3 8B <span class="hot">−{{al38}}%</span> (best: static per-layer allocation + STEER).</li>
+    </ul>
   </div>
   <div class="card buy grow" data-measure-role="card">
     <h3>What the fewer misses buy on a real GPU</h3>
@@ -115,32 +124,25 @@
   </div>
 </section>
 
-<!-- ================= 4. TAKEAWAYS + OPEN SOURCE ================= -->
+<!-- ================= 4. CONCLUSION + CODE ================= -->
 <section class="column" data-measure-role="column">
-  <div class="col-head"><span class="num">4</span>Takeaways</div>
-  <div class="card" data-measure-role="card">
-    <div class="finding"><div class="n">1</div><p>Refreshing <b>current</b> scores of <b>unselected</b> cached pages drives most of STEER's gain.</p></div>
-    <div class="finding"><div class="n">2</div><p><b>Cross-layer capacity</b> is the second largest source of fewer misses.</p></div>
-    <div class="finding"><div class="n">3</div><p>Throughput gain depends on the <b>share of each step spent fetching</b>.</p></div>
+  <div class="col-head"><span class="num">4</span>Conclusion</div>
+  <div class="card grow tk" data-measure-role="card">
+    <div class="finding"><div class="n">1</div><p><b>Rank cached pages by the selector's current scores</b>, not recency: <span class="hot">~{{tk_ema}}%</span> fewer repeat misses than LRU on unseen documents.</p></div>
+    <div class="finding"><div class="n">2</div><p><b>Cross-layer capacity</b> is the second-largest source: up to <span class="hot">{{tk_alloc}}%</span> fewer repeat misses.</p></div>
+    <div class="finding"><div class="n">3</div><p><b>Same misses</b> with <span class="hot">{{mem_lo}}–{{mem_hi}}%</span> fewer KV-slot bytes; throughput <span class="hot">{{pcie_lo}}% to +{{pcie_hi}}%</span> vs LRU on PCIe 4.0 (batch ≥ 16), <span class="hot">+{{sl_e_lo}}–{{sl_e_hi}}%</span> on a simulated slow link.</p></div>
   </div>
   <div class="card" data-measure-role="card">
-    <h3>Open source</h3>
+    <h3>Code &amp; demo</h3>
     <img class="qr" src="figs/qr_github.svg" alt="QR code for github.com/Wuhubing/rank-kv-cache">
     <div class="url">github.com/Wuhubing/<wbr>rank&#8209;kv&#8209;cache</div>
-    <ul class="checks">
-      <li><span class="yes">✓</span> public repository</li>
-      <li><span class="yes">✓</span> README</li>
-      <li><span class="todo">…</span> one-click script: in progress</li>
-    </ul>
-  </div>
-  <div class="card grow demo" data-measure-role="card">
-    <h3>Demo video</h3>
-    <div class="soon">coming soon</div>
+    <p class="small ctr">demo video: coming soon</p>
   </div>
   <div class="card" data-measure-role="card">
     <h3>Limits of this study</h3>
     <ul>
-      <li class="small">Torch pool: {{pool_lo}}–{{pool_hi}}× LRU throughput in four tested configurations (CPU contention may slow it); no fused kernel yet.</li>
+      <li class="small">Two Qwen3 models (0.6B, 8B), one selector (Quest); misses from replay on fixed traces.</li>
+      <li class="small">Global pool is a Torch prototype ({{pool_lo}}–{{pool_hi}}× LRU throughput); a fused kernel is future work.</li>
       <li class="small">Static per-layer allocation is prior work, shown as a baseline.</li>
     </ul>
   </div>

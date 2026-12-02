@@ -256,6 +256,13 @@ pool = [float(x["ratio_vs_lru"]) for x in rows("b5_tp") if x["policy"] == "pool"
 nums["C4.5_pool_b5_ratio"] = [round(min(pool), 2), round(max(pool), 2)]
 assert len(pool) == 8 and nums["C4.5_pool_b5_ratio"] == [0.49, 0.79], pool
 
+# ---------- 12. C4.2: global pool's share of static allocation's extra gain over STEER alone (B96) ----------
+sh = {}
+for m, key in (("Qwen3-0.6B", "06b"), ("Qwen3-8B", "8b")):
+    sh[m] = round(100 * json.loads(show(f"results_v3/f3/{key}/criteria.json"))["budgets"]["96"]["p4_share_of_offline_gain"])
+nums["C4.2_pool_share_of_offline_gain_pct_B96"] = sh
+assert sh == {"Qwen3-0.6B": 96, "Qwen3-8B": 91}, sh
+
 (OUT / "numbers.json").write_text(json.dumps(nums, indent=1, ensure_ascii=False))
 print(json.dumps({k: v for k, v in nums.items() if not k.startswith("_") and "hit_rate" not in k}, indent=1,
                  ensure_ascii=False))

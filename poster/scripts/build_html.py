@@ -31,6 +31,8 @@ GAP = (f"{round(min(_g))}", f"{round(max(_g))}")
 GAP512 = [round(float(r["gap_closed_pct"])) for r in csv.DictReader(open(H / "data/gap_closed.csv"))
           if r["policy"] == "STEER" and r["model"] == "Qwen3-8B" and r["B"] == "512"][0]
 assert GAP == ("23", "28"), GAP
+_ema = [v for k, v in held.items() if k.endswith("| ema")]
+assert len(_ema) == 4 and all(abs(v - round(sum(_ema) / 4)) < 1 for v in _ema), _ema   # "~11%" on all four set-model pairs
 V = {
     "n_classical": {7: "seven"}[n["C1.9_n_classical_all_worse"]],
     "bel_rd_06b": f1(rd["Bélády (offline optimum) | Qwen3-0.6B"]),
@@ -52,6 +54,13 @@ V = {
     "sl_a_lo": f1(n["C3.4"]["alloc_gain_pct"][0]), "sl_a_hi": f1(n["C3.4"]["alloc_gain_pct"][1]),
     "oth_e": f'{held["v1 · 0.6B | ema"]:.1f} / {held["8B | ema"]:.1f}',
     "oth_a": f'{held["v1 · 0.6B | alloc_ema"]:.1f} / {held["8B | alloc_ema"]:.1f}',
+    "gap_about": str(5 * round((rd["Bélády (offline optimum) | Qwen3-0.6B"] + rd["Bélády (offline optimum) | Qwen3-8B"]) / 2 / 5)),
+    "pool06": f1(held["v3 · 0.6B | p4"]), "pool8": f1(held["v3 · 8B | p4"]),
+    "al306": f1(held["v3 · 0.6B | alloc_ema"]), "al38": f1(held["v3 · 8B | alloc_ema"]),
+    "share06": str(n["C4.2_pool_share_of_offline_gain_pct_B96"]["Qwen3-0.6B"]),
+    "share8": str(n["C4.2_pool_share_of_offline_gain_pct_B96"]["Qwen3-8B"]),
+    "tk_ema": str(round(sum(_ema) / len(_ema))),
+    "tk_alloc": str(int(max(v for k, v in held.items() if k.endswith("| alloc_ema")))),
     "gap_lo": GAP[0], "gap_hi": GAP[1], "gap512": str(GAP512),
     "pool_lo": f"{n['C4.5_pool_b5_ratio'][0]:.2f}", "pool_hi": f"{n['C4.5_pool_b5_ratio'][1]:.2f}",
 }

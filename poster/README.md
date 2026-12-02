@@ -6,4 +6,4 @@
 - **Schematics:** the Idea 1 grid and the Idea 2 pool sketch are illustrations, not data (marked on the poster).
 - **Build:** `scripts/` (Python + matplotlib + playwright); design notes and per-revision change log in `NOTES.md`.
 - **Review:** checked by four Codex result-to-claim rounds (final round: PASS, no substantive issues) and a rubric review by a second model.
-- **Not done yet:** one-click reproduce script and demo (marked "in progress" / "coming soon" on the poster).
+- **Not done yet:** one-click reproduce script and demo video (the poster shows "demo video: coming soon").

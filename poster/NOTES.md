@@ -1,3 +1,217 @@
+# NOTES: poster_demo r21, Evaluation Card A title (user, 2026-12-01)
+
+**Archive:** r20 is archived in `archive/r20/`.
+
+**Change:** the Card A title is now "STEER closes 23–28% of the miss gap between LRU and the offline optimum". The full approved title, with "(80–384 slots per layer)", wrapped to two lines at the title size (measured title height 124 px against a 51 px font). As instructed, the parenthetical moved into the existing caption line, which now starts "Range over 80–384 slots per layer; …". The title fits on one line (62 px). Nothing else changed.
+
+**Self-check:**
+- **PDF:** 1 page, 140 × 90 cm.
+- **Layout:** no overflow; measure PASS.
+- **Gates:** preflight / style / polish PASS. The asset gate at the 34% cap PASSES; the default 28% row FAILs only on the old cap.
+- **Label overlaps:** 0.
+- **Smallest text:** 26.08 pt.
+- **Words:** HTML 699.
+
+---
+
+# NOTES: poster_demo r20, Conclusion takeaway 3 wording (2026-12-01)
+
+**Archive:** r19 is archived in `archive/r19/`.
+
+**Change:** "throughput within ±1% of LRU on PCIe 4.0" → "throughput −0.5% to +0.8% vs LRU on PCIe 4.0 (batch ≥ 16)". The values come from the same generated C3.2 range (clean batch ≥ 16 EMA point estimates) that Card C uses, so the two places are consistent. Card C row 2 already reads "−0.5% to +0.8% vs LRU (clean PCIe 4.0, RTX 6000 Ada, batch ≥ 16)" and is unchanged.
+
+**Layout:** the longer line made column 4 overflow, so the spacing between takeaways went from 10 → 6 mm. Nothing else changed.
+
+**Self-check:**
+- **PDF:** 1 page, 140 × 90 cm.
+- **Layout:** no overflow; measure PASS.
+- **Gates:** preflight / style / polish PASS. The asset gate at the 34% cap PASSES; the default 28% row FAILs only on the old cap.
+- **Label overlaps:** 0.
+- **Smallest text:** 26.08 pt.
+
+---
+
+# NOTES: poster_demo r19, Conclusion column rewrite + Code & demo card (user-approved, 2026-12-01)
+
+**Archive:** r18 is archived in `archive/r18/`.
+
+| Item | Change |
+|---|---|
+| Column 4 header | "4 Takeaways" → **"4 Conclusion"** (same style as the other column headers), so the column number is not read as "4 takeaways". |
+| Conclusion card | **Takeaways rewritten to the approved 3 items:** only the key phrase is bold, and the numbers are bold #D9542C (`--fs-6`, nowrap). The values come from scripts: "~11%" is the mean of the four EMA held-out values (10.9–11.6), asserted each within ±1 of 11; "up to 21%" is the max static allocation + EMA (21.4); 4–12% and +1.3–7.2% are the existing generated values; "±1%" is the approved text. **Layout:** the card is now the grow card, with wider spacing between items. |
+| Code & demo | **Merged** "Open source" and "Demo video" into one card, "Code & demo": a single QR (66% width; still decodes) above the URL and "demo video: coming soon". **Removed:** the checklist ("✓ public repository", "✓ README", "… one-click script: in progress"; "one-click script: in progress" is no longer on the poster) and the dashed "coming soon" box. |
+| Limits | Three approved bullets (two models / one selector / replay; Torch pool prototype 0.49–0.79× LRU; static allocation is prior work). |
+
+**Wording note:** "throughput within ±1% of LRU on PCIe 4.0" is the approved text. PAPER_CLAIMS 不说的话 (statements to avoid) rule out "最多约 1%" ("at most about 1%") because small-batch intervals cannot exclude > 1%. The supporting numbers are the clean batch ≥ 16 point estimates, −0.5% to +0.8% (C3.2), which Evaluation C states with that scope.
+
+**Self-check:**
+- **PDF:** 1 page, 140 × 90 cm.
+- **Layout:** no overflow; measure PASS.
+- **Gates:** preflight / style / polish PASS. The asset gate at the 34% cap PASSES; the default 28% row FAILs only on the old cap.
+- **Label overlaps:** 0.
+- **Smallest text:** 26.08 pt.
+- **QR:** decodes.
+- **PDF text:** no banned words.
+- **Words:** HTML 688.
+
+---
+
+# NOTES: poster_demo r18, wider Method column (user, 2026-12-01)
+
+**Archive:** r17 is archived in `archive/r17/`.
+
+**Column ratio:** `.body-grid` changed from 0.58 / 1.22 / 1.94 / 0.50 fr to **0.58 / 1.42 / 1.74 / 0.50 fr** (Method 388 → 452 mm; Evaluation 617 → 553 mm). This is the starting ratio from the request; no back-off was needed.
+
+**Figure adjustments (no text or number changes):**
+- **Evaluation figures:** redrawn at the new width. Main figure: y labels moved left (`left=0.1`). Ladder: 114 mm tall. Slow-link chart: the "No injected delay (filled)" note is now separate text plus a leader line at the top-left; the legend moved to the upper-right; ylim raised to 18.
+- **Method figures:** using the extra width, the flowchart is now 160 mm tall (was 146) and the pool sketch 74 mm (was 62).
+
+**Self-check:**
+- **PDF:** 1 page, 140 × 90 cm.
+- **Layout:** no overflow; measure PASS.
+- **Gates:** preflight / style / polish PASS. The asset gate at the 34% cap PASSES (area ~32.4%); the default 28% row FAILs only on the old cap.
+- **Label overlaps:** 0.
+- **Smallest text:** 26.08 pt.
+
+---
+
+# NOTES: poster_demo r17, emphasis on the Card B result numbers (user, 2026-12-01)
+
+**Archive:** r16 is archived in `archive/r16/`.
+
+**Changes:**
+- **Bullet 2:** "−16.5%" and "−21.4%" are now bold sans in #D9542C (sun) at 15.4 mm, which is 1.4 × the 11 mm bullet text, with both numbers styled the same. The line still fits on one line.
+- **Ladder figure:** the "16.5 / 21.4" value label (static allocation + STEER row) is bold in the same #D9542C. Nothing else in the figure changed.
+
+**Token note:** the style gate rejects em and calc font sizes, so I added one design token, `--fs-10` = 15.4 mm. The style gate passes, with a soft warning that the scale now has 10 steps instead of ≤ 9.
+
+**Self-check:**
+- **PDF:** 1 page, 140 × 90 cm.
+- **Layout:** no overflow; measure PASS.
+- **Gates:** preflight / style (warning only) / polish PASS. The asset gate at the 34% cap PASSES; the default 28% row FAILs only on the old cap.
+- **Label overlaps:** 0.
+- **Smallest text:** 26.08 pt.
+
+---
+
+# NOTES: poster_demo r16, Card B bullet 1 scope fix (2026-12-01)
+
+**Archive:** r15 is archived in `archive/r15/`.
+
+**Change:** Card B bullet 1 now reads "21/21 documents: every variant beats LRU on every unseen document it was tested on; STEER and static allocation + STEER on all three test sets (63 documents)." This resolves the r15 scope note: the power law and the pool were tested only on the third set. Nothing else changed.
+
+**Self-check:**
+- **PDF:** 1 page, 140 × 90 cm.
+- **Layout:** no overflow; measure PASS.
+- **Gates:** preflight / style / polish PASS. The asset gate at the 34% cap PASSES; the default 28% row FAILs only on the old cap.
+- **Smallest text:** 26.08 pt.
+- **Words:** HTML 665.
+
+---
+
+# NOTES: poster_demo r15, Card B bullets + minimum font (user, 2026-12-01)
+
+**Archive:** r14 is archived in `archive/r14/`.
+
+| Item | Change |
+|---|---|
+| Card B bullets | Now two equal bullets: "21/21 documents, every test set: on three test sets never used for tuning (63 documents), every variant beats LRU on every document." / "Miss reduction vs LRU: Qwen3 0.6B −16.5%, Qwen3 8B −21.4% (best: static per-layer allocation + STEER)." The 96% / 91% pool bullet and "variants, not additive" are removed. |
+| Card B axis | x label: "repeat misses removed vs LRU (%) · 96 slots/layer · 95% intervals · 0.6B / 8B". "Test set 3" no longer appears anywhere on the poster (checked in the PDF text). The ladder figure is 124 mm tall (was 98), filling the freed space. |
+| Minimum font | `--fs-1` 9 → 9.2 mm, so the smallest text (footer) is now 26.08 pt. |
+
+**Scope note:** bullet 1 is the user's wording. In the evidence, STEER and static allocation + STEER were tested on all three test sets (21/21 each). The normalised power law and the global pool were tested only on the third set, where they are also 21/21 (C1.1, C4.2). So "every variant … on three test sets" is broader than the evidence for those two variants.
+
+**Self-check:**
+- **PDF:** 1 page, 140 × 90 cm.
+- **Layout:** no overflow; measure PASS.
+- **Gates:** preflight / style / polish PASS. The asset gate at the 34% cap PASSES; the default 28% row FAILs only on the old cap.
+- **Label overlaps:** 0.
+- **Smallest text:** 26.08 pt.
+- **Words:** HTML 661.
+
+---
+
+# NOTES: poster_demo r14, Evaluation A/B restored to the r12 figures (user decision, 2026-12-01)
+
+**Archive:** r13 (Gemini chart types) is archived as `archive/r13_rejected/`.
+**Decision:** the user preferred the r12 look.
+
+| Card | Change vs r12 |
+|---|---|
+| A | **Figure:** restored the r12 two-panel miss-rate curves and gap-closed strip. **Text:** the subtitle is removed, and the caption is cut to one scope line (14 tuning documents per model; 64 slots all tie; 8B at 512 = 42%, small absolute gap; InfLLM S4 description). **Legend clip fixed:** "InfLLM (re-impl.)" with tighter spacing, so it fits inside the figure. Panel y labels now on two lines so they don't collide. |
+| B | **Figure:** restored the r12 variant ladder. Each row now shows one label "0.6B / 8B" (e.g. "11.4 / 11.1"), because the two separate labels overlapped at the lower figure height. The x label carries "Test set 3 · 95% intervals · each pair and label: 0.6B / 8B". **Text:** the 3-line caption is removed. **Added three equal bullets** (Gemini EVAL_AB wording, adapted): registered sets and 21/21; the pool captures 96% / 91% of static allocation's extra gain (variants, not additive); per-model Test set 3 reduction 16.3% (16.5%) / 20.5% (21.4%). The title is kept from r12. |
+
+**Data / code:** the figure code for A and B is copied from `archive/r12/scripts/make_figures.py`. The 96% / 91% figures are read and asserted by `extract_data.py` from `criteria.json`.
+
+**Self-check:**
+- **PDF:** 1 page, 140 × 90 cm.
+- **Layout:** no overflow; measure PASS.
+- **Gates:** preflight / style / polish PASS. The asset gate at the 34% cap PASSES (area 30.8%); the default 28% row FAILs only on the old cap.
+- **Label overlaps:** 0.
+- **Smallest text:** 25.5 pt.
+- **Words:** HTML 709.
+
+---
+
+# NOTES: poster_demo r13, Evaluation cards A and B redesigned (per `reviews/EVAL_AB_gemini.md`, 2026-12-01)
+
+**Archive:** r12 is archived in `archive/r12/`.
+**Plan:** Gemini proposed re-splitting the two cards rather than merging them. A covers Idea 1 across cache sizes; B covers unseen documents and the best cross-layer result. Card C is unchanged.
+
+| Card | Change |
+|---|---|
+| A | **Title:** "STEER recovers 23–28% of the optimum–LRU gap across 80–384 slots/layer". **Figure:** the log-log miss-rate panel is replaced by a single row of two panels. Each slot budget 80–512 gets a full 0–100% grey "remaining gap" column with STEER's recovered share filled in orange-red and labelled. ARC / SIEVE / InfLLM (re-implemented) appear as small markers next to each column, near 0%. LRU (0%) is a solid line and Bélády (100%) a dashed line. 8B at 512 is drawn hatched and marked "42*". Data: `gap_closed.csv`. **Caption:** one line (asterisk note, 14 tuning documents, fixed traces, 64 slots tie, InfLLM S4 description). **Removed:** the subtitle, the markers/lines note, the gap-closed definition, and the LFU note. |
+| B | **Title:** "On unseen documents, STEER + global pool cuts repeat misses by 16.3% / 20.5%". **Figure:** the variant ladder (including STEER alone, power law, and the Bélády segment) is replaced by two models × two bars: "STEER + global pool (ours)" and "Static allocation + STEER (prior-work alloc.)", with 95% intervals; model names sit on the y axis. **Text:** three equal 31 pt bullets (registered sets and 21/21; the pool captures 96% / 91% of static allocation's extra gain; per-model repeat-miss reduction). The old 3-line caption is removed. |
+
+**Data:** the 96% / 91% figures are read from `results_v3/f3/{06b,8b}/criteria.json` (`p4_share_of_offline_gain`, budget 96) in `extract_data.py` and asserted. The B values come from `heldout.csv` (Test set 3 rows p4 / alloc_ema), with 21/21 asserted for every plotted bar.
+
+**Departure from Gemini's plan:** the "*small absolute gap" leader annotation inside the 8B panel collided with the "42*" label, so the note moved to the caption.
+
+**Self-check:**
+- **PDF:** 1 page, 140 × 90 cm.
+- **Layout:** no overflow; measure PASS.
+- **Gates:** preflight / style / polish PASS. The asset gate at the 34% cap PASSES (figure area 30.4%); the default 28% row FAILs only on the old cap.
+- **Label overlaps:** 0 in all figures.
+- **Smallest text:** 25.5 pt.
+- **QR:** decodes.
+- **PDF text:** no banned words or internal codes.
+- **Words:** HTML 719; PDF 946 tokens, 798 with letters.
+
+---
+
+# NOTES: poster_demo r12, Method text restructure (user request, 2026-12-01)
+
+**Archive:** r11 is archived in `archive/r11/`.
+
+| Item | Change |
+|---|---|
+| Flowchart | The slot label "reuses Quest scores (no new scoring)" now reads "reuses Quest scores". |
+| Card 1 | Scope line removed (the user's decision; it carried Codex S5: replay for all policies, GPU timing only for fused LRU / STEER / Bélády / static allocation, pool in Torch). The Verified bar stays. |
+| Idea 1 | **Formula box:** z_p is a stacked fraction (s_p − s_K)/(s_1 − s_K + 10⁻⁶), shown next to e_p := α·e_p + (1−α)·z_p. One symbol line follows: s_p, s_1, s_K with K = 64, and z_p = 0 at the cutoff. **Two bullets in the box:** "LRU knows only when a page was last selected." / "STEER knows how close the page is to the cutoff." The grid figure follows the box. **Legend:** "smoothed (EMA)" and "Schematic (not measured data)" removed; "blank = not visible to LRU" shortened to "blank = unseen by LRU". **Removed:** the old conclusion line and fine print; the z definition now lives in the box. |
+| Idea 2 | **Formula on its own boxed line:** v_p = EMA(q_p) + β·m_layer, evict the lowest v across all layers. A symbol line explains q_p, m_layer and frozen β. **Then:** the pool figure, then "No offline per-layer curves needed. No matching design found in the work we searched." |
+| Layout | The flowchart is 146 mm tall and the pool figure 62 mm (stacks re-spaced so the titles clear the columns). |
+
+**Note:** with the schematic label and the scope line removed, nothing on the poster now says the Idea 1 grid is illustrative or states the GPU-timing scope. Both had been review items (Codex S5; the earlier schematic labelling).
+
+Gates: preflight / style / measure / polish PASS; asset at the 34% cap PASS. Label-overlap check: 0. 1 page, 140 × 90 cm. HTML 685 words.
+
+---
+
+# NOTES: poster_demo r11, Motivation chart card (user request, 2026-12-01)
+
+**Archive:** r10 is archived in `archive/r10/`.
+
+| Item | Change |
+|---|---|
+| Title | "LRU, the baseline, leaves a large gap to the optimum" |
+| Chart | **(The "STEER (ours)" bar was added, then removed at the user's request; the chart again shows the classical policies, LRU and Bélády.)** Originally: added a "STEER (ours)" bar (orange-red; score EMA, the STEER used throughout the poster) between LRU and Bélády, for both models. Values are from `main_hit.csv` at 96 slots/layer: 46 / 36 repeat misses per 1k accesses, against LRU 52 / 40 and Bélády 31 / 24. The STEER and Bélády values are printed inside their bars. **Gap brackets** now read "≈40%" instead of −41.5% / −40.2%; the value is rounded to the nearest 5, and the script asserts that both models are within ±2.5 of it. |
+| Text | **Removed:** the caption ("Replay, 96 slots/layer, …") and "Repeat misses exclude first loads." **Punch line:** "Gap: the offline optimum avoids about 40% of LRU's repeat misses." |
+| Layout | The motivation figure is 348 mm tall (was 312). Figure area is 33.84% (cap 34%), so column 1 keeps ~38 mm of empty space at the bottom. |
+
+Gates: preflight / style / measure / polish PASS; asset at the 34% cap PASS. The label-overlap check finds 0 overlaps. 1 page, 140 × 90 cm. HTML 712 words.
+
+---
+
 # NOTES: poster_demo r10, overlap polish + filled column bottoms (2026-12-01, follow-up to task_9c3f3b6759cf)
 
 **Archive:** r9 is archived in `archive/r9/`.

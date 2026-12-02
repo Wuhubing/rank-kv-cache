@@ -21,9 +21,10 @@
     --bg-page: #D5D9DB; --bg-card: #F7F8F8; --border-soft: #A9B6BE; --bg-viewport: #2B2B2B;
     /* base unit: 1 mm in print; on screen the 1400-unit-wide poster fits the window */
     --u: calc((100vw - 24px) / 1400);
-    --fs-1: calc(9 * var(--u));  --fs-2: calc(9.5 * var(--u)); --fs-3: calc(10 * var(--u));
+    --fs-1: calc(9.2 * var(--u));  --fs-2: calc(9.5 * var(--u)); --fs-3: calc(10 * var(--u));
     --fs-4: calc(11 * var(--u)); --fs-5: calc(13 * var(--u));  --fs-6: calc(13.5 * var(--u));
     --fs-7: calc(19 * var(--u)); --fs-8: calc(24 * var(--u));  --fs-9: calc(40 * var(--u));
+    --fs-10: calc(15.4 * var(--u));  /* emphasised numbers inside body text: 1.4 x --fs-4 */
     --font-serif: "Charter", "Georgia", serif;
     --font-sans: "Helvetica Neue", "Arial", sans-serif;
     --gap: calc(8 * var(--u));
@@ -56,7 +57,7 @@
   .course .c2 { font-size: var(--fs-4); color: var(--text-secondary); margin-top: calc(2 * var(--u)); }
 
   /* body grid: four columns, Evaluation widest */
-  .body-grid { display: grid; grid-template-columns: 0.58fr 1.22fr 1.94fr 0.50fr; gap: var(--gap); min-height: 0; }
+  .body-grid { display: grid; grid-template-columns: 0.58fr 1.42fr 1.74fr 0.50fr; gap: var(--gap); min-height: 0; }
   .column { display: flex; flex-direction: column; gap: var(--gap); min-height: 0; }
   .col-head { font-family: var(--font-sans); font-weight: 800; font-size: var(--fs-7); color: var(--bg-card);
     background: var(--accent-deep); padding: calc(3 * var(--u)) calc(8 * var(--u)); border-radius: calc(3 * var(--u)); }
@@ -136,7 +137,7 @@
   .finding + .finding { margin-top: calc(6 * var(--u)); }
   .finding p { font-size: var(--fs-5); line-height: 1.28; }
   .finding .n { font-family: var(--font-sans); font-weight: 800; font-size: var(--fs-8); color: var(--glow); line-height: 1; }
-  .qr { width: 58%; margin: calc(2 * var(--u)) auto; display: block; }
+  .qr { width: 66%; margin: calc(2 * var(--u)) auto; display: block; }
   .url { font-family: var(--font-sans); font-size: var(--fs-3); text-align: center; color: var(--accent-deep); font-weight: 700; }
   .checks { list-style: none; padding: 0; font-family: var(--font-sans); }
   .checks li { font-size: var(--fs-3); }
@@ -201,7 +202,7 @@
   .vp.st { border-color: var(--glow); }
   .vh { font-weight: 800; font-size: var(--fs-3); color: var(--accent-deep); margin-bottom: calc(1.5 * var(--u)); }
   .vp.st .vh { color: var(--gold); }
-  .vrow { display: grid; grid-template-columns: calc(31 * var(--u)) auto 1fr; align-items: center; column-gap: calc(2.5 * var(--u));
+  .vrow { display: grid; grid-template-columns: calc(33 * var(--u)) auto 1fr; align-items: center; column-gap: calc(2.5 * var(--u));
     margin: calc(2.6 * var(--u)) 0; font-size: var(--fs-2); }
   .vrow.vhd { margin: 0; color: var(--text-secondary); font-size: var(--fs-2); }
   .vrow .pl { font-weight: 700; color: var(--text-primary); white-space: nowrap; }
@@ -229,5 +230,20 @@
     margin-top: calc(2.5 * var(--u)); font-size: var(--fs-2); color: var(--text-secondary); }
   .vleg .cell { margin-right: calc(1 * var(--u)); }
   .alpha { font-family: var(--font-sans); font-style: normal; }
+  .eqbox { background: var(--bg-card); border: calc(0.4 * var(--u)) solid var(--border-soft); border-radius: calc(2 * var(--u));
+    padding: calc(3 * var(--u)) calc(4 * var(--u)); margin: calc(2 * var(--u)) 0 calc(3 * var(--u)); }
+  .eqrow { font-family: var(--font-serif); font-size: var(--fs-6); text-align: center; color: var(--text-primary); }
+  .eqrow .frac { font-size: var(--fs-5); }
+  .eqsep { display: inline-block; width: calc(12 * var(--u)); }
+  .eqnote { font-family: var(--font-sans); font-size: var(--fs-3); color: var(--text-secondary); }
+  .cmp2 { list-style: disc; padding-left: calc(8 * var(--u)); margin-top: calc(2 * var(--u)); font-family: var(--font-sans); }
+  .cmp2 li { font-size: var(--fs-4); }
+  .cmp2 li.st { color: var(--gold); }
+  .b3 { padding-left: calc(8 * var(--u)); margin-top: calc(2 * var(--u)); }
+  .b3 li { font-size: var(--fs-4); line-height: 1.3; }
+  .b3 .hot { font-family: var(--font-sans); font-weight: 800; color: var(--gold); font-size: var(--fs-10); line-height: 1; }
+  .tk .hot { font-family: var(--font-sans); font-weight: 800; color: var(--gold); font-size: var(--fs-6); line-height: 1; white-space: nowrap; }
+  .tk .finding + .finding { margin-top: calc(6 * var(--u)); }
+  .ctr { text-align: center; margin-top: calc(2 * var(--u)); }
 </style>
 </head>
