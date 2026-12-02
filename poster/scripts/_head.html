@@ -32,6 +32,7 @@
     /* ===== END DESIGN TOKENS ===== */
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { text-rendering: geometricPrecision; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   html, body { background: var(--bg-viewport); font-family: var(--font-serif); color: var(--text-primary);
     -webkit-font-smoothing: antialiased; }
   .poster { width: calc(1400 * var(--u)); height: calc(900 * var(--u)); background: var(--bg-page);
@@ -42,8 +43,8 @@
 
   /* header */
   .header { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: calc(16 * var(--u));
-    padding-bottom: calc(6 * var(--u)); border-bottom: calc(2 * var(--u)) solid var(--accent); }
-  .title { font-family: var(--font-sans); font-weight: 800; font-size: var(--fs-9); line-height: 1.05;
+    padding-top: calc(1.5 * var(--u)); padding-bottom: calc(6 * var(--u)); border-bottom: calc(2 * var(--u)) solid var(--accent); }
+  .title { font-family: var(--font-sans); font-weight: 800; font-size: var(--fs-9); line-height: 1.2;
     color: var(--accent-deep); letter-spacing: -0.5px; }
   .title .accent { color: var(--gold); }
   .subtitle { font-family: var(--font-sans); font-size: var(--fs-6); color: var(--text-secondary);
@@ -53,7 +54,7 @@
   .advisor { font-family: var(--font-sans); font-size: var(--fs-3); color: var(--text-secondary); margin-top: calc(1 * var(--u)); }
   .placeholder { color: var(--text-muted); font-style: italic; font-weight: 400; }
   .course { text-align: right; font-family: var(--font-sans); }
-  .course .c1 { font-size: var(--fs-8); font-weight: 800; color: var(--accent-deep); line-height: 1; }
+  .course .c1 { font-size: var(--fs-8); font-weight: 800; color: var(--accent-deep); line-height: 1.25; }
   .course .c2 { font-size: var(--fs-4); color: var(--text-secondary); margin-top: calc(2 * var(--u)); }
 
   /* body grid: four columns, Evaluation widest */
@@ -114,7 +115,7 @@
   .buy-row { display: grid; grid-template-columns: calc(150 * var(--u)) 1fr; gap: calc(8 * var(--u));
     align-items: center; padding: calc(3.5 * var(--u)) 0; }
   .buy-row + .buy-row { border-top: calc(0.5 * var(--u)) solid var(--accent-soft); }
-  .big { font-family: var(--font-sans); font-weight: 800; font-size: var(--fs-7); color: var(--accent-deep); line-height: 1.05; }
+  .big { font-family: var(--font-sans); font-weight: 800; font-size: var(--fs-7); color: var(--accent-deep); line-height: 1.18; }
   .big.lead { color: var(--gold); font-size: var(--fs-8); }
   .big.mid { font-size: var(--fs-6); }
   .buy-grid { display: grid; grid-template-columns: 1.5fr 1fr; gap: calc(8 * var(--u)); align-items: start; }
@@ -136,8 +137,8 @@
   .finding { display: grid; grid-template-columns: calc(14 * var(--u)) 1fr; gap: calc(4 * var(--u)); }
   .finding + .finding { margin-top: calc(6 * var(--u)); }
   .finding p { font-size: var(--fs-5); line-height: 1.28; }
-  .finding .n { font-family: var(--font-sans); font-weight: 800; font-size: var(--fs-8); color: var(--glow); line-height: 1; }
-  .qr { width: 66%; margin: calc(2 * var(--u)) auto; display: block; }
+  .finding .n { font-family: var(--font-sans); font-weight: 800; font-size: var(--fs-8); color: var(--glow); line-height: 1.15; }
+  .qr { width: 58%; margin: calc(2 * var(--u)) auto; display: block; }
   .url { font-family: var(--font-sans); font-size: var(--fs-3); text-align: center; color: var(--accent-deep); font-weight: 700; }
   .checks { list-style: none; padding: 0; font-family: var(--font-sans); }
   .checks li { font-size: var(--fs-3); }
@@ -208,13 +209,13 @@
   .vrow .pl { font-weight: 700; color: var(--text-primary); white-space: nowrap; }
   .cells { display: inline-grid; grid-template-columns: repeat(5, calc(12 * var(--u))); column-gap: calc(1.2 * var(--u)); }
   .cell { display: inline-flex; align-items: center; justify-content: center; width: calc(12 * var(--u)); height: calc(12 * var(--u));
-    border-radius: calc(1 * var(--u)); font-size: var(--fs-3); font-weight: 800; line-height: 1; }
+    border-radius: calc(1 * var(--u)); font-size: var(--fs-2); font-weight: 800; line-height: 1.2; flex: none; overflow: visible; }
   .cell.sel { background: var(--accent-deep); color: var(--bg-card); }
   .cell.blank { background: var(--bg-card); border: calc(0.5 * var(--u)) dashed var(--border-soft); }
   .cell.warm { background: var(--heat-warm); }
   .cell.cool { background: var(--heat-cool); }
   .cell.cold { background: var(--heat-cold); }
-  .cell.mini { width: calc(9.5 * var(--u)); height: calc(9.5 * var(--u)); font-size: var(--fs-2); vertical-align: middle; }
+  .cell.mini { width: calc(10.5 * var(--u)); height: calc(10.5 * var(--u)); font-size: var(--fs-1); line-height: 1.2; vertical-align: middle; }
   .dec { border-left: calc(0.6 * var(--u)) dashed var(--text-secondary); padding-left: calc(3 * var(--u)); font-weight: 700;
     color: var(--text-secondary); white-space: nowrap; }
   .vrow.vhd .full { border-left: calc(0.6 * var(--u)) dashed var(--text-secondary); padding-left: calc(3 * var(--u)); }
@@ -241,9 +242,19 @@
   .cmp2 li.st { color: var(--gold); }
   .b3 { padding-left: calc(8 * var(--u)); margin-top: calc(2 * var(--u)); }
   .b3 li { font-size: var(--fs-4); line-height: 1.3; }
-  .b3 .hot { font-family: var(--font-sans); font-weight: 800; color: var(--gold); font-size: var(--fs-10); line-height: 1; }
-  .tk .hot { font-family: var(--font-sans); font-weight: 800; color: var(--gold); font-size: var(--fs-6); line-height: 1; white-space: nowrap; }
-  .tk .finding + .finding { margin-top: calc(6 * var(--u)); }
+  .b3 .hot { font-family: var(--font-sans); font-weight: 800; color: var(--gold); font-size: var(--fs-10); line-height: 1.15; }
+  .tk .hot { font-family: var(--font-sans); font-weight: 800; color: var(--gold); font-size: var(--fs-6); line-height: 1.15; white-space: nowrap; }
+  .tk .finding + .finding { margin-top: calc(4 * var(--u)); }
   .ctr { text-align: center; margin-top: calc(2 * var(--u)); }
+  /* clip safety (r22 audit): grid labels may wrap; boxes never clip their text */
+  .vp, .eqbox, .verified, .views, .vleg, .vrow { overflow: visible; }
+  .vleg { align-items: center; line-height: 1.3; }
+  .vleg > span { display: inline-flex; align-items: center; column-gap: calc(1 * var(--u)); }
+  .vrow .pl, .dec { line-height: 1.25; }
+  .eqbox { padding: calc(4 * var(--u)) calc(5 * var(--u)); }
+  .eqrow { line-height: 1.5; }
+  .frac > span { padding: calc(0.6 * var(--u)) calc(1 * var(--u)); line-height: 1.25; }
+  /* screen only: browsers reflow small text slightly differently, so let the poster grow instead of clipping */
+  @media screen { .poster { height: auto; min-height: calc(900 * var(--u)); overflow: visible; } }
 </style>
 </head>

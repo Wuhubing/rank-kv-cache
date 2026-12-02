@@ -123,6 +123,10 @@ def fig_motivation():
         rd_bel = [float(r["repeat_drop_pct"]) for r in rs if r["model"] == model and r["label"].startswith("Bélády")][0]
         lru, bel = v["LRU"], v["Bélády (offline optimum)"]
         assert abs(100 * (1 - bel / lru) - rd_bel) < 0.06, (model, 100 * (1 - bel / lru), rd_bel)
+        cv96 = {r["policy"]: r for r in rd("curves.csv") if r["model"] == model and r["B"] == "96"}
+        rep = {p_: int(cv96[p_]["misses"]) - int(cv96[p_]["compulsory"]) for p_ in ("LRU", "Bélády")}
+        gap = round(100 * (1 - rep["Bélády"] / rep["LRU"]), 1)            # 1 - Bélády / LRU repeat misses, 96 slots/layer
+        assert gap == {"Qwen3-0.6B": 41.5, "Qwen3-8B": 40.2}[model], (model, gap)
         y = list(range(len(order)))[::-1]
         cols = [SUN if o.startswith("STEER") else (ACC if o == "LRU" else (ACC_D if o.startswith("Bélády") else MIST2)) for o in order]
         ax.barh(y, [v[o] for o in order], color=cols, height=0.68)
@@ -141,7 +145,7 @@ def fig_motivation():
         ax.tick_params(axis="y", length=0)
         ax.annotate("", xy=(bel, -0.62), xytext=(lru, -0.62),
                     arrowprops=dict(arrowstyle="<->", color=GLOW, lw=2.6, shrinkA=0, shrinkB=0))
-        ax.text((bel + lru) / 2, -0.85, f"≈{GAP_ABOUT}%", va="top", ha="center", fontsize=FS, color=TXT2, fontweight="bold")
+        ax.text((bel + lru) / 2, -0.85, f"{gap:.1f}%", va="top", ha="center", fontsize=FS, color=TXT2, fontweight="bold")
     fig.supxlabel("repeat misses / 1k accesses", fontsize=FS, x=0.6, y=0.02)
     axes[0].set_ylim(-1.55, len(order) - 0.45)
     fig.subplots_adjust(left=0.24, right=0.97, top=0.93, bottom=0.1, wspace=0.2)
@@ -155,7 +159,7 @@ def fig_motivation():
 def fig_system():
     """One decode step as a flowchart (snake: 1-2-3 left to right, 4-5-6 right to left, 6 loops to 1), and the
     eviction-policy slot below it: LRU greyed and struck through, STEER plugged in, fed by Quest's scores."""
-    w, h = size("system.svg", 340, 160)
+    w, h = size("system.svg", 340, 152)
     fig = plt.figure(figsize=(w, h))
     ax = fig.add_axes([0, 0, 1, 1])
     W_, H_ = w / MM, h / MM
@@ -331,7 +335,7 @@ def fig_heldout():
     rows = [("ema", "STEER", SUN, None), ("p2", "+ normalised power law", SUN, None),
             ("p4", "+ global pool across layers", GLOW_S, "//"), ("alloc_ema", "+ static per-layer allocation", GLOW, None)]
     sets = [("v3 · 0.6B", "Qwen3 0.6B", 1.0), ("v3 · 8B", "Qwen3 8B", 0.55)]
-    fig, ax = plt.subplots(figsize=size("heldout.svg", 520, 114))
+    fig, ax = plt.subplots(figsize=size("heldout.svg", 520, 98))
     hb = 0.36
     y0 = list(range(len(rows)))[::-1]
     for (c, lab, col, hatch), yi in zip(rows, y0):
@@ -450,7 +454,7 @@ def fig_pool():
     ax.set_xlim(0, W_); ax.set_ylim(0, H_); ax.axis("off")
     cell, gap = 4.8, 7
     cw = (W_ * 0.38 - 3 * gap) / 4
-    base = 12.5
+    base = 16
 
     def stack(x, n, col, ec):
         for k in range(n):

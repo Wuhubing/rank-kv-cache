@@ -33,6 +33,11 @@ GAP512 = [round(float(r["gap_closed_pct"])) for r in csv.DictReader(open(H / "da
 assert GAP == ("23", "28"), GAP
 _ema = [v for k, v in held.items() if k.endswith("| ema")]
 assert len(_ema) == 4 and all(abs(v - round(sum(_ema) / 4)) < 1 for v in _ema), _ema   # "~11%" on all four set-model pairs
+_cv = {(r["model"], r["policy"]): r for r in csv.DictReader(open(H / "data/curves.csv")) if r["B"] == "96"}
+GAPB = {m: round(100 * (1 - (int(_cv[m, "Bélády"]["misses"]) - int(_cv[m, "Bélády"]["compulsory"]))
+                        / (int(_cv[m, "LRU"]["misses"]) - int(_cv[m, "LRU"]["compulsory"]))), 1)
+        for m in ("Qwen3-0.6B", "Qwen3-8B")}
+assert GAPB == {"Qwen3-0.6B": 41.5, "Qwen3-8B": 40.2}, GAPB
 V = {
     "n_classical": {7: "seven"}[n["C1.9_n_classical_all_worse"]],
     "bel_rd_06b": f1(rd["Bélády (offline optimum) | Qwen3-0.6B"]),
@@ -61,6 +66,7 @@ V = {
     "share8": str(n["C4.2_pool_share_of_offline_gain_pct_B96"]["Qwen3-8B"]),
     "tk_ema": str(round(sum(_ema) / len(_ema))),
     "tk_alloc": str(int(max(v for k, v in held.items() if k.endswith("| alloc_ema")))),
+    "gapb06": f1(GAPB["Qwen3-0.6B"]), "gapb8": f1(GAPB["Qwen3-8B"]),
     "gap_lo": GAP[0], "gap_hi": GAP[1], "gap512": str(GAP512),
     "pool_lo": f"{n['C4.5_pool_b5_ratio'][0]:.2f}", "pool_hi": f"{n['C4.5_pool_b5_ratio'][1]:.2f}",
 }

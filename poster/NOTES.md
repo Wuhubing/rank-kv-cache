@@ -1,3 +1,60 @@
+# NOTES: poster_demo r22 (continued), browser clip audit and fixes (task_1cb498c5dd62, 2026-12-01)
+
+**Archive:** the pre-fix state is archived in `archive/r22_preclip/`.
+**New tool:** `scripts/clip_audit.py` (headless Chromium). It checks viewports 1280×800, 1440×900, 1920×1080 and 2560×1440, plus print size (140 × 90 cm). For every text-bearing element it reports:
+- scroll overflow;
+- the bbox leaving its card or box ancestor;
+- clipping by an overflow-hidden ancestor;
+- sub/sup/italic/fraction glyph boxes leaving their line box;
+- SVG text bboxes outside each figure's viewBox.
+
+**Output:** `build/clip_audit.json` (before and after). Crops of every fixed spot before and after are in `build/clip_audit/` at 1280×800 and print, along with full-page screenshots for every view.
+
+**Hits before the fix:**
+- At 1280 / 1440 / 1920, the body-grid and column content overflowed by 2–8 px. Small text reflows differently at screen sizes, and `.poster { overflow: hidden }` clipped the bottom of the columns.
+- Glyph boxes taller than their line box (descenders / ascenders), in five places:
+  - title (line-height 1.05);
+  - "MIT 6.5940" (1.0);
+  - Card C headlines ("4–12% fewer KV-slot bytes", "Near LRU throughput on PCIe", "Simulated slow link …", 1.05);
+  - Idea 1 grid ✓ cells and the legend's mini ✓ cell (12 / 9.5 mm cells, line-height 1);
+  - the `.views` / `.vleg` containers (print).
+- The "STEER" title span sat 1 px above the header box.
+- `pool.svg`: the "4 layers" and "orange: layers missing more" labels extended below the viewBox.
+
+**Fixes:**
+- **Text rendering:** `text-rendering: geometricPrecision` and `text-size-adjust: 100%`.
+- **Screen only:** `@media screen { .poster { height: auto; min-height: …; overflow: visible } }`, so a browser reflow grows the poster instead of clipping it. Print stays exactly 140 × 90 cm.
+- **Line heights:** title 1.2, "MIT 6.5940" 1.25, Card C headlines 1.18, Conclusion numbers and emphasised numbers 1.15.
+- **Idea 1 grid:** cells use `--fs-2`, line-height 1.2, `overflow: visible`, `flex: none`; mini legend cells are 10.5 mm at `--fs-1`. The legend items are inline-flex and may wrap.
+- **Formula box:** more padding; equation line-height 1.5; fraction parts padded.
+- **Header:** 1.5 mm top padding.
+- **pool.svg:** the stack base was raised so its labels sit inside the viewBox.
+- **Fitting the extra height:** flowchart 160 → 152 mm, ladder 114 → 98 mm, takeaway spacing 6 → 4 mm, QR 66% → 58% (still decodes).
+
+**After:** 0 hits at all five sizes, and 0 SVG text outside the viewBox. The smallest print text is still 26.08 pt. Gates: preflight / style / measure / polish PASS; asset at the 34% cap PASS. Text and numbers are unchanged.
+
+**Possible remaining cause:** if a viewer has a browser "minimum font size" setting, text at very small window widths is still enlarged by the browser. The grid now wraps rather than clipping in that case, but the layout will look denser. The PDF/PNG is the reference.
+
+---
+
+# NOTES: poster_demo r22, exact Motivation gap values (user, 2026-12-01)
+
+**Archive:** r21 is archived in `archive/r21/`.
+
+**Changes:**
+- **Motivation figure:** the two "≈40%" labels now show the exact values, 41.5% (Qwen3 0.6B) and 40.2% (Qwen3 8B). Each is 1 − Bélády / LRU repeat misses at 96 slots/layer, where repeat = misses − compulsory from `data/curves.csv`. `make_figures.py` asserts these values and also still checks them against the main table's `repeat_drop`. The GAP_ABOUT assert (both models within ±2.5 of 40) is kept.
+- **Punch line:** "Gap: the offline optimum avoids 41.5% / 40.2% of LRU's repeat misses." The values are generated and asserted in `build_html.py`, and the line still fits in the same three lines.
+- Nothing else changed.
+
+**Self-check:**
+- **PDF:** 1 page, 140 × 90 cm.
+- **Layout:** no overflow; measure PASS.
+- **Gates:** preflight / style / polish PASS. The asset gate at the 34% cap PASSES; the default 28% row FAILs only on the old cap.
+- **Label overlaps:** 0.
+- **Smallest text:** 26.08 pt.
+
+---
+
 # NOTES: poster_demo r21, Evaluation Card A title (user, 2026-12-01)
 
 **Archive:** r20 is archived in `archive/r20/`.

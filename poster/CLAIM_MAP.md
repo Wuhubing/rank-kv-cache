@@ -144,3 +144,8 @@ Archived maps: `archive/r1/`–`archive/r8/` (each has CLAIM_MAP.md).
 | Poster text | Claim | Source |
 |---|---|---|
 | Card A title "STEER closes 23–28% of the miss gap between LRU and the offline optimum" + caption "Range over 80–384 slots per layer; …" | Tuning-stage analysis, new presentation (8B 192/384/512 from commit c720730); range = min/max STEER gap closed over B = 80–384, both models (22.88–27.85), asserted in `build_html.py` | `data/gap_closed.csv` |
+
+## r22
+| Poster text | Claim | Source |
+|---|---|---|
+| Motivation figure labels "41.5%" / "40.2%"; punch line "Gap: the offline optimum avoids 41.5% / 40.2% of LRU's repeat misses." | C1.10 (Bélády +41.5 / +40.2% repeat-miss reduction, 96 slots/layer, 14 tuning documents) | `data/curves.csv` B = 96: 1 − (Bélády misses − compulsory) / (LRU misses − compulsory), asserted in `make_figures.py` and `build_html.py`; cross-checked against `main_table_B96.csv` `repeat_drop` |
